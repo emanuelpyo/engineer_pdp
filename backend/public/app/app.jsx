@@ -1,0 +1,2357 @@
+/* Engineering KPI & Breakdown Dashboard — PT. Primadaya Plastisindo Tbk (Solo)
+ * React 18 (UMD) + Chart.js, tanpa build step. Disajikan langsung oleh Laravel.
+ */
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ------------------------------------------------------------------ utils */
+const TOKEN_KEY = 'pdp_eng_token';
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const LOG_CATEGORIES = ['Elektrikal', 'Mekanikal', 'Utility/Cooling', 'Sensor/Control', 'Pneumatik/Hidrolik', 'Mold/Tooling'];
+const PAGE_SIZE = 10;
+
+function formatDuration(hours) {
+  const totalMinutes = Math.round(Number(hours || 0) * 60);
+  const wholeHours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (wholeHours === 0) return `${minutes} menit`;
+  if (minutes === 0) return `${wholeHours} jam`;
+  return `${wholeHours} jam ${minutes} menit`;
+}
+
+const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
+const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
+const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+function api(path, options = {}) {
+  const { method = 'GET', body } = options;
+  const headers = { Accept: 'application/json' };
+  const token = getToken();
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
+
+  return fetch('/api' + path, {
+    method,
+    headers,
+    body: body === undefined || isForm ? body : JSON.stringify(body),
+  }).then(async (res) => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 && path !== '/login') {
+        clearToken();
+        window.location.reload();
+      }
+      let message = data.message || 'Terjadi kesalahan pada server.';
+      if (data.errors) {
+        const first = Object.values(data.errors)[0];
+        if (Array.isArray(first) && first.length) message = first[0];
+      }
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  });
+}
+
+async function fetchAllPages(path) {
+  const rows = [];
+  let page = 1;
+  let last = 1;
+  do {
+    const res = await api(`${path}?per_page=500&page=${page}`);
+    rows.push(...(res.data || []));
+    last = res.meta?.last_page || 1;
+    page += 1;
+  } while (page <= last);
+  return rows;
+}
+
+const fmt = (value, digits = 0) =>
+  Number(value || 0).toLocaleString('id-ID', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+function todayLocalISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '-';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return `${String(d).padStart(2, '0')} ${MONTHS_SHORT[m - 1]} ${y}`;
+}
+
+const addDays = (iso, amount) => {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setDate(date.getDate() + amount);
+  return date.toISOString().slice(0, 10);
+};
+
+const diffDays = (start, end) => Math.max(0, Math.floor((new Date(`${end}T00:00:00`) - new Date(`${start}T00:00:00`)) / 86400000) + 1);
+const dateRangeLabel = (range) => range?.start && range?.end ? `${fmtDate(range.start)} – ${fmtDate(range.end)}` : 'Semua periode';
+const currentWeekRange = () => {
+  const today = todayLocalISO();
+  const day = new Date(`${today}T00:00:00`).getDay() || 7;
+  const start = addDays(today, 1 - day);
+  return { start, end: addDays(start, 6) > today ? today : addDays(start, 6) };
+};
+const periodRange = (range, logs) => {
+  if (range?.all) {
+    const dates = logs.map((log) => log.date).filter(Boolean).sort();
+    return dates.length ? { start: dates[0], end: dates[dates.length - 1] } : null;
+  }
+  return range;
+};
+
+// Operasional perusahaan: 3 shift dengan total 9 jam efektif per unit per hari.
+// Perhitungan memakai seluruh hari kalender karena sistem belum menyimpan kalender kerja/libur.
+const OPERATING_HOURS_PER_DAY = 9;
+const scheduledHours = (range, totalUnits, today = todayLocalISO()) => {
+  if (!range || !totalUnits) return 0;
+  const end = range.end > today ? today : range.end;
+  if (end < range.start) return 0;
+  return diffDays(range.start, end) * OPERATING_HOURS_PER_DAY * totalUnits;
+};
+
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const sum = (rows, pick) => rows.reduce((acc, r) => acc + Number(pick(r) || 0), 0);
+
+function initials(name) {
+  return String(name || '?')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+}
+
+/* ------------------------------------------------------------------ icons */
+const ICON_PATHS = {
+  activity: ['M22 12h-4l-3 9L9 3l-3 9H2'],
+  server: ['M4 4h16v6H4z', 'M4 14h16v6H4z', 'M7 7h.01', 'M7 17h.01'],
+  plusCircle: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 8v8', 'M8 12h8'],
+  download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'],
+  upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M17 8l-5-5-5 5', 'M12 3v12'],
+  search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35'],
+  x: ['M18 6L6 18', 'M6 6l12 12'],
+  left: ['M15 18l-6-6 6-6'],
+  right: ['M9 18l6-6-6-6'],
+  pencil: ['M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z'],
+  trash: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6', 'M10 11v6', 'M14 11v6'],
+  history: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5', 'M12 7v5l3 2'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+  logout: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9'],
+  filter: ['M22 3H2l8 9.46V19l4 2v-8.54L22 3z'],
+  gauge: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 12l4-4'],
+  wrench: ['M14.7 6.3a4 4 0 0 0 5 5L21 21H3l9.3-9.3a4 4 0 0 1 2.4-5.4z'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+  alert: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
+  check: ['M20 6L9 17l-5-5'],
+  eye: ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  eyeOff: ['M17.94 17.94A10.5 10.5 0 0 1 12 19c-7 0-11-8-11-8a21 21 0 0 1 5.06-5.94', 'M9.9 4.24A9.9 9.9 0 0 1 12 4c7 0 11 8 11 8a21 21 0 0 1-3.22 4.31', 'M14.12 14.12A3 3 0 1 1 9.88 9.88', 'M1 1l22 22'],
+  tool: ['M14.7 6.3a4 4 0 0 0 5 5L21 21H3l9.3-9.3a4 4 0 0 1 2.4-5.4z'],
+  database: ['M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3z', 'M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5', 'M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6'],
+  menu: ['M3 6h18', 'M3 12h18', 'M3 18h18'],
+  chevronsLeft: ['M11 17l-5-5 5-5', 'M18 17l-5-5 5-5'],
+  chevronsRight: ['M13 17l5-5-5-5', 'M6 17l5-5-5-5'],
+  clipboard: ['M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2', 'M9 2h6v4H9z', 'M9 12h6', 'M9 16h4'],
+};
+
+function Icon({ name, size = 16 }) {
+  const paths = ICON_PATHS[name] || ICON_PATHS.activity;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths.map((d, i) => <path key={i} d={d} />)}
+    </svg>
+  );
+}
+
+/* ---------------------------------------------------------------- derived */
+function computeKpi(machines, logs, range) {
+  const totalUnits = sum(machines, (m) => m.units || 1);
+  const totalScheduled = scheduledHours(range, totalUnits);
+  const seen = new Set();
+  const validLogs = logs.filter((log) => {
+    const downtime = Number(log.downtime);
+    const key = [log.id, log.machine_code, log.date, log.issue, downtime].join('|');
+    if (seen.has(key) || !Number.isFinite(downtime) || downtime < 0) return false;
+    seen.add(key);
+    return true;
+  });
+  const totalDowntime = sum(validLogs, (l) => l.downtime);
+  const incidents = validLogs.length;
+  const openIssues = validLogs.filter((l) => l.status === 'In Progress').length;
+
+  const availability = totalScheduled > 0
+    ? clamp(((totalScheduled - totalDowntime) / totalScheduled) * 100, 0, 100)
+    : 0;
+  const operatingHours = Math.max(totalScheduled - totalDowntime, 0);
+  const mtbf = incidents > 0 ? operatingHours / incidents : 0;
+  const mttr = incidents > 0 ? totalDowntime / incidents : 0;
+
+  const activeBreakdown = new Set(validLogs.filter((l) => l.status === 'In Progress').map((l) => l.machine_code));
+  let run = 0, pm = 0, breakdown = 0;
+  machines.forEach((m) => {
+    const units = Number(m.units || 1);
+    if (activeBreakdown.has(m.code)) breakdown += units;
+    else if (m.is_pm) pm += units;
+    else run += units;
+  });
+
+  return {
+    hoursPerUnit: totalUnits ? totalScheduled / totalUnits : 0, totalUnits, totalScheduled, totalDowntime, incidents, openIssues,
+    availability, mtbf, mttr, run, pm, breakdown,
+  };
+}
+
+function machineStats(logs) {
+  const map = {};
+  logs.forEach((log) => {
+    const key = log.machine_code;
+    if (!map[key]) map[key] = { freq: 0, downtime: 0, hasOpen: false, hasMonitoring: false };
+    map[key].freq += 1;
+    map[key].downtime += Number(log.downtime || 0);
+    if (log.status === 'In Progress') map[key].hasOpen = true;
+    if (log.status === 'Monitoring') map[key].hasMonitoring = true;
+  });
+  return map;
+}
+
+function statusOf(machine, stats) {
+  if (stats.hasOpen) return 'Breakdown';
+  if (machine.is_pm) return 'PM';
+  if (stats.hasMonitoring || stats.downtime >= 8) return 'Warning';
+  return 'Running';
+}
+
+const STATUS_META = {
+  Running: { cls: 'status-run', label: 'Running' },
+  PM: { cls: 'status-pm', label: 'PM Rutin' },
+  Warning: { cls: 'status-warn', label: 'Warning' },
+  Breakdown: { cls: 'status-bd', label: 'Breakdown' },
+};
+
+/* ---------------------------------------------------------------- widgets */
+function Badge({ tone = 'slate', children }) {
+  return <span className={`badge badge-${tone}`}>{children}</span>;
+}
+
+function StatusPill({ status }) {
+  const meta = STATUS_META[status] || STATUS_META.Running;
+  return (
+    <span className={`status-pill ${meta.cls}`}>
+      <span className="dot" /> {meta.label}
+    </span>
+  );
+}
+
+function KpiCard({ accent, soft, icon, label, value, unit, sub, badge, tone, bar, hint }) {
+  return (
+    <article className="kpi-card" style={{ '--accent': accent, '--accent-soft': soft }}>
+      <div className="kpi-top">
+        <span className="kpi-label" title={hint} style={hint ? { cursor: 'help' } : undefined}>{label}</span>
+        <span className="kpi-icon"><Icon name={icon} size={16} /></span>
+      </div>
+      <div className="kpi-value">{value} {unit ? <small>{unit}</small> : null}</div>
+      {sub ? <div className="kpi-sub">{sub}</div> : null}
+      {typeof bar === 'number' ? (
+        <div className="meter" aria-hidden="true">
+          <span style={{ width: `${clamp(bar, 0, 100)}%` }} />
+        </div>
+      ) : null}
+      <div className="kpi-foot">
+        {badge ? <Badge tone={tone}>{badge}</Badge> : <span />}
+      </div>
+    </article>
+  );
+}
+
+/* Chart wrapper: one Chart.js instance per canvas, rebuilt on data changes. */
+function ChartCanvas({ build, signature }) {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof Chart === 'undefined') return undefined;
+
+    const existing = typeof Chart.getChart === 'function' ? Chart.getChart(canvas) : null;
+    if (existing) existing.destroy();
+    if (chartRef.current) chartRef.current.destroy();
+
+    const context = canvas.getContext('2d');
+    if (!context) return undefined;
+    chartRef.current = build(context);
+
+    return () => {
+      if (chartRef.current) {
+        chartRef.current.destroy();
+        chartRef.current = null;
+      }
+      const current = typeof Chart.getChart === 'function' ? Chart.getChart(canvas) : null;
+      if (current) current.destroy();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  return <canvas ref={canvasRef} />;
+}
+
+/* ------------------------------------------------------------------ modal */
+function Modal({ title, subtitle, size, onClose, children }) {
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    const previous = document.activeElement;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+
+    const box = boxRef.current;
+    const focusables = () => Array.from(box.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((el) => el.offsetParent !== null);
+    const firstField = box.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    (firstField || focusables()[0] || box).focus?.();
+    const trap = (e) => {
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement);
+      if (e.shiftKey && index <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (!e.shiftKey && index === items.length - 1) { e.preventDefault(); items[0].focus(); }
+    };
+    box.addEventListener('keydown', trap);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      box.removeEventListener('keydown', trap);
+      document.body.style.overflow = '';
+      if (previous && previous.focus) previous.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={title}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={`modal ${size === 'sm' ? 'sm' : ''} ${size === 'lg' ? 'lg' : ''}`} ref={boxRef} tabIndex={-1}>
+        <div className="modal-head">
+          <div>
+            <h2 className="modal-title">{title}</h2>
+            {subtitle ? <p className="modal-sub">{subtitle}</p> : null}
+          </div>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Tutup">
+            <Icon name="x" size={15} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ toast */
+function useToast() {
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+
+  const show = useCallback((title, message, error = false) => {
+    setToast({ title, message, error });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 4200);
+  }, []);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const view = toast ? (
+    <div className="toast-wrap">
+      <div className={`toast ${toast.error ? 'error' : ''}`} role="status">
+        <div className="toast-title">{toast.title}</div>
+        {toast.message ? <div className="toast-msg">{toast.message}</div> : null}
+      </div>
+    </div>
+  ) : null;
+
+  return { show, view };
+}
+
+/* ------------------------------------------------------------------ login */
+function LoginPage({ onLogin }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const res = await api('/login', { method: 'POST', body: { username, password } });
+      setToken(res.token);
+      onLogin(res.user);
+    } catch (err) {
+      setError(err.status === 401 ? 'Username atau password salah.' : err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="login-screen">
+      <aside className="login-side">
+        <div className="login-brand">
+          <div className="brand-mark"><Icon name="activity" size={22} /></div>
+          <div>
+            <p className="brand-title">ENGINEERING DASHBOARD</p>
+            <p className="brand-sub">PT. Primadaya Plastisindo Tbk — Plant Solo</p>
+          </div>
+        </div>
+
+        <div className="login-headline">
+          <h1>KPI &amp; Breakdown Maintenance, satu tampilan.</h1>
+          <p>
+            Monitoring availability, MTBF, MTTR, dan riwayat breakdown seluruh aset
+            engineering Plant Solo — dari data master mesin hingga analisis akar masalah.
+          </p>
+          <ul className="login-points">
+            <li><Icon name="check" size={15} /> 56 entri aset, 58 unit mesin terdaftar</li>
+            <li><Icon name="check" size={15} /> Perhitungan KPI otomatis per area dan periode</li>
+            <li><Icon name="check" size={15} /> Riwayat breakdown Januari – November 2026</li>
+          </ul>
+        </div>
+
+        <p className="login-foot">Master Asset &amp; Breakdown Analytics · Internal Engineering</p>
+      </aside>
+
+      <main className="login-main">
+        <div className="login-card">
+          <h2>Masuk ke dashboard</h2>
+          <p>Gunakan akun engineering yang diberikan admin.</p>
+
+          <form className="login-form" onSubmit={submit}>
+            {error ? <div className="login-error" role="alert">{error}</div> : null}
+            <div className="field">
+              <label htmlFor="login-username">Username</label>
+              <input id="login-username" className="input" type="text" autoComplete="username"
+                value={username} onChange={(e) => setUsername(e.target.value)} placeholder="contoh: b.adi"
+                maxLength={50} required />
+            </div>
+            <div className="field">
+              <label htmlFor="login-password">Password</label>
+              <div className="password-wrap">
+                <input id="login-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="current-password"
+                  value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
+                <button type="button" className="btn btn-ghost btn-icon pass-toggle"
+                  onClick={() => setShowPass((v) => !v)}
+                  title={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
+                  aria-label={showPass ? 'Sembunyikan password' : 'Tampilkan password'}>
+                  <Icon name={showPass ? 'eyeOff' : 'eye'} size={15} />
+                </button>
+              </div>
+            </div>
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              {busy ? <span className="spin" /> : <Icon name="logout" size={15} />}
+              {busy ? 'Memeriksa…' : 'Masuk'}
+            </button>
+          </form>
+
+          <p className="login-note">
+            Akses dibedakan: <strong>Admin</strong> dapat menambah dan mengubah data,
+            <strong> User</strong> hanya dapat melihat dashboard dan mengunduh laporan.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------- machine modal */
+function MachineModal({ machine, machines, onClose, onSaved, toast }) {
+  const [form, setForm] = useState({
+    code: machine?.code || '',
+    name: machine?.name || '',
+    category: machine?.category || '',
+    user_area: machine?.user_area || '',
+    units: machine?.units || 1,
+    is_pm: !!machine?.is_pm,
+  });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const areas = useMemo(() => [...new Set(machines.map((m) => m.user_area))].sort(), [machines]);
+  const categories = useMemo(() => [...new Set(machines.map((m) => m.category))].sort(), [machines]);
+
+  const change = (key) => (e) => {
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const payload = { ...form, code: form.code.trim().toUpperCase(), units: Number(form.units) || 1 };
+    // Kirim versi data yang sedang diedit; server menolak 409 bila sudah diubah Admin lain.
+    if (machine) payload.lock_version = machine.lock_version;
+    try {
+      if (machine) await api(`/machines/${machine.id}`, { method: 'PUT', body: payload });
+      else await api('/machines', { method: 'POST', body: payload });
+      toast.show(machine ? 'Data mesin diperbarui' : 'Mesin baru ditambahkan', `[${payload.code}] ${payload.name}`);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title={machine ? `Edit mesin ${machine.code}` : 'Tambah master mesin'}
+      subtitle="Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset."
+      onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="modal-body">
+          {error ? <div className="form-error" role="alert">{error}</div> : null}
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="m-code">Kode mesin</label>
+              <input id="m-code" className="input" value={form.code} onChange={change('code')}
+                placeholder="Contoh: E17 / CH 15" required maxLength={50} />
+            </div>
+            <div className="field">
+              <label htmlFor="m-units">Jumlah unit</label>
+              <input id="m-units" className="input" type="number" min="1" max="50" value={form.units}
+                onChange={change('units')} required />
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="m-name">Nama mesin</label>
+            <input id="m-name" className="input" value={form.name} onChange={change('name')}
+              placeholder="Contoh: Mesin Ekstruder BNL 50 Auto Cut" required maxLength={255} />
+          </div>
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="m-area">Area / user departemen</label>
+              <input id="m-area" className="input" list="area-options" value={form.user_area}
+                onChange={change('user_area')} placeholder="STRAW / CCM / UTILITY" required maxLength={100} />
+              <datalist id="area-options">{areas.map((a) => <option key={a} value={a} />)}</datalist>
+            </div>
+            <div className="field">
+              <label htmlFor="m-category">Kategori</label>
+              <input id="m-category" className="input" list="category-options" value={form.category}
+                onChange={change('category')} placeholder="Pilih atau ketik kategori" required maxLength={100} />
+              <datalist id="category-options">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+            </div>
+          </div>
+          <label className="check-row">
+            <input type="checkbox" checked={form.is_pm} onChange={change('is_pm')} />
+            Mesin sedang dalam jadwal preventive maintenance (PM)
+          </label>
+        </div>
+        <div className="form-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
+            {machine ? 'Simpan perubahan' : 'Simpan mesin'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------- log modal */
+function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
+  const [form, setForm] = useState({
+    machine_code: log?.machine_code || machines[0]?.code || '',
+    date: log?.date || todayLocalISO(),
+    category: log?.category || LOG_CATEGORIES[0],
+    issue: log?.issue || '',
+    action: log?.action || '',
+    downtime: log?.downtime ? String(log.downtime) : '',
+    downtime_unit: log ? 'hours' : 'minutes',
+    technician: log?.technician || '',
+    status: log?.status || 'Closed',
+  });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const categories = useMemo(() => {
+    const used = [...new Set(logs.map((l) => l.category))];
+    return [...new Set([...LOG_CATEGORIES, ...used])];
+  }, [logs]);
+
+  const change = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const inputValue = Number(form.downtime);
+    const downtime = form.downtime_unit === 'minutes' ? inputValue / 60 : inputValue;
+    if (!Number.isFinite(inputValue) || inputValue <= 0 || downtime < 0.1 || downtime > 500) {
+      setError('Downtime harus berada antara 0.1 jam dan 500 jam setelah konversi.');
+      setBusy(false);
+      return;
+    }
+    const payload = { ...form, downtime };
+    delete payload.downtime_unit;
+    try {
+      if (log) await api(`/logs/${encodeURIComponent(log.id)}`, { method: 'PUT', body: payload });
+      else await api('/logs', { method: 'POST', body: payload });
+      toast.show(log ? 'Log breakdown diperbarui' : 'Log breakdown ditambahkan',
+        `${payload.machine_code} · ${formatDuration(payload.downtime)} · KPI dihitung ulang.`);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title={log ? `Edit log ${log.id}` : 'Input laporan breakdown'}
+      subtitle="Setiap log langsung memperbarui availability, MTBF, dan MTTR."
+      onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="modal-body">
+          {error ? <div className="form-error" role="alert">{error}</div> : null}
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="l-machine">Mesin</label>
+              <select id="l-machine" className="select" value={form.machine_code} onChange={change('machine_code')} required>
+                {machines.map((m) => (
+                  <option key={m.code} value={m.code}>[{m.code}] {m.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="l-date">Tanggal kejadian</label>
+              <input id="l-date" className="input" type="date" value={form.date} onChange={change('date')} required />
+            </div>
+          </div>
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="l-category">Kategori kerusakan</label>
+              <select id="l-category" className="select" value={form.category} onChange={change('category')} required>
+                {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="l-downtime">Downtime</label>
+              <div className="form-row">
+                <input id="l-downtime" className="input" type="number" step={form.downtime_unit === 'minutes' ? '1' : '0.1'} min={form.downtime_unit === 'minutes' ? '6' : '0.1'} max={form.downtime_unit === 'minutes' ? '30000' : '500'}
+                  value={form.downtime} onChange={change('downtime')} placeholder={form.downtime_unit === 'minutes' ? 'Contoh: 13' : 'Contoh: 1.5'} required />
+                <select className="select" aria-label="Satuan downtime" value={form.downtime_unit} onChange={change('downtime_unit')}>
+                  <option value="minutes">Menit</option>
+                  <option value="hours">Jam</option>
+                </select>
+              </div>
+              <small className="field-hint">Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.</small>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="l-issue">Masalah / gejala</label>
+            <textarea id="l-issue" className="textarea" value={form.issue} onChange={change('issue')}
+              placeholder="Contoh: Motor utama trip overload, heater zone 2 mati…" required />
+          </div>
+          <div className="field">
+            <label htmlFor="l-action">Tindakan perbaikan</label>
+            <textarea id="l-action" className="textarea" value={form.action} onChange={change('action')}
+              placeholder="Contoh: Penggantian kontaktor & reset thermal overload relay…" required />
+          </div>
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="l-tech">Teknisi</label>
+              <input id="l-tech" className="input" value={form.technician} onChange={change('technician')}
+                placeholder="Nama teknisi" required maxLength={100} />
+            </div>
+            <div className="field">
+              <label htmlFor="l-status">Status</label>
+              <select id="l-status" className="select" value={form.status} onChange={change('status')} required>
+                <option value="Closed">Closed</option>
+                <option value="Monitoring">Monitoring</option>
+                <option value="In Progress">In Progress</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div className="form-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
+            {log ? 'Simpan perubahan' : 'Simpan log'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/* -------------------------------------------------------- user management */
+function UserForm({ me, user, onClose, onSaved, toast }) {
+  const isEdit = !!user;
+  const [form, setForm] = useState({
+    username: user?.username || '',
+    name: user?.name || '',
+    email: user?.email || '',
+    role: user?.roles?.[0] || 'User',
+    password: '',
+  });
+  const [showPass, setShowPass] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const change = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      const body = { username: form.username, name: form.name, email: form.email, role: form.role };
+      if (!isEdit || form.password) body.password = form.password;
+      if (isEdit) await api(`/users/${user.id}`, { method: 'PUT', body });
+      else await api('/users', { method: 'POST', body });
+      toast.show(isEdit ? 'Akun diperbarui' : 'Akun dibuat', `@${form.username} · ${form.role}`);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel account-form-section" aria-label={isEdit ? `Edit akun ${user.username}` : 'Tambah akun'}>
+      <div className="section-head">
+        <div>
+          <h2>{isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'}</h2>
+          <p>Role menentukan hak akses; password hanya diberikan sekali dan tidak dapat dilihat lagi.</p>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+      </div>
+        <form onSubmit={submit}>
+          {error ? <div className="login-error" role="alert">{error}</div> : null}
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="u-username">Username</label>
+              <input id="u-username" className="input" value={form.username} onChange={change('username')}
+                placeholder="contoh: b.adi" maxLength={50} required />
+            </div>
+            <div className="field">
+              <label htmlFor="u-role">Role</label>
+              <select id="u-role" className="select" value={form.role} onChange={change('role')}>
+                <option value="User">User — lihat data, tanpa hak tulis</option>
+                <option value="Admin">Admin — penuh, termasuk manajemen akun</option>
+              </select>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="u-name">Nama lengkap</label>
+            <input id="u-name" className="input" value={form.name} onChange={change('name')}
+              placeholder="Nama yang ditampilkan di header" maxLength={100} required />
+          </div>
+          <div className="field">
+            <label htmlFor="u-email">Email</label>
+            <input id="u-email" className="input" type="email" value={form.email} onChange={change('email')}
+              placeholder="nama@perusahaan.com" maxLength={190} required />
+          </div>
+          <div className="field">
+            <label htmlFor="u-password">{isEdit ? 'Password baru (kosongkan jika tidak diubah)' : 'Password awal'}</label>
+            <div className="password-wrap">
+              <input id="u-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="new-password" value={form.password}
+                onChange={change('password')} placeholder={isEdit ? '••••••••' : 'Minimal 8 karakter'}
+                minLength={form.password ? 8 : undefined} required={!isEdit} />
+              <button type="button" className="btn btn-ghost btn-icon pass-toggle"
+                onClick={() => setShowPass((v) => !v)}
+                title={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-label={showPass ? 'Sembunyikan password' : 'Tampilkan password'}>
+                <Icon name={showPass ? 'eyeOff' : 'eye'} size={15} />
+              </button>
+            </div>
+          </div>
+          <div className="form-actions">
+            <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
+              {isEdit ? 'Simpan perubahan' : 'Buat akun'}
+            </button>
+          </div>
+        </form>
+    </section>
+  );
+}
+
+function UsersPage({ me, onClose, onSaved, toast }) {
+  const [users, setUsers] = useState(null);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [confirmError, setConfirmError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const loadUsers = () => api('/users')
+    .then((res) => setUsers(res.data || []))
+    .catch((err) => setError(err.message));
+
+  useEffect(() => { loadUsers(); }, []);
+
+  const toggleActive = (u) => {
+    setConfirmError('');
+    setConfirm({
+      user: u,
+      title: u.is_active ? `Nonaktifkan akun ${u.username}?` : `Aktifkan kembali akun ${u.username}?`,
+      message: u.is_active
+        ? `Akun ${u.username} tidak akan bisa login, dan seluruh tokennya dicabut. Riwayat data yang dibuatnya tetap tersimpan.`
+        : `Akun ${u.username} dapat login kembali dengan password yang sama.`,
+      actionLabel: u.is_active ? 'Nonaktifkan' : 'Aktifkan',
+      danger: u.is_active,
+      run: async () => {
+        await api(`/users/${u.id}`, { method: 'PUT', body: { is_active: !u.is_active } });
+        toast.show(u.is_active ? 'Akun dinonaktifkan' : 'Akun diaktifkan kembali', `@${u.username}`);
+        setConfirm(null);
+        loadUsers();
+      },
+    });
+  };
+
+  const askDelete = (u) => {
+    setConfirmError('');
+    setConfirm({
+      user: u,
+      title: `Hapus akun ${u.username}?`,
+      message: `Akun ${u.username} (${u.name}) dihapus permanen beserta tokennya. Riwayat data operasional tidak ikut terhapus.`,
+      actionLabel: 'Hapus',
+      danger: true,
+      run: async () => {
+        await api(`/users/${u.id}`, { method: 'DELETE' });
+        toast.show('Akun dihapus', `@${u.username}`);
+        setConfirm(null);
+        loadUsers();
+      },
+    });
+  };
+
+  if (form) {
+    return <UserForm me={me} user={form.user}
+      onClose={() => setForm(null)}
+      onSaved={() => { setForm(null); onSaved && onSaved(); loadUsers(); }}
+      toast={toast} />;
+  }
+
+  return (
+  <>
+  <section className="account-page">
+    <div className="page-heading">
+      <div><p className="eyebrow">Pengelolaan</p><h1>Manajemen akun</h1><p>Kelola akses pengguna. Hanya Admin dapat membuka panel ini.</p></div>
+      <button type="button" className="btn btn-outline" onClick={onClose}>Kembali ke dashboard</button>
+    </div>
+    {error ? <div className="login-error" role="alert">{error}</div> : null}
+    {!users ? <div className="empty-state">Memuat daftar akun…</div> : (
+      <>
+          <div className="users-toolbar">
+            <button className="btn btn-primary" type="button" onClick={() => setForm({ user: null })}>
+              <Icon name="plusCircle" size={14} /> Akun baru
+            </button>
+          </div>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id} className={u.is_active ? '' : 'row-muted'}>
+                    <td><span className="mono">@{u.username}</span></td>
+                    <td>{u.name}</td>
+                    <td><Badge tone={u.roles?.includes('Admin') ? 'blue' : 'slate'}>{u.roles?.[0] || 'User'}</Badge></td>
+                    <td><Badge tone={u.is_active ? 'green' : 'rose'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</Badge></td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="btn btn-sm btn-outline" type="button" title={`Edit ${u.username}`} aria-label={`Edit ${u.username}`}
+                          onClick={() => setForm({ user: u })}><Icon name="pencil" size={13} /></button>
+                        <button className="btn btn-sm btn-outline" type="button"
+                          title={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`}
+                          aria-label={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`}
+                          disabled={u.id === me.id} onClick={() => toggleActive(u)}>
+                          <Icon name={u.is_active ? 'eyeOff' : 'eye'} size={13} />
+                        </button>
+                        <button className="btn btn-sm btn-danger-soft" type="button" title={`Hapus ${u.username}`} aria-label={`Hapus ${u.username}`}
+                          disabled={u.id === me.id} onClick={() => askDelete(u)}><Icon name="trash" size={13} /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="table-note">
+            Menonaktifkan akun mencabut semua tokennya; riwayat data yang dibuatnya tetap dipertahankan.
+          </p>
+        </>
+      )}
+    </section>
+
+    {confirm ? (
+      <ConfirmModal title={confirm.title} message={confirm.message} confirmLabel={confirm.actionLabel} danger={confirm.danger}
+        onClose={() => setConfirm(null)}
+        onConfirm={async () => { setBusy(true); try { await confirm.run(); } catch (err) { setConfirmError(err.message); setConfirm(null); } finally { setBusy(false); } }}
+        busy={busy} error={confirmError}
+      />
+    ) : null}
+  </>
+  );
+}
+
+/* ------------------------------------------------------------- import log */
+function ImportModal({ onClose, onSaved, toast }) {
+  const [preview, setPreview] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [committing, setCommitting] = useState(false);
+  const [fileName, setFileName] = useState('');
+  const [result, setResult] = useState(null);
+
+  const pickFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFileName(file.name);
+    setError('');
+    setPreview(null);
+    setResult(null);
+    setBusy(true);
+    const body = new FormData();
+    body.append('file', file);
+    try {
+      const res = await api('/logs/import/preview', { method: 'POST', body });
+      setPreview(res);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+      e.target.value = '';
+    }
+  };
+
+  const commit = async () => {
+    if (!preview) return;
+    setCommitting(true);
+    setError('');
+    try {
+      const res = await api('/logs/import', { method: 'POST', body: { rows: preview.data } });
+      setResult(res.data);
+      toast.show('Import selesai', `${res.data.counts.created} log breakdown ditambahkan.`);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCommitting(false);
+    }
+  };
+
+  const downloadTemplate = async (format) => {
+    try {
+      const res = await fetch(`/api/logs/import/template/${format}`, {
+        headers: { Authorization: 'Bearer ' + getToken() },
+      });
+      if (!res.ok) throw new Error('Template gagal diunduh.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `template_import_breakdown.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  if (result) {
+    return (
+      <Modal title="Import selesai" subtitle="Data sudah tersimpan; KPI dihitung ulang." onClose={onClose} size="sm">
+        <div className="modal-body">
+          <p style={{ margin: 0 }}>
+            <strong>{result.counts.created}</strong> log berhasil diimport.
+          </p>
+          <div className="table-wrap import-preview">
+            <table className="data">
+              <thead><tr><th>ID dibuat</th><th>Baris</th><th>Mesin</th><th>Tanggal</th></tr></thead>
+              <tbody>
+                {result.created.map((row) => (
+                  <tr key={row.id}>
+                    <td className="mono tiny">{row.id}</td>
+                    <td className="tiny">{row.excel_row ?? '-'}</td>
+                    <td className="tiny">{row.machine_code}</td>
+                    <td className="tiny">{fmtDate(row.date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="form-actions">
+          <button type="button" className="btn btn-primary" onClick={onClose}>Tutup</button>
+        </div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal title="Import log breakdown"
+      subtitle="Preview dulu; data baru disimpan setelah dikonfirmasi. ID log dibuat otomatis."
+      onClose={onClose} size="lg">
+      <div className="modal-body">
+        {error ? <div className="form-error" role="alert">{error}</div> : null}
+
+        <div className="import-drop">
+          <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
+            {busy ? <span className="spin" /> : <Icon name="upload" size={15} />}
+            {busy ? 'Membaca file…' : 'Pilih file .xlsx / .xls / .csv'}
+            <input type="file" accept=".xlsx,.xls,.csv" onChange={pickFile} disabled={busy} hidden />
+          </label>
+          <span className="tiny muted">{fileName || 'Maksimal 5 MB dan 2.000 baris valid per file.'}</span>
+        </div>
+
+        <div className="import-template">
+          <span className="tiny muted">Belum punya format? Unduh template:</span>
+          <button type="button" className="btn btn-sm btn-outline" onClick={() => downloadTemplate('xlsx')}>Template XLSX</button>
+          <button type="button" className="btn btn-sm btn-outline" onClick={() => downloadTemplate('csv')}>Template CSV</button>
+        </div>
+
+        {preview ? (
+          <>
+            <div className="import-counts">
+              <Badge tone={preview.meta.valid ? 'green' : 'slate'}>{preview.meta.valid} baris valid</Badge>
+              <Badge tone={preview.meta.invalid ? 'rose' : 'slate'}>{preview.meta.invalid} baris ditolak</Badge>
+              <span className="tiny muted">ID log akan dibuat saat konfirmasi.</span>
+            </div>
+
+            {preview.invalid.length ? (
+              <div className="import-errors">
+                <strong className="tiny">Perbaiki baris berikut sebelum import:</strong>
+                <ul>
+                  {preview.invalid.map((row, i) => (
+                    <li key={i}>
+                      <span className="mono tiny">{row.excel_row ? `Baris ${row.excel_row}` : 'File'}</span>
+                      <span className="tiny"> — {row.errors.join('; ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="table-wrap import-preview">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th>Baris</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th>
+                    <th>Masalah</th><th className="num">Downtime</th><th>Teknisi</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.data.length === 0 ? (
+                    <tr><td colSpan="8"><div className="empty"><strong>Tidak ada baris valid</strong>Perbaiki file lalu unggah ulang.</div></td></tr>
+                  ) : preview.data.map((row, i) => (
+                    <tr key={i}>
+                      <td className="tiny mono">{row.excel_row}</td>
+                      <td className="tiny nowrap">{fmtDate(row.date)}</td>
+                      <td className="tiny">{row.machine_code}</td>
+                      <td className="tiny">{row.category}</td>
+                      <td className="tiny">{row.issue}</td>
+                      <td className="num tiny" title={`${fmt(row.downtime, 2)} jam`}>{formatDuration(row.downtime)}</td>
+                      <td className="tiny">{row.technician}</td>
+                      <td className="tiny">{row.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : null}
+      </div>
+      <div className="form-actions">
+        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+        <button type="button" className="btn btn-primary" onClick={commit}
+          disabled={!preview || !preview.meta.valid || committing}>
+          {committing ? <span className="spin" /> : <Icon name="check" size={15} />}
+          Konfirmasi import {preview?.meta.valid ? `(${preview.meta.valid})` : ''}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------- confirm */
+function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true }) {
+  return (
+    <Modal title={title} onClose={onClose} size="sm">
+      <div className="modal-body">
+        {error ? <div className="form-error" role="alert">{error}</div> : null}
+        <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 13 }}>{message}</p>
+      </div>
+      <div className="form-actions">
+        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+        <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy}>
+          {busy ? <span className="spin" /> : <Icon name={danger ? 'trash' : 'eye'} size={15} />}
+          {confirmLabel}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- pager */
+function Pager({ page, totalPages, onChange }) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="pager">
+      <button type="button" onClick={() => onChange(page - 1)} disabled={page <= 1} aria-label="Halaman sebelumnya">
+        <Icon name="left" size={14} />
+      </button>
+      <span className="page-now">{page} / {totalPages}</span>
+      <button type="button" onClick={() => onChange(page + 1)} disabled={page >= totalPages} aria-label="Halaman berikutnya">
+        <Icon name="right" size={14} />
+      </button>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- sidebar */
+function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse, open, onClose, onLogout, onOpenUsers }) {
+  const items = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'gauge' },
+    { id: 'logs', label: 'Breakdown Logs', icon: 'history' },
+    { id: 'maintenance', label: 'Histori Maintenance', icon: 'wrench' },
+  ];
+
+  const nav = (id) => { onNavigate(id); onClose(); };
+
+  return (
+    <>
+      <div className={`sidebar-scrim ${open ? 'show' : ''}`} onClick={onClose} aria-hidden="true" />
+      <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`} aria-label="Navigasi utama">
+        <div className="sidebar-head">
+          <div className="sidebar-identity">
+            <img className="sidebar-logo" src="/app/logo-primadaya.png" alt="Logo PT. Primadaya Plastisindo Tbk" width="38" height="45" />
+            <span className="sidebar-brand">Engineering</span>
+          </div>
+          <button type="button" className="btn btn-ghost btn-icon sidebar-collapse"
+            onClick={onToggleCollapse}
+            title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}>
+            <Icon name={collapsed ? 'chevronsRight' : 'chevronsLeft'} size={16} />
+          </button>
+        </div>
+
+        <nav className="sidebar-nav">
+          <p className="sidebar-label">Menu utama</p>
+          {items.map((item) => (
+            <button key={item.id} type="button"
+              className={`sidebar-item ${page === item.id ? 'active' : ''}`}
+              aria-current={page === item.id ? 'page' : undefined}
+              title={item.label}
+              onClick={() => nav(item.id)}>
+              <Icon name={item.icon} size={17} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          {isAdmin ? (
+            <>
+              <p className="sidebar-label">Pengelolaan</p>
+              <button type="button" className="sidebar-item" title="Manajemen Akun" onClick={onOpenUsers}>
+                <Icon name="user" size={17} />
+                <span>Manajemen Akun</span>
+              </button>
+            </>
+          ) : null}
+        </nav>
+
+        <div className="sidebar-foot">
+          <div className="sidebar-user">
+            <span className="user-avatar">{initials(user.name)}</span>
+            <span className="sidebar-user-meta">
+              <span className="user-name">{user.name}</span>
+              <span className="user-role">{isAdmin ? 'Admin' : 'User · read only'}</span>
+            </span>
+          </div>
+          <button type="button" className="sidebar-logout" onClick={onLogout}>
+            <Icon name="logout" size={16} />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/* ---------------------------------------------------- maintenance history */
+const MH_ACTIVITY = ['Preventive', 'Corrective', 'Predictive', 'Inspection', 'Overhaul'];
+const MH_WORK = ['Planned', 'In Progress', 'Completed', 'Cancelled'];
+const MH_MACHINE = ['Running', 'PM', 'Warning', 'Breakdown'];
+const MH_WORK_TONE = { Planned: 'slate', 'In Progress': 'amber', Completed: 'green', Cancelled: 'rose' };
+const MH_MACHINE_TONE = { Running: 'green', PM: 'blue', Warning: 'amber', Breakdown: 'rose' };
+
+function emptyMaintenanceForm() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return {
+    machine_code: '',
+    technician: '',
+    performed_at: local,
+    activity_type: 'Preventive',
+    description: '',
+    status_before: 'Running',
+    status_after: 'Running',
+    work_status: 'Completed',
+    notes: '',
+  };
+}
+
+function MaintenancePage({ user, machines, toast }) {
+  const isAdmin = (user.roles || []).includes('Admin');
+
+  const [rows, setRows] = useState([]);
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
+  const [filters, setFilters] = useState({ search: '', machine_code: '', technician: '', work_status: '', date_from: '', date_to: '' });
+  const [form, setForm] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  // Referensi stabil: Modal memakai onClose sebagai dependency effect fokus.
+  // Arrow function baru setiap render akan merebut fokus tiap ketikan.
+  const closeForm = useCallback(() => setForm(null), []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((f) => (f.search === searchInput ? f : { ...f, search: searchInput }));
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const query = useMemo(() => {
+    const params = new URLSearchParams({ page: String(page), per_page: '10' });
+    Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, value); });
+    return params.toString();
+  }, [filters, page]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api('/maintenance?' + query);
+      setRows(res.data || []);
+      setMeta(res.meta || { current_page: 1, last_page: 1, total: 0 });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [query]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const setFilter = (key) => (e) => { setFilters((f) => ({ ...f, [key]: e.target.value })); setPage(1); };
+  const resetFilters = () => {
+    setSearchInput('');
+    setFilters({ search: '', machine_code: '', technician: '', work_status: '', date_from: '', date_to: '' });
+    setPage(1);
+  };
+
+  const openForm = (item) => {
+    setFormError('');
+    setForm(item ? {
+      machine_code: item.machine_code,
+      technician: item.technician,
+      performed_at: (item.performed_at || '').replace(' ', 'T').slice(0, 16),
+      activity_type: item.activity_type,
+      description: item.description,
+      status_before: item.status_before,
+      status_after: item.status_after,
+      work_status: item.work_status,
+      notes: item.notes || '',
+    } : emptyMaintenanceForm());
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setFormError('');
+    try {
+      const editing = form.id;
+      if (editing) await api(`/maintenance/${editing}`, { method: 'PUT', body: form });
+      else await api('/maintenance', { method: 'POST', body: form });
+      toast.show(editing ? 'Histori diperbarui' : 'Histori ditambahkan', `${form.machine_code} · ${form.activity_type}`);
+      setForm(null);
+      load();
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const technicians = useMemo(
+    () => [...new Set([...rows.map((r) => r.technician), ...(filters.technician ? [filters.technician] : [])])].filter(Boolean).sort(),
+    [rows, filters.technician]
+  );
+
+  return (
+    <>
+      <section className="panel toolbar mh-toolbar" aria-label="Filter histori maintenance">
+        <div className="field">
+          <label htmlFor="mh-search">Cari ID atau mesin</label>
+          <input id="mh-search" className="input" type="search" value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)} placeholder="MH-0001, kode atau nama mesin…" />
+        </div>
+        <div className="field">
+          <label htmlFor="mh-machine">Mesin</label>
+          <select id="mh-machine" className="select" value={filters.machine_code} onChange={setFilter('machine_code')}>
+            <option value="">Semua mesin</option>
+            {machines.map((m) => <option key={m.code} value={m.code}>{m.code} · {m.name}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="mh-tech">Teknisi</label>
+          <select id="mh-tech" className="select" value={filters.technician} onChange={setFilter('technician')}>
+            <option value="">Semua teknisi</option>
+            {technicians.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="mh-status">Status pengerjaan</label>
+          <select id="mh-status" className="select" value={filters.work_status} onChange={setFilter('work_status')}>
+            <option value="">Semua status</option>
+            {MH_WORK.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="mh-from">Dari tanggal</label>
+          <input id="mh-from" className="input" type="date" value={filters.date_from} onChange={setFilter('date_from')} />
+        </div>
+        <div className="field">
+          <label htmlFor="mh-to">Sampai tanggal</label>
+          <input id="mh-to" className="input" type="date" value={filters.date_to} onChange={setFilter('date_to')} />
+        </div>
+        <button type="button" className="btn btn-outline toolbar-reset" onClick={resetFilters}>
+          <Icon name="filter" size={14} /> Reset
+        </button>
+      </section>
+
+      {error ? <div className="form-error" role="alert">{error}</div> : null}
+
+      <section className="panel" aria-label="Tabel histori maintenance">
+        <div className="table-tools">
+          <div className="table-title-wrap">
+            <h2 className="table-title">Histori Maintenance</h2>
+            <p className="card-sub">Catatan pekerjaan engineering per mesin</p>
+          </div>
+          <div className="tools-spacer" />
+          <Badge tone="slate">{meta.total} catatan</Badge>
+          {isAdmin ? (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}>
+              <Icon name="plusCircle" size={14} /> Tambah histori
+            </button>
+          ) : null}
+        </div>
+
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>ID</th><th>Waktu</th><th>Mesin</th><th>Aktivitas</th><th>Teknisi</th>
+                <th>Status kerja</th><th>Kondisi mesin</th><th className="center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan="8"><div className="empty"><span className="spin" /><span>Memuat histori…</span></div></td></tr>
+              ) : rows.length === 0 ? (
+                <tr><td colSpan="8"><div className="empty"><strong>Belum ada histori</strong>Ubah filter atau tambahkan catatan maintenance.</div></td></tr>
+              ) : rows.map((r) => (
+                <tr key={r.id}>
+                  <td className="mono tiny nowrap">{r.code}</td>
+                  <td className="tiny nowrap">{r.performed_at}</td>
+                  <td>
+                    <div className="code-cell">{r.machine_code}</div>
+                    <div className="sub-line">{r.machine_name}</div>
+                  </td>
+                  <td><span className="cat-pill">{r.activity_type}</span></td>
+                  <td className="tiny nowrap">{r.technician}</td>
+                  <td><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></td>
+                  <td className="tiny nowrap">{r.status_before} → {r.status_after}</td>
+                  <td className="center">
+                    <div className="row-actions">
+                      <button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`}
+                        aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}>
+                        <Icon name="search" size={13} />
+                      </button>
+                      {isAdmin ? (
+                        <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`}
+                          aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}>
+                          <Icon name="pencil" size={13} />
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="table-footer">
+          <span>
+            {meta.total === 0 ? 'Tidak ada catatan ditampilkan'
+              : `Menampilkan ${(meta.current_page - 1) * 10 + 1}–${Math.min(meta.current_page * 10, meta.total)} dari ${meta.total} catatan`}
+          </span>
+          <Pager page={meta.current_page} totalPages={meta.last_page} onChange={setPage} />
+        </div>
+      </section>
+
+      {detail ? (
+        <Modal title={`Detail histori ${detail.code}`} subtitle={`${detail.machine_code} · ${detail.machine_name}`} onClose={() => setDetail(null)}>
+          <div className="modal-body">
+            <dl className="detail-list">
+              <dt>Waktu maintenance</dt><dd>{detail.performed_at}</dd>
+              <dt>Teknisi / engineering</dt><dd>{detail.technician}</dd>
+              <dt>Jenis aktivitas</dt><dd>{detail.activity_type}</dd>
+              <dt>Status pengerjaan</dt><dd>{detail.work_status}</dd>
+              <dt>Kondisi mesin</dt><dd>{detail.status_before} → {detail.status_after}</dd>
+              <dt>Deskripsi pekerjaan</dt><dd>{detail.description}</dd>
+              <dt>Catatan</dt><dd>{detail.notes || '—'}</dd>
+              <dt>Dicatat oleh</dt><dd>{detail.created_by_name || '—'}</dd>
+              <dt>Dibuat</dt><dd>{detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'}</dd>
+              <dt>Diperbarui</dt><dd>{detail.updated_at ? `${new Date(detail.updated_at).toLocaleString('id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'}</dd>
+            </dl>
+          </div>
+          <div className="form-actions">
+            <button type="button" className="btn btn-outline" onClick={() => setDetail(null)}>Tutup</button>
+            {isAdmin ? (
+              <button type="button" className="btn btn-primary" onClick={() => { const item = detail; setDetail(null); openForm(item); }}>
+                <Icon name="pencil" size={14} /> Edit
+              </button>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
+
+      {form ? (
+        <Modal title={form.id ? `Edit histori ${form.id}` : 'Tambah histori maintenance'}
+          subtitle="Identitas pencatat diambil otomatis dari akun yang login."
+          onClose={closeForm} size="lg">
+          <form onSubmit={submit}>
+            <div className="modal-body">
+              {formError ? <div className="form-error" role="alert">{formError}</div> : null}
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="mh-f-machine">Mesin</label>
+                  <select id="mh-f-machine" className="select" value={form.machine_code}
+                    onChange={(e) => setForm((f) => ({ ...f, machine_code: e.target.value }))} required>
+                    <option value="">Pilih mesin…</option>
+                    {machines.map((m) => <option key={m.code} value={m.code}>{m.code} · {m.name}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="mh-f-tech">Teknisi / engineering</label>
+                  <input id="mh-f-tech" className="input" value={form.technician} required maxLength={100}
+                    onChange={(e) => setForm((f) => ({ ...f, technician: e.target.value }))} />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="mh-f-time">Tanggal &amp; waktu</label>
+                  <input id="mh-f-time" className="input" type="datetime-local" value={form.performed_at} required
+                    onChange={(e) => setForm((f) => ({ ...f, performed_at: e.target.value }))} />
+                </div>
+                <div className="field">
+                  <label htmlFor="mh-f-activity">Jenis aktivitas</label>
+                  <select id="mh-f-activity" className="select" value={form.activity_type}
+                    onChange={(e) => setForm((f) => ({ ...f, activity_type: e.target.value }))}>
+                    {MH_ACTIVITY.map((a) => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="mh-f-desc">Deskripsi pekerjaan</label>
+                <textarea id="mh-f-desc" className="textarea" value={form.description} required maxLength={5000}
+                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+              </div>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="mh-f-before">Status sebelum</label>
+                  <select id="mh-f-before" className="select" value={form.status_before}
+                    onChange={(e) => setForm((f) => ({ ...f, status_before: e.target.value }))}>
+                    {MH_MACHINE.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="mh-f-after">Status setelah</label>
+                  <select id="mh-f-after" className="select" value={form.status_after}
+                    onChange={(e) => setForm((f) => ({ ...f, status_after: e.target.value }))}>
+                    {MH_MACHINE.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="mh-f-work">Status pengerjaan</label>
+                <select id="mh-f-work" className="select" value={form.work_status}
+                  onChange={(e) => setForm((f) => ({ ...f, work_status: e.target.value }))}>
+                  {MH_WORK.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="mh-f-notes">Catatan / keterangan</label>
+                <textarea id="mh-f-notes" className="textarea" value={form.notes} maxLength={2000}
+                  onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
+              </div>
+            </div>
+            <div className="form-actions">
+              <button type="button" className="btn btn-outline" onClick={closeForm}>Batal</button>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
+                {form.id ? 'Simpan perubahan' : 'Tambah histori'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------ dashboard */
+function Dashboard({ user, onLogout }) {
+  const isAdmin = (user.roles || []).includes('Admin');
+
+  const [machines, setMachines] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [filters, setFilters] = useState({ area: 'ALL', category: 'ALL', period: currentWeekRange() });
+  const [rangeDraft, setRangeDraft] = useState(null);
+  const [rangeOpen, setRangeOpen] = useState(false);
+  const [view, setView] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
+
+  const tab = view === 'logs' ? 'logs' : 'machines';
+
+  const [modal, setModal] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const toast = useToast();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [m, l] = await Promise.all([
+        fetchAllPages('/machines'),
+        fetchAllPages('/logs'),
+      ]);
+      setMachines(m);
+      setLogs(l);
+    } catch (err) {
+      if (err.status === 401) { clearToken(); window.location.reload(); return; }
+      setLoadError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => { setPage(1); }, [filters, tab, search, statusFilter]);
+
+  /* --- filters ------------------------------------------------------- */
+  const areas = useMemo(() => [...new Set(machines.map((m) => m.user_area))].sort(), [machines]);
+  const categories = useMemo(() => [...new Set(machines.map((m) => m.category))].sort(), [machines]);
+
+  const filteredMachines = useMemo(
+    () => machines.filter((m) =>
+      (filters.area === 'ALL' || m.user_area === filters.area) &&
+      (filters.category === 'ALL' || m.category === filters.category)),
+    [machines, filters.area, filters.category]
+  );
+
+  const activeRange = useMemo(() => periodRange(filters.period, logs), [filters.period, logs]);
+  const filteredLogs = useMemo(() => {
+    const codes = new Set(filteredMachines.map((m) => m.code));
+    return logs.filter((l) => codes.has(l.machine_code) && (!activeRange || (l.date >= activeRange.start && l.date <= activeRange.end)));
+  }, [logs, filteredMachines, activeRange]);
+
+  const kpi = useMemo(() => computeKpi(filteredMachines, filteredLogs, activeRange), [filteredMachines, filteredLogs, activeRange]);
+  const stats = useMemo(() => machineStats(filteredLogs), [filteredLogs]);
+
+  /* --- chart data ---------------------------------------------------- */
+  const trend = useMemo(() => {
+    if (!activeRange) return { labels: [], downtime: [], availability: [] };
+    const days = diffDays(activeRange.start, activeRange.end);
+    const step = days <= 14 ? 1 : days <= 90 ? 7 : 30;
+    const buckets = [];
+    for (let offset = 0; offset < days; offset += step) {
+      const start = addDays(activeRange.start, offset);
+      const end = addDays(start, Math.min(step - 1, days - offset - 1));
+      const downtime = sum(filteredLogs.filter((l) => l.date >= start && l.date <= end), (l) => l.downtime);
+      const hours = scheduledHours({ start, end }, sum(filteredMachines, (m) => m.units || 1));
+      buckets.push({ label: `${fmtDate(start)}${start !== end ? ` – ${fmtDate(end)}` : ''}`, downtime, availability: hours ? clamp(((hours - downtime) / hours) * 100, 0, 100) : 0 });
+    }
+    return { labels: buckets.map((b) => b.label), downtime: buckets.map((b) => Number(b.downtime.toFixed(1))), availability: buckets.map((b) => Number(b.availability.toFixed(2))) };
+  }, [activeRange, filteredMachines, filteredLogs]);
+
+  const byArea = useMemo(() => {
+    const map = {};
+    filteredLogs.forEach((l) => {
+      const area = l.machine?.user_area || 'Lainnya';
+      map[area] = (map[area] || 0) + Number(l.downtime || 0);
+    });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }, [filteredLogs]);
+
+  const topMachines = useMemo(() => {
+    const map = {};
+    filteredLogs.forEach((l) => {
+      map[l.machine_code] = (map[l.machine_code] || 0) + Number(l.downtime || 0);
+    });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [filteredLogs]);
+
+  const byCause = useMemo(() => {
+    const map = {};
+    filteredLogs.forEach((l) => {
+      map[l.category] = (map[l.category] || 0) + Number(l.downtime || 0);
+    });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }, [filteredLogs]);
+
+  /* --- table rows ---------------------------------------------------- */
+  const q = search.trim().toLowerCase();
+  const machineRows = useMemo(() => filteredMachines
+    .map((m) => {
+      const st = stats[m.code] || { freq: 0, downtime: 0, hasOpen: false, hasMonitoring: false };
+      const capacity = Math.max(Number(m.units || 1) * kpi.hoursPerUnit, 1);
+      const availability = clamp(((capacity - st.downtime) / capacity) * 100, 0, 100);
+      return {
+        ...m,
+        stats: st,
+        status: statusOf(m, st),
+        availability,
+        mttr: st.freq > 0 ? st.downtime / st.freq : 0,
+      };
+    })
+    .filter((m) => {
+      const matchStatus = statusFilter === 'ALL' || m.status === statusFilter;
+      const matchSearch = !q || [m.code, m.name, m.user_area, m.category]
+        .some((v) => String(v || '').toLowerCase().includes(q));
+      return matchStatus && matchSearch;
+    }), [filteredMachines, stats, kpi.hoursPerUnit, statusFilter, q]);
+
+  const logRows = useMemo(() => [...filteredLogs]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .filter((l) => {
+      const mapped = l.status === 'In Progress' ? 'Breakdown' : l.status === 'Monitoring' ? 'Warning' : 'Running';
+      const matchStatus = statusFilter === 'ALL' || mapped === statusFilter || l.status === statusFilter;
+      const haystack = [l.id, l.machine_code, l.machine?.name, l.issue, l.action, l.technician, l.category];
+      const matchSearch = !q || haystack.some((v) => String(v || '').toLowerCase().includes(q));
+      return matchStatus && matchSearch;
+    }), [filteredLogs, statusFilter, q]);
+
+  const rows = tab === 'machines' ? machineRows : logRows;
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  /* --- actions ------------------------------------------------------- */
+  const changeFilter = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
+
+  const openMachine = (machine) => setModal({ type: 'machine', machine });
+  const openLog = (log) => setModal({ type: 'log', log });
+  const askDelete = (kind, item) => setModal({ type: 'delete', kind, item });
+
+  const closeModal = () => { setModal(null); setDeleteError(''); };
+
+  const saved = () => { closeModal(); load(); };
+
+  const confirmDelete = async () => {
+    if (!modal || modal.type !== 'delete') return;
+    setDeleteBusy(true);
+    setDeleteError('');
+    try {
+      if (modal.kind === 'machine') {
+        await api(`/machines/${modal.item.id}`, { method: 'DELETE' });
+        toast.show('Mesin dihapus', `[${modal.item.code}] beserta riwayat log terkait.`);
+      } else {
+        await api(`/logs/${encodeURIComponent(modal.item.id)}`, { method: 'DELETE' });
+        toast.show('Log breakdown dihapus', `${modal.item.id} · KPI dihitung ulang.`);
+      }
+      setModal(null);
+      load();
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const exportCsv = () => {
+    const safe = (v) => {
+      const text = String(v ?? '');
+      return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    };
+    const quote = (v) => `"${safe(v).replace(/"/g, '""')}"`;
+    const header = ['ID Log', 'Tanggal', 'Kode Mesin', 'Nama Mesin', 'Area/User', 'Kategori Kerusakan', 'Masalah', 'Tindakan Perbaikan', 'Downtime (Jam)', 'Teknisi', 'Status'];
+    const lines = [header.map(quote).join(',')];
+    logRows.forEach((l) => {
+      lines.push([
+        quote(l.id), quote(l.date), quote(l.machine_code), quote(l.machine?.name), quote(l.machine?.user_area),
+        quote(l.category), quote(l.issue), quote(l.action), quote(l.downtime), quote(l.technician), quote(l.status),
+      ].join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `KPI_Breakdown_Engineering_PDP_Solo_${todayLocalISO()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.show('Export CSV selesai', `${logRows.length} baris laporan diunduh.`);
+  };
+
+  const exportXlsx = async () => {
+    try {
+      const res = await fetch(`/api/export/xlsx?type=logs&period=${encodeURIComponent(filters.period)}`, {
+        headers: { Authorization: 'Bearer ' + getToken() },
+      });
+      if (!res.ok) throw new Error('Gagal mengunduh file Excel.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `KPI_Breakdown_Engineering_PDP_Solo_${todayLocalISO()}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.show('Export Excel selesai', 'Laporan breakdown diunduh.');
+    } catch (err) {
+      toast.show('Export gagal', err.message, true);
+    }
+  };
+
+  const logout = async () => {
+    try { await api('/logout', { method: 'POST' }); } catch (_) { /* token tetap dibersihkan */ }
+    clearToken();
+    onLogout();
+  };
+
+  /* --- chart builders ------------------------------------------------ */
+  const gradientFor = (ctx, from, to) => {
+    const g = ctx.createLinearGradient(0, 0, 0, 260);
+    g.addColorStop(0, from);
+    g.addColorStop(1, to);
+    return g;
+  };
+
+  const trendChart = (ctx) => {
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748b';
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: trend.labels,
+        datasets: [
+          {
+            label: 'Downtime (jam)',
+            data: trend.downtime,
+            backgroundColor: gradientFor(ctx, 'rgba(244,63,94,.9)', 'rgba(244,63,94,.55)'),
+            borderRadius: 6,
+            maxBarThickness: 26,
+            yAxisID: 'y',
+            order: 2,
+          },
+          {
+            label: 'Availability (%)',
+            data: trend.availability,
+            type: 'line',
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,.08)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#10b981',
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y1',
+            order: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 7, boxHeight: 7, padding: 14 } },
+          tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y, c.datasetIndex === 0 ? 1 : 2)}${c.datasetIndex === 0 ? ' jam' : '%'}` } },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Jam downtime', font: { size: 11, weight: '600' } },
+            grid: { color: '#f1f5f9' },
+            border: { display: false },
+          },
+          y1: {
+            position: 'right',
+            min: Math.max(90, Math.floor(Math.min(...trend.availability)) - 1),
+            max: 100,
+            title: { display: true, text: 'Availability (%)', font: { size: 11, weight: '600' } },
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+          },
+        },
+      },
+    });
+  };
+
+  const areaChart = (ctx) => new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: byArea.length ? byArea.map((r) => r[0]) : ['Belum ada data'],
+      datasets: [{
+        data: byArea.length ? byArea.map((r) => Number(r[1].toFixed(1))) : [1],
+        backgroundColor: byArea.length
+          ? ['#2563eb', '#f43f5e', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#84cc16']
+          : ['#e2e8f0'],
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 4,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '64%',
+      plugins: {
+        legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 9, font: { size: 11 }, padding: 10 } },
+        tooltip: {
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: { label: (c) => byArea.length ? ` ${c.label}: ${fmt(c.parsed, 1)} jam` : ' Belum ada data' },
+        },
+      },
+    },
+  });
+
+  const topChart = (ctx) => new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: topMachines.map((r) => r[0]),
+      datasets: [{
+        label: 'Total downtime (jam)',
+        data: topMachines.map((r) => Number(r[1].toFixed(1))),
+        backgroundColor: gradientFor(ctx, 'rgba(37,99,235,.95)', 'rgba(37,99,235,.55)'),
+        borderRadius: 5,
+        maxBarThickness: 18,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: (c) => ` ${fmt(c.parsed.x, 1)} jam` } },
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false }, title: { display: true, text: 'Akumulasi jam breakdown', font: { size: 11 } } },
+        y: { grid: { display: false }, border: { display: false }, ticks: { font: { family: "'JetBrains Mono', monospace", size: 11, weight: '600' } } },
+      },
+    },
+  });
+
+  const causeChart = (ctx) => new Chart(ctx, {
+    type: 'polarArea',
+    data: {
+      labels: byCause.map((r) => r[0]),
+      datasets: [{
+        data: byCause.map((r) => Number(r[1].toFixed(1))),
+        backgroundColor: ['rgba(244,63,94,.72)', 'rgba(37,99,235,.72)', 'rgba(245,158,11,.72)', 'rgba(16,185,129,.72)', 'rgba(139,92,246,.72)', 'rgba(6,182,212,.72)'],
+        borderWidth: 1.5,
+        borderColor: '#fff',
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 9, font: { size: 11 }, padding: 9 } },
+        tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: (c) => ` ${c.label}: ${fmt(c.parsed.r, 1)} jam` } },
+      },
+      scales: { r: { ticks: { display: false }, grid: { color: '#e2e8f0' }, border: { display: false } } },
+    },
+  });
+
+  /* --- render -------------------------------------------------------- */
+  if (loading && !machines.length) {
+    return <div className="loading-screen"><span className="spin" /><span>Memuat data plant…</span></div>;
+  }
+
+  const availabilityTone = kpi.availability >= 97.5 ? 'green' : 'rose';
+  const mtbfTone = kpi.mtbf >= 350 ? 'blue' : 'amber';
+  const mttrTone = kpi.mttr <= 3 ? 'green' : 'rose';
+  const statusOptions = tab === 'machines'
+    ? [['ALL', 'Semua status'], ['Running', 'Running'], ['PM', 'PM Rutin'], ['Warning', 'Warning'], ['Breakdown', 'Breakdown']]
+    : [['ALL', 'Semua status'], ['Closed', 'Closed'], ['Monitoring', 'Monitoring'], ['In Progress', 'In Progress'], ['Breakdown', 'Breakdown (open)'], ['Warning', 'Warning (monitoring)']];
+
+  return (
+    <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      <Sidebar
+        page={view}
+        onNavigate={(id) => { setView(id); setSearch(''); setStatusFilter('ALL'); setPage(1); }}
+        user={user}
+        isAdmin={isAdmin}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        onLogout={logout}
+        onOpenUsers={() => { setView('users'); setModal({ type: 'users' }); setSidebarOpen(false); }}
+      />
+
+      <div className="shell-main">
+        <main className="page">
+        {view === 'users' ? (
+          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} />
+        ) : null}
+
+        {view === 'maintenance' ? (
+          <MaintenancePage user={user} machines={machines} toast={toast} />
+        ) : null}
+
+        {(!modal || modal.type !== 'users') && view === 'dashboard' ? (
+          <>
+        <section className="panel toolbar" aria-label="Filter data">
+          <div className="field">
+            <label htmlFor="f-area">Area / user departemen</label>
+            <select id="f-area" className="select" value={filters.area} onChange={changeFilter('area')}>
+              <option value="ALL">Semua area ({machines.length} entri / {sum(machines, (m) => m.units || 1)} unit)</option>
+              {areas.map((a) => {
+                const units = sum(machines.filter((m) => m.user_area === a), (m) => m.units || 1);
+                return <option key={a} value={a}>{a} ({units} unit)</option>;
+              })}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-category">Kategori mesin</label>
+            <select id="f-category" className="select" value={filters.category} onChange={changeFilter('category')}>
+              <option value="ALL">Semua kategori</option>
+              {categories.map((c) => {
+                const units = sum(machines.filter((m) => m.category === c), (m) => m.units || 1);
+                return <option key={c} value={c}>{c} ({units} unit)</option>;
+              })}
+            </select>
+          </div>
+          <div className="field period-picker-field">
+            <label htmlFor="f-period">Periode</label>
+            <button type="button" id="f-period" className="select period-trigger" onClick={() => { setRangeDraft(activeRange || currentWeekRange()); setRangeOpen(true); }}>
+              {dateRangeLabel(filters.period)}
+            </button>
+            {rangeOpen ? (
+              <div className="period-popover" role="dialog" aria-label="Pilih rentang periode">
+                <div className="period-summary">{dateRangeLabel(rangeDraft)}</div>
+                <div className="period-presets">
+                  {[['all', 'Semua periode'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['month', 'Bulan ini'], ['year', 'Tahun ini']].map(([key, label]) => (
+                    <button type="button" className="btn btn-outline btn-sm" key={key} onClick={() => {
+                      const end = todayLocalISO();
+                      if (key === 'all') { setRangeDraft({ all: true }); return; }
+                      const start = key === '7d' ? addDays(end, -6) : key === '30d' ? addDays(end, -29) : key === 'month' ? `${end.slice(0, 7)}-01` : `${end.slice(0, 4)}-01-01`;
+                      setRangeDraft({ start, end });
+                    }}>{label}</button>
+                  ))}
+                </div>
+                <div className="period-fields">
+                  <label>Mulai<input type="date" max={todayLocalISO()} value={rangeDraft?.start || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, start: e.target.value }))} /></label>
+                  <label>Akhir<input type="date" max={todayLocalISO()} value={rangeDraft?.end || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, end: e.target.value }))} /></label>
+                </div>
+                {rangeDraft?.start > rangeDraft?.end ? <div className="form-error">Tanggal mulai tidak boleh melewati tanggal akhir.</div> : null}
+                 {rangeDraft?.start > todayLocalISO() || rangeDraft?.end > todayLocalISO() ? <div className="form-error">Tanggal masa depan tidak dapat digunakan untuk analisis aktual.</div> : null}
+                <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setRangeOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" disabled={!rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end || rangeDraft.start > todayLocalISO() || rangeDraft.end > todayLocalISO())} onClick={() => { setFilters((f) => ({ ...f, period: { ...rangeDraft } })); setRangeOpen(false); }}>Apply</button></div>
+              </div>
+            ) : null}
+          </div>
+          <button type="button" className="btn btn-outline toolbar-reset"
+            onClick={() => { setFilters({ area: 'ALL', category: 'ALL', period: currentWeekRange() }); setRangeOpen(false); setSearch(''); setStatusFilter('ALL'); }}>
+            <Icon name="filter" size={14} /> Reset
+          </button>
+        </section>
+
+        {loadError ? <div className="form-error" role="alert">{loadError}</div> : null}
+
+        <section className="kpi-grid" aria-label="Ringkasan KPI">
+          <KpiCard accent="#2563eb" soft="#eff6ff" icon="gauge"
+            label="Asset availability" hint="Availability = (jam terjadwal − downtime) ÷ jam terjadwal. Jam terjadwal = 480 jam per unit per bulan." value={`${fmt(kpi.availability, 2)}%`}
+            badge={kpi.availability >= 97.5 ? 'On target' : 'Below target'}
+            tone={availabilityTone} bar={kpi.availability}
+            sub={`${fmt(kpi.totalScheduled, 0)} jam terjadwal · ${fmt(kpi.totalUnits)} unit`} />
+          <KpiCard accent="#0ea5e9" soft="#f0f9ff" icon="clock"
+            label="MTBF" hint="Mean Time Between Failures = jam operasi ÷ jumlah insiden breakdown." value={fmt(kpi.mtbf, 1)} unit="jam"
+            badge={kpi.mtbf >= 350 ? 'Reliabilitas tinggi' : 'Perlu evaluasi'} tone={mtbfTone}
+            sub={`Waktu operasi / ${kpi.incidents} insiden`} />
+          <KpiCard accent="#10b981" soft="#ecfdf5" icon="wrench"
+            label="MTTR" hint="Mean Time To Repair = total downtime ÷ jumlah insiden. Target ≤ 3 jam." value={fmt(kpi.mttr, 2)} unit="jam"
+            badge={kpi.mttr <= 3 ? 'Respon cepat' : 'Melebihi target'} tone={mttrTone}
+            sub={`± ${Math.round(kpi.mttr * 60)} menit per perbaikan`} />
+          <KpiCard accent="#f43f5e" soft="#fff1f2" icon="alert"
+            label="Total downtime" hint="Akumulasi downtime seluruh insiden pada filter yang aktif." value={fmt(kpi.totalDowntime, 1)} unit="jam"
+            badge={`${kpi.openIssues} open`} tone={kpi.openIssues > 0 ? 'rose' : 'green'}
+            sub={`${kpi.incidents} insiden breakdown`} />
+          <KpiCard accent="#7c3aed" soft="#f5f3ff" icon="server"
+            label="Asset readiness" hint="Jumlah unit running dibanding total unit. Unit PM dan breakdown tidak dihitung running." value={`${kpi.run} / ${kpi.totalUnits}`} unit="unit"
+            badge={`${kpi.breakdown} breakdown`} tone={kpi.breakdown > 0 ? 'rose' : 'green'}
+            sub={`${kpi.run} running · ${kpi.pm} PM · ${kpi.breakdown} BD`} />
+        </section>
+
+        <section className="chart-grid" aria-label="Grafik tren">
+          <div className="panel">
+            <div className="card-head">
+              <div>
+                <h3 className="card-title">Tren downtime &amp; availability</h3>
+                <p className="card-sub">Agregasi adaptif · {dateRangeLabel(filters.period)}</p>
+              </div>
+              <Badge tone="slate">{fmt(trend.downtime.reduce((a, b) => a + b, 0), 1)} jam total</Badge>
+            </div>
+            <div className="card-body">
+              <div className="chart-body tall"><ChartCanvas build={trendChart} signature={JSON.stringify(trend)} /></div>
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="card-head">
+              <div>
+                <h3 className="card-title">Downtime per area</h3>
+                <p className="card-sub">Distribusi jam breakdown berdasarkan area</p>
+              </div>
+            </div>
+            <div className="card-body">
+              <div className="chart-body tall"><ChartCanvas build={areaChart} signature={JSON.stringify(byArea)} /></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="chart-grid-2" aria-label="Grafik analisis">
+          <div className="panel">
+            <div className="card-head">
+              <div>
+                <h3 className="card-title">Top 8 mesin · downtime tertinggi</h3>
+                <p className="card-sub">Kandidat prioritas perbaikan preventif</p>
+              </div>
+            </div>
+            <div className="card-body">
+              <div className="chart-body"><ChartCanvas build={topChart} signature={JSON.stringify(topMachines)} /></div>
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="card-head">
+              <div>
+                <h3 className="card-title">Akar masalah</h3>
+                <p className="card-sub">Kontribusi downtime per kategori kerusakan</p>
+              </div>
+            </div>
+            <div className="card-body">
+              <div className="chart-body"><ChartCanvas build={causeChart} signature={JSON.stringify(byCause)} /></div>
+            </div>
+          </div>
+        </section>
+
+          </>
+        ) : null}
+
+        {view === 'dashboard' || view === 'logs' ? (
+        <section className="panel" aria-label="Tabel data">
+          <div className="table-tools">
+            <div className="table-title-wrap">
+              <h2 className="table-title">{view === 'logs' ? 'Breakdown Logs' : 'Master mesin'}</h2>
+              <p className="card-sub">{view === 'logs'
+                ? 'Riwayat breakdown dan tindakan perbaikan'
+                : 'Daftar aset engineering dan ringkasan KPI per mesin'}</p>
+            </div>
+
+            <div className="search-box">
+              <Icon name="search" size={15} />
+              <input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+                placeholder={tab === 'machines' ? 'Cari kode, nama mesin, area…' : 'Cari ID, mesin, masalah, teknisi…'}
+                aria-label="Cari data" />
+            </div>
+
+            <select className="select" style={{ width: 170 }} value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter status">
+              {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+
+            <div className="tools-spacer" />
+
+            {isAdmin && view === 'dashboard' ? (
+              <button className="btn btn-green btn-sm" onClick={() => openMachine(null)}>
+                <Icon name="plusCircle" size={14} /> Tambah mesin
+              </button>
+            ) : null}
+            {view === 'logs' ? (
+              <>
+                <button className="btn btn-outline btn-sm" onClick={exportCsv}>
+                  <Icon name="download" size={14} /> Export CSV
+                </button>
+                <button className="btn btn-outline btn-sm" onClick={exportXlsx}>
+                  <Icon name="download" size={14} /> Export Excel
+                </button>
+                {isAdmin ? (
+                  <>
+                    <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'import' })}>
+                      <Icon name="upload" size={14} /> Import
+                    </button>
+                    <button className="btn btn-primary btn-sm" onClick={() => openLog(null)}>
+                      <Icon name="plusCircle" size={14} /> Input log
+                    </button>
+                  </>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+
+          <div className="table-wrap">
+            {tab === 'machines' ? (
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Kode</th><th>Nama mesin</th><th>Kategori</th><th>Area</th>
+                    <th className="center">Unit</th><th>Status</th>
+                    <th className="num">Frekuensi</th><th className="num">Downtime</th>
+                    <th className="num">MTTR</th><th className="num">Availability</th>
+                    <th className="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.length === 0 ? (
+                    <tr><td colSpan="12"><div className="empty"><strong>Tidak ada mesin yang cocok</strong>Ubah kata kunci atau filter status.</div></td></tr>
+                  ) : pageRows.map((m, idx) => (
+                    <tr key={m.code}>
+                      <td className="num muted tiny">{(page - 1) * PAGE_SIZE + idx + 1}</td>
+                      <td className="code-cell">{m.code}</td>
+                      <td className="name-cell">{m.name}</td>
+                      <td className="muted tiny nowrap">{m.category}</td>
+                      <td><Badge tone="slate">{m.user_area}</Badge></td>
+                      <td className="center mono">{m.units}</td>
+                      <td><StatusPill status={m.status} /></td>
+                      <td className="num">{m.stats.freq}x</td>
+                      <td className="num" style={{ color: m.stats.downtime > 0 ? 'var(--rose)' : 'var(--muted-2)' }}>{fmt(m.stats.downtime, 1)}</td>
+                      <td className="num">{m.mttr > 0 ? fmt(m.mttr, 2) : '-'}</td>
+                      <td className={`num ${m.availability >= 98 ? 'avail-good' : m.availability >= 96.5 ? 'avail-warn' : 'avail-bad'}`}>{fmt(m.availability, 2)}%</td>
+                      <td className="center">
+                        {isAdmin ? (
+                          <div className="row-actions">
+                            <button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`}
+                              onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}>
+                              <Icon name="history" size={13} />
+                            </button>
+                            <button className="btn btn-sm btn-outline" title={`Edit ${m.code}`} aria-label={`Edit ${m.code}`} onClick={() => openMachine(m)}>
+                              <Icon name="pencil" size={13} />
+                            </button>
+                            <button className="btn btn-sm btn-danger-soft" title={`Hapus ${m.code}`} aria-label={`Hapus ${m.code}`}
+                              onClick={() => askDelete('machine', m)}>
+                              <Icon name="trash" size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`}
+                            onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}>
+                            <Icon name="history" size={13} />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th><th>Masalah &amp; tindakan</th>
+                    <th className="num">Downtime</th><th>Teknisi</th><th>Status</th><th className="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.length === 0 ? (
+                    <tr><td colSpan="9"><div className="empty"><strong>Tidak ada log yang cocok</strong>Ubah kata kunci atau filter status.</div></td></tr>
+                  ) : pageRows.map((l) => (
+                    <tr key={l.id}>
+                      <td className="mono tiny nowrap">{l.id}</td>
+                      <td className="tiny nowrap">{fmtDate(l.date)}</td>
+                      <td>
+                        <div className="code-cell">{l.machine_code}</div>
+                        <div className="sub-line">{l.machine?.name || '-'}</div>
+                      </td>
+                      <td><span className="cat-pill">{l.category}</span></td>
+                      <td className="issue-cell">
+                        <div className="issue-title">{l.issue}</div>
+                        <div className="issue-action">Tindakan: {l.action}</div>
+                      </td>
+                      <td className="num strong" title={`${fmt(l.downtime, 2)} jam`} style={{ color: 'var(--rose)' }}>{formatDuration(l.downtime)}</td>
+                      <td className="tiny nowrap">{l.technician}</td>
+                      <td>
+                        <span className={`status-pill ${l.status === 'In Progress' ? 'status-open' : l.status === 'Monitoring' ? 'status-monitor' : 'status-closed'}`}>
+                          <span className="dot" /> {l.status}
+                        </span>
+                      </td>
+                      <td className="center">
+                        {isAdmin ? (
+                          <div className="row-actions">
+                            <button className="btn btn-sm btn-outline" title={`Edit ${l.id}`} aria-label={`Edit ${l.id}`} onClick={() => openLog(l)}>
+                              <Icon name="pencil" size={13} />
+                            </button>
+                            <button className="btn btn-sm btn-danger-soft" title={`Hapus ${l.id}`} aria-label={`Hapus ${l.id}`} onClick={() => askDelete('log', l)}>
+                              <Icon name="trash" size={13} />
+                            </button>
+                          </div>
+                        ) : <span className="muted tiny">—</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          <div className="table-footer">
+            <span>
+              {rows.length === 0
+                ? `Tidak ada data ditampilkan dari ${tab === 'machines' ? filteredMachines.length : filteredLogs.length} ${tab === 'machines' ? 'entri mesin' : 'log breakdown'}`
+                : `Menampilkan ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, rows.length)} dari ${rows.length} ${tab === 'machines' ? 'entri mesin' : 'log breakdown'}${
+                    rows.length !== (tab === 'machines' ? filteredMachines.length : filteredLogs.length)
+                      ? ` (difilter dari ${tab === 'machines' ? filteredMachines.length : filteredLogs.length})` : ''
+                  }`}
+            </span>
+            <Pager page={page} totalPages={totalPages} onChange={setPage} />
+          </div>
+        </section>
+        ) : null}
+        </main>
+      </div>
+
+      {modal?.type === 'machine' ? (
+        <MachineModal machine={modal.machine} machines={machines} onClose={closeModal} onSaved={saved} toast={toast} />
+      ) : null}
+      {modal?.type === 'log' ? (
+        <LogModal log={modal.log} machines={machines} logs={logs} onClose={closeModal} onSaved={saved} toast={toast} />
+      ) : null}
+      {modal?.type === 'import' ? (
+        <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} />
+      ) : null}
+      {modal?.type === 'delete' ? (
+        <ConfirmModal
+          title={modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : `Hapus log ${modal.item.id}?`}
+          message={modal.kind === 'machine'
+            ? `Mesin ${modal.item.code} (${modal.item.name}) akan dihapus dari master aset, beserta seluruh riwayat breakdown terkait. KPI akan dihitung ulang. Tindakan ini tidak dapat dibatalkan.`
+            : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`}
+          onClose={closeModal} onConfirm={confirmDelete} busy={deleteBusy} error={deleteError}
+        />
+      ) : null}
+
+      {toast.view}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- error boundary */
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('Dashboard UI error:', error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="loading-screen">
+          <strong style={{ color: 'var(--text)' }}>Dashboard gagal ditampilkan</strong>
+          <p style={{ maxWidth: 380, textAlign: 'center', fontSize: 13, margin: 0 }}>
+            Terjadi kesalahan di antarmuka. Muat ulang halaman; kalau berulang, laporkan ke admin
+            beserta waktu kejadiannya.
+          </p>
+          <button className="btn btn-primary" type="button" onClick={() => window.location.reload()}>
+            Muat ulang
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+/* ------------------------------------------------------------------- app */
+function App() {
+  const [booting, setBooting] = useState(true);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (!getToken()) { setBooting(false); return; }
+    api('/user')
+      .then((u) => setUser(u.data || u))
+      .catch(() => clearToken())
+      .finally(() => setBooting(false));
+  }, []);
+
+  // Sesi disinkronkan antar tab: logout atau login di tab lain memuat ulang
+  // tab ini supaya data dan hak akses akun sebelumnya tidak tertinggal.
+  useEffect(() => {
+    const syncSession = (e) => {
+      if (e.key === TOKEN_KEY) window.location.reload();
+    };
+    window.addEventListener('storage', syncSession);
+    return () => window.removeEventListener('storage', syncSession);
+  }, []);
+
+  if (booting) return <div className="loading-screen"><span className="spin" /><span>Memeriksa sesi…</span></div>;
+  if (!user) return <LoginPage onLogin={setUser} />;
+  return <Dashboard user={user} onLogout={() => setUser(null)} />;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
