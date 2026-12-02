@@ -1,0 +1,22 @@
+# Local AI workspace and browser artifacts
+/AI-Engineering-Team-main/
+/.playwright-mcp/
+/engineering_kpi_breakdown_dashboard_pt_primadaya_plastisindo_tbk_solo.html
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+**/node_modules/
+**/vendor/
+**/storage/logs/
+**/storage/framework/
+**/public/build/
+**/public/hot
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
