@@ -1142,10 +1142,6 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
       <div className={`sidebar-scrim ${open ? 'show' : ''}`} onClick={onClose} aria-hidden="true" />
       <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`} aria-label="Navigasi utama">
         <div className="sidebar-head">
-          <div className="sidebar-identity">
-            <img className="sidebar-logo" src="/app/logo-primadaya.png" alt="Logo PT. Primadaya Plastisindo Tbk" width="38" height="45" />
-            <span className="sidebar-brand">Engineering</span>
-          </div>
           <button type="button" className="btn btn-ghost btn-icon sidebar-collapse"
             onClick={onToggleCollapse}
             title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
@@ -1155,7 +1151,12 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
         </div>
 
         <nav className="sidebar-nav">
-          <p className="sidebar-label">Menu utama</p>
+          <div className="sidebar-workspace">
+            <img src="/app/logo-primadaya.png" alt="Logo PT. Primadaya Plastisindo Tbk" className="workspace-logo" />
+            <span className="workspace-copy"><span className="workspace-kicker">Team workspace</span><strong>Engineering</strong></span>
+            <Icon name="chevronsRight" size={15} />
+          </div>
+          <p className="sidebar-label">Navigation</p>
           {items.map((item) => (
             <button key={item.id} type="button"
               className={`sidebar-item ${page === item.id ? 'active' : ''}`}
@@ -1801,10 +1802,10 @@ function Dashboard({ user, onLogout }) {
             label: 'Availability (%)',
             data: trend.availability,
             type: 'line',
-            borderColor: '#10b981',
+            borderColor: '#1769c2',
             backgroundColor: 'rgba(16,185,129,.08)',
             borderWidth: 2.5,
-            pointBackgroundColor: '#10b981',
+            pointBackgroundColor: '#1769c2',
             pointRadius: 3,
             pointHoverRadius: 5,
             tension: 0.35,
@@ -1850,7 +1851,7 @@ function Dashboard({ user, onLogout }) {
       datasets: [{
         data: byArea.length ? byArea.map((r) => Number(r[1].toFixed(1))) : [1],
         backgroundColor: byArea.length
-          ? ['#2563eb', '#f43f5e', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#84cc16']
+          ? ['#1769c2', '#f43f5e', '#f59e0b', '#3b82f6', '#5b55a5', '#0ea5e9', '#ec4899', '#64748b', '#60a5fa']
           : ['#e2e8f0'],
         borderWidth: 2,
         borderColor: '#fff',
@@ -2027,7 +2028,7 @@ function Dashboard({ user, onLogout }) {
             label="MTBF" hint="Mean Time Between Failures = jam operasi ÷ jumlah insiden breakdown." value={fmt(kpi.mtbf, 1)} unit="jam"
             badge={kpi.mtbf >= 350 ? 'Reliabilitas tinggi' : 'Perlu evaluasi'} tone={mtbfTone}
             sub={`Waktu operasi / ${kpi.incidents} insiden`} />
-          <KpiCard accent="#10b981" soft="#ecfdf5" icon="wrench"
+          <KpiCard accent="#1769c2" soft="#eaf3fc" icon="wrench"
             label="MTTR" hint="Mean Time To Repair = total downtime ÷ jumlah insiden. Target ≤ 3 jam." value={fmt(kpi.mttr, 2)} unit="jam"
             badge={kpi.mttr <= 3 ? 'Respon cepat' : 'Melebihi target'} tone={mttrTone}
             sub={`± ${Math.round(kpi.mttr * 60)} menit per perbaikan`} />

@@ -1619,17 +1619,7 @@ function Sidebar({
     "aria-label": "Navigasi utama"
   }, /*#__PURE__*/React.createElement("div", {
     className: "sidebar-head"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "sidebar-identity"
-  }, /*#__PURE__*/React.createElement("img", {
-    className: "sidebar-logo",
-    src: "/app/logo-primadaya.png",
-    alt: "Logo PT. Primadaya Plastisindo Tbk",
-    width: "38",
-    height: "45"
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "sidebar-brand"
-  }, "Engineering")), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-ghost btn-icon sidebar-collapse",
     onClick: onToggleCollapse,
@@ -1640,9 +1630,22 @@ function Sidebar({
     size: 16
   }))), /*#__PURE__*/React.createElement("nav", {
     className: "sidebar-nav"
-  }, /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-workspace"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: "/app/logo-primadaya.png",
+    alt: "Logo PT. Primadaya Plastisindo Tbk",
+    className: "workspace-logo"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "workspace-copy"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "workspace-kicker"
+  }, "Team workspace"), /*#__PURE__*/React.createElement("strong", null, "Engineering")), /*#__PURE__*/React.createElement(Icon, {
+    name: "chevronsRight",
+    size: 15
+  })), /*#__PURE__*/React.createElement("p", {
     className: "sidebar-label"
-  }, "Menu utama"), items.map(item => /*#__PURE__*/React.createElement("button", {
+  }, "Navigation"), items.map(item => /*#__PURE__*/React.createElement("button", {
     key: item.id,
     type: "button",
     className: `sidebar-item ${page === item.id ? 'active' : ''}`,
@@ -2494,10 +2497,10 @@ function Dashboard({
           label: 'Availability (%)',
           data: trend.availability,
           type: 'line',
-          borderColor: '#10b981',
+          borderColor: '#1769c2',
           backgroundColor: 'rgba(16,185,129,.08)',
           borderWidth: 2.5,
-          pointBackgroundColor: '#10b981',
+          pointBackgroundColor: '#1769c2',
           pointRadius: 3,
           pointHoverRadius: 5,
           tension: 0.35,
@@ -2589,7 +2592,7 @@ function Dashboard({
       labels: byArea.length ? byArea.map(r => r[0]) : ['Belum ada data'],
       datasets: [{
         data: byArea.length ? byArea.map(r => Number(r[1].toFixed(1))) : [1],
-        backgroundColor: byArea.length ? ['#2563eb', '#f43f5e', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#84cc16'] : ['#e2e8f0'],
+        backgroundColor: byArea.length ? ['#1769c2', '#f43f5e', '#f59e0b', '#3b82f6', '#5b55a5', '#0ea5e9', '#ec4899', '#64748b', '#60a5fa'] : ['#e2e8f0'],
         borderWidth: 2,
         borderColor: '#fff',
         hoverOffset: 4
@@ -2946,8 +2949,8 @@ function Dashboard({
     tone: mtbfTone,
     sub: `Waktu operasi / ${kpi.incidents} insiden`
   }), /*#__PURE__*/React.createElement(KpiCard, {
-    accent: "#10b981",
-    soft: "#ecfdf5",
+    accent: "#1769c2",
+    soft: "#eaf3fc",
     icon: "wrench",
     label: "MTTR",
     hint: "Mean Time To Repair = total downtime \xF7 jumlah insiden. Target \u2264 3 jam.",
