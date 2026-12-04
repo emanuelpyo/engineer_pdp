@@ -14,7 +14,7 @@ class ImportPreviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'max:5120', 'extensions:xlsx,xls,csv'],
+            'file' => ['required', 'file', 'max:5120', 'mimes:xlsx,xls,csv', 'extensions:xlsx,xls,csv'],
         ];
     }
 

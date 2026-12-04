@@ -32,7 +32,7 @@ Route::middleware(['auth:sanctum', 'ensure-active', 'throttle:api'])->group(func
     Route::get('/kpi', [KpiController::class, 'index']);
     Route::get('/export/csv', [ExportController::class, 'csv']);
     Route::get('/export/xlsx', [ExportController::class, 'xlsx']);
-    Route::post('/reset', [ResetController::class, 'reset'])->middleware('can:admin');
+    Route::post('/reset', [ResetController::class, 'reset'])->middleware(['can:admin', 'throttle:sensitive']);
 
     // Manajemen akun: Admin saja (ditegakkan oleh UserPolicy + FormRequest).
     Route::middleware('can:admin')->group(function () {

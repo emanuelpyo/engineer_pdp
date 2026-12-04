@@ -42,6 +42,17 @@ class RoleAuthorizationTest extends TestCase
         $this->postJson('/api/users', [], $headers)->assertForbidden();
     }
 
+    public function test_reset_endpoint_is_rate_limited(): void
+    {
+        [, $headers] = $this->user('rate-limited-admin', 'Admin');
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/reset', [], $headers);
+        }
+
+        $this->postJson('/api/reset', [], $headers)->assertStatus(429);
+    }
+
     public function test_admin_can_access_management_endpoint(): void
     {
         [, $headers] = $this->user('temporary-admin', 'Admin');

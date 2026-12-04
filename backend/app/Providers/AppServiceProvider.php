@@ -33,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by(optional($request->user())->id ?: $request->ip());
         });
 
+        RateLimiter::for('sensitive', function (Request $request) {
+            return Limit::perMinute(10)->by(optional($request->user())->id ?: $request->ip());
+        });
+
         \Illuminate\Support\Facades\Gate::define('admin', function (\App\Models\User $user) {
             return $user->hasRole('Admin');
         });

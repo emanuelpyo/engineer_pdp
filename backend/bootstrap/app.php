@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'ensure-active' => \App\Http\Middleware\EnsureUserActive::class,
         ]);
+        $middleware->append(\App\Http\Middleware\ForceHttpsInProduction::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
         // Request API tanpa token harus 401 JSON, bukan redirect ke route web

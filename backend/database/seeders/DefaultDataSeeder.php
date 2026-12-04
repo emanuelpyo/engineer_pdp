@@ -11,7 +11,7 @@ class DefaultDataSeeder extends Seeder
     public function run(): void
     {
         // Machines – parsed from original HTML file
-        $htmlPath = dirname(__DIR__, 3) . '/engineering_kpi_breakdown_dashboard_pt_primadaya_plastisindo_tbk_solo.html';
+        $htmlPath = dirname(__DIR__, 4) . '/engineering_kpi_breakdown_dashboard_pt_primadaya_plastisindo_tbk_solo.html';
         $content = file_get_contents($htmlPath);
         // Extract machines array
         if (preg_match('/const DEFAULT_MASTER_MACHINES = \[(.*?)\];/s', $content, $m)) {

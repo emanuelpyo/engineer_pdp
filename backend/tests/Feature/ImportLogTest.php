@@ -88,6 +88,32 @@ class ImportLogTest extends TestCase
         $this->assertEqualsWithDelta(0.2166667, (float) $response->json('data.0.downtime'), 0.000001);
     }
 
+    public function test_upload_over_maximum_size_is_rejected(): void
+    {
+        $file = UploadedFile::fake()->create('import.csv', 5121, 'text/csv');
+
+        $this->post('/api/logs/import/preview', ['file' => $file], $this->headersFor($this->admin()))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file');
+    }
+
+    public function test_upload_with_false_mime_and_extension_is_rejected(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('import.csv', "not,a,real,spreadsheet\n", 'application/zip');
+
+        $this->post('/api/logs/import/preview', ['file' => $file], $this->headersFor($this->admin()))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file');
+    }
+
+    public function test_malformed_xlsx_is_rejected(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('import.xlsx', 'not an xlsx archive', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->post('/api/logs/import/preview', ['file' => $file], $this->headersFor($this->admin()))
+            ->assertStatus(422);
+    }
+
     public function test_preview_csv_tidak_menyimpan_data(): void
     {
         $response = $this->post('/api/logs/import/preview', [
