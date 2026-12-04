@@ -525,30 +525,36 @@ table.data tbody tr:hover { background: #f8fafc; }
 .login-screen {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.05fr .95fr;
-  background: var(--bg);
+  grid-template-columns: minmax(360px, 42fr) minmax(360px, 42fr);
+  justify-content: center;
+  gap: 24px;
+  padding: 3vh 4vw;
+  background: #eef2f1;
 }
 
 .login-side {
   position: relative;
   overflow: hidden;
-  padding: 48px;
-  color: #fff;
-  background: var(--navy);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 36px;
+  height: 94vh;
+  max-height: 900px;
+  min-height: 620px;
+  border-radius: 28px;
+  background: #245bc5;
+}
+
+.login-visual {
+  position: absolute;
+  inset: 0;
+  background: url('/app/backgroung-login.png') center center / contain no-repeat;
 }
 
 .login-side::after {
   content: '';
   position: absolute; inset: 0;
-  border-right: 1px solid rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: inherit;
   pointer-events: none;
 }
-
-.login-side > * { position: relative; z-index: 1; }
 
 .login-brand { display: flex; align-items: center; gap: 12px; }
 
@@ -564,16 +570,25 @@ table.data tbody tr:hover { background: #f8fafc; }
 
 .login-main {
   display: flex; align-items: center; justify-content: center;
-  padding: 32px 24px;
+  padding: 48px clamp(28px, 7vw, 96px);
+  height: 94vh;
+  min-height: 620px;
   background: #fff;
+  border-radius: 28px;
 }
 
-.login-card { width: 100%; max-width: 372px; }
-.login-card h2 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.01em; }
-.login-card > p { margin: 0 0 24px; color: var(--muted); font-size: 13px; }
+.login-card { width: 100%; max-width: 410px; }
+.login-logo { display: block; width: 76px; height: 76px; object-fit: contain; margin: 0 auto 12px; }
+.login-company { display: block; margin: 0 0 28px; color: var(--text); font-size: 18px; font-weight: 700; text-align: center; }
+.login-card h2 { display: none; }
+.login-card > p:not(.login-company) { display: none; }
 .login-form { display: flex; flex-direction: column; gap: 13px; }
-.login-form .btn { padding: 10px 14px; font-size: 13.5px; margin-top: 4px; }
-.login-note { margin-top: 18px; font-size: 11.5px; color: var(--muted-2); line-height: 1.6; }
+.login-form .btn { min-height: 46px; padding: 10px 14px; font-size: 13.5px; margin-top: 4px; background: var(--blue); color: #fff; }
+.login-form .btn:hover:not(:disabled) { background: #12569f; }
+.login-form .field label { display: none; }
+.login-form .input { min-height: 46px; background: #f8fafc; border-color: #d7dee7; }
+.login-form { gap: 14px; }
+.login-note { display: none; }
 
 .login-error { background: var(--rose-soft); border: 1px solid #fecdd3; color: #b91c1c; font-size: 12px; padding: 9px 12px; border-radius: 9px; }
 
@@ -760,9 +775,17 @@ table.data tbody tr:hover { background: #f8fafc; }
   .page { padding: 22px 20px 36px; }
   .dashboard-intro { align-items: flex-start; flex-direction: column; gap: 10px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .login-screen { grid-template-columns: 1fr; }
+  .login-screen { grid-template-columns: minmax(300px, 42fr) minmax(340px, 42fr); padding: 3vh 2vw; gap: 16px; }
+  .login-side { height: 94vh; min-height: 560px; border-radius: 22px; }
+  .login-main { height: 94vh; min-height: 560px; border-radius: 22px; padding-inline: 36px; }
+}
+
+@media (max-width: 620px) {
+  .login-screen { display: block; min-height: 100vh; padding: 0; background: #fff; }
   .login-side { display: none; }
-  .login-main { min-height: 100vh; }
+  .login-main { min-height: 100vh; border-radius: 0; padding: 40px 24px; }
+  .login-card { max-width: 390px; }
+  .login-logo { margin-bottom: 30px; }
 }
 
 @media (max-width: 620px) {
@@ -791,8 +814,9 @@ table.data tbody tr:hover { background: #f8fafc; }
 /* ------------------------------------------------------------ password field */
 .password-wrap { position: relative; display: flex; align-items: center; }
 .password-wrap .input { flex: 1; padding-right: 40px; }
-.password-wrap .pass-toggle { position: absolute; right: 4px; padding: 5px; color: var(--muted); }
-.password-wrap .pass-toggle:hover { color: var(--text); background: var(--surface-2); }
+.password-wrap .pass-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; padding: 0; color: var(--muted); background: transparent; border: 0; }
+.password-wrap .pass-toggle:hover { color: var(--blue); background: transparent; }
+.password-wrap .pass-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 7px; }
 
 /* -------------------------------------------------------- user management */
 .period-picker-field { position: relative; }

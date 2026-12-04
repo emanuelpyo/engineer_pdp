@@ -405,49 +405,28 @@ function LoginPage({ onLogin }) {
 
   return (
     <div className="login-screen">
-      <aside className="login-side">
-        <div className="login-brand">
-          <div className="brand-mark"><Icon name="activity" size={22} /></div>
-          <div>
-            <p className="brand-title">ENGINEERING DASHBOARD</p>
-            <p className="brand-sub">PT. Primadaya Plastisindo Tbk — Plant Solo</p>
-          </div>
-        </div>
-
-        <div className="login-headline">
-          <h1>KPI &amp; Breakdown Maintenance, satu tampilan.</h1>
-          <p>
-            Monitoring availability, MTBF, MTTR, dan riwayat breakdown seluruh aset
-            engineering Plant Solo — dari data master mesin hingga analisis akar masalah.
-          </p>
-          <ul className="login-points">
-            <li><Icon name="check" size={15} /> 56 entri aset, 58 unit mesin terdaftar</li>
-            <li><Icon name="check" size={15} /> Perhitungan KPI otomatis per area dan periode</li>
-            <li><Icon name="check" size={15} /> Riwayat breakdown Januari – November 2026</li>
-          </ul>
-        </div>
-
-        <p className="login-foot">Master Asset &amp; Breakdown Analytics · Internal Engineering</p>
+      <aside className="login-side" aria-label="Engineering Dashboard visual">
+        <div className="login-visual" />
       </aside>
 
       <main className="login-main">
         <div className="login-card">
-          <h2>Masuk ke dashboard</h2>
-          <p>Gunakan akun engineering yang diberikan admin.</p>
+          <img className="login-logo" src="/app/logo-primadaya.png" alt="Logo PT. Primadaya Plastisindo Tbk" width="88" height="88" />
+          <p className="login-company">PT Primadaya Plastisindo</p>
 
           <form className="login-form" onSubmit={submit}>
             {error ? <div className="login-error" role="alert">{error}</div> : null}
             <div className="field">
               <label htmlFor="login-username">Username</label>
               <input id="login-username" className="input" type="text" autoComplete="username"
-                value={username} onChange={(e) => setUsername(e.target.value)} placeholder="contoh: b.adi"
+                value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username"
                 maxLength={50} required />
             </div>
             <div className="field">
               <label htmlFor="login-password">Password</label>
               <div className="password-wrap">
                 <input id="login-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="current-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
+                  value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
                 <button type="button" className="btn btn-ghost btn-icon pass-toggle"
                   onClick={() => setShowPass((v) => !v)}
                   title={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
@@ -457,8 +436,8 @@ function LoginPage({ onLogin }) {
               </div>
             </div>
             <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? <span className="spin" /> : <Icon name="logout" size={15} />}
-              {busy ? 'Memeriksa…' : 'Masuk'}
+              {busy ? <span className="spin" /> : null}
+              {busy ? 'Memeriksa…' : 'Login'}
             </button>
           </form>
 

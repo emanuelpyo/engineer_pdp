@@ -498,38 +498,23 @@ function LoginPage({
   return /*#__PURE__*/React.createElement("div", {
     className: "login-screen"
   }, /*#__PURE__*/React.createElement("aside", {
-    className: "login-side"
+    className: "login-side",
+    "aria-label": "Engineering Dashboard visual"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "login-brand"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "brand-mark"
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "activity",
-    size: 22
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
-    className: "brand-title"
-  }, "ENGINEERING DASHBOARD"), /*#__PURE__*/React.createElement("p", {
-    className: "brand-sub"
-  }, "PT. Primadaya Plastisindo Tbk \u2014 Plant Solo"))), /*#__PURE__*/React.createElement("div", {
-    className: "login-headline"
-  }, /*#__PURE__*/React.createElement("h1", null, "KPI & Breakdown Maintenance, satu tampilan."), /*#__PURE__*/React.createElement("p", null, "Monitoring availability, MTBF, MTTR, dan riwayat breakdown seluruh aset engineering Plant Solo \u2014 dari data master mesin hingga analisis akar masalah."), /*#__PURE__*/React.createElement("ul", {
-    className: "login-points"
-  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement(Icon, {
-    name: "check",
-    size: 15
-  }), " 56 entri aset, 58 unit mesin terdaftar"), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement(Icon, {
-    name: "check",
-    size: 15
-  }), " Perhitungan KPI otomatis per area dan periode"), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement(Icon, {
-    name: "check",
-    size: 15
-  }), " Riwayat breakdown Januari \u2013 November 2026"))), /*#__PURE__*/React.createElement("p", {
-    className: "login-foot"
-  }, "Master Asset & Breakdown Analytics \xB7 Internal Engineering")), /*#__PURE__*/React.createElement("main", {
+    className: "login-visual"
+  })), /*#__PURE__*/React.createElement("main", {
     className: "login-main"
   }, /*#__PURE__*/React.createElement("div", {
     className: "login-card"
-  }, /*#__PURE__*/React.createElement("h2", null, "Masuk ke dashboard"), /*#__PURE__*/React.createElement("p", null, "Gunakan akun engineering yang diberikan admin."), /*#__PURE__*/React.createElement("form", {
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "login-logo",
+    src: "/app/logo-primadaya.png",
+    alt: "Logo PT. Primadaya Plastisindo Tbk",
+    width: "88",
+    height: "88"
+  }), /*#__PURE__*/React.createElement("p", {
+    className: "login-company"
+  }, "PT Primadaya Plastisindo"), /*#__PURE__*/React.createElement("form", {
     className: "login-form",
     onSubmit: submit
   }, error ? /*#__PURE__*/React.createElement("div", {
@@ -546,7 +531,7 @@ function LoginPage({
     autoComplete: "username",
     value: username,
     onChange: e => setUsername(e.target.value),
-    placeholder: "contoh: b.adi",
+    placeholder: "Username",
     maxLength: 50,
     required: true
   })), /*#__PURE__*/React.createElement("div", {
@@ -562,7 +547,7 @@ function LoginPage({
     autoComplete: "current-password",
     value: password,
     onChange: e => setPassword(e.target.value),
-    placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+    placeholder: "Password",
     required: true
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -579,10 +564,7 @@ function LoginPage({
     disabled: busy
   }, busy ? /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }) : /*#__PURE__*/React.createElement(Icon, {
-    name: "logout",
-    size: 15
-  }), busy ? 'Memeriksa…' : 'Masuk')), /*#__PURE__*/React.createElement("p", {
+  }) : null, busy ? 'Memeriksa…' : 'Login')), /*#__PURE__*/React.createElement("p", {
     className: "login-note"
   }, "Akses dibedakan: ", /*#__PURE__*/React.createElement("strong", null, "Admin"), " dapat menambah dan mengubah data,", /*#__PURE__*/React.createElement("strong", null, " User"), " hanya dapat melihat dashboard dan mengunduh laporan."))));
 }
