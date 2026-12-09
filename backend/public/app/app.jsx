@@ -1192,6 +1192,7 @@ function emptyMaintenanceForm() {
     performed_at: local,
     activity_type: 'Preventive',
     description: '',
+    result: '',
     status_before: 'Running',
     status_after: 'Running',
     work_status: 'Completed',
@@ -1263,7 +1264,11 @@ function MaintenancePage({ user, machines, toast }) {
       await api('/maintenance', { method: 'DELETE', body: { ids: [...selectedIds] } });
       toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
       setSelectedIds(new Set()); await load();
-    } catch (err) { setDeleteError(err.message); } finally { setDeleteBusy(false); }
+      return true;
+    } catch (err) {
+      setDeleteError(err.message);
+      return false;
+    } finally { setDeleteBusy(false); }
   };
   const resetFilters = () => {
     setSearchInput('');
@@ -1279,6 +1284,7 @@ function MaintenancePage({ user, machines, toast }) {
       performed_at: (item.performed_at || '').replace(' ', 'T').slice(0, 16),
       activity_type: item.activity_type,
       description: item.description,
+      result: item.result || '',
       status_before: item.status_before,
       status_after: item.status_after,
       work_status: item.work_status,
@@ -1425,10 +1431,8 @@ function MaintenancePage({ user, machines, toast }) {
       </section>
 
       {detail?.deleteSelected ? (
-        <ConfirmModal title={`Hapus ${selectedIds.size} histori?`} message={`${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`} onClose={() => { setDetail(null); setDeleteError(''); }} onConfirm={async () => { await confirmDelete(); if (!deleteError) setDetail(null); }} busy={deleteBusy} error={deleteError} />
-      ) : null}
-
-      {detail ? (
+        <ConfirmModal title={`Hapus ${selectedIds.size} histori?`} message={`${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`} confirmLabel="Delete" onClose={() => { setDetail(null); setDeleteError(''); }} onConfirm={async () => { if (await confirmDelete()) setDetail(null); }} busy={deleteBusy} error={deleteError} />
+      ) : detail ? (
         <Modal title={`Detail histori ${detail.code}`} subtitle={`${detail.machine_code} · ${detail.machine_name}`} onClose={() => setDetail(null)}>
           <div className="modal-body">
             <dl className="detail-list">
@@ -1438,6 +1442,7 @@ function MaintenancePage({ user, machines, toast }) {
               <dt>Status pengerjaan</dt><dd>{detail.work_status}</dd>
               <dt>Kondisi mesin</dt><dd>{detail.status_before} → {detail.status_after}</dd>
               <dt>Deskripsi pekerjaan</dt><dd>{detail.description}</dd>
+              <dt>Hasil pekerjaan / temuan</dt><dd>{detail.result || '—'}</dd>
               <dt>Catatan</dt><dd>{detail.notes || '—'}</dd>
               <dt>Dicatat oleh</dt><dd>{detail.created_by_name || '—'}</dd>
               <dt>Dibuat</dt><dd>{detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'}</dd>
@@ -1520,7 +1525,12 @@ function MaintenancePage({ user, machines, toast }) {
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="mh-f-notes">Catatan / keterangan</label>
+                <label htmlFor="mh-f-result">Hasil pekerjaan / temuan</label>
+                <textarea id="mh-f-result" className="textarea" value={form.result} maxLength={5000}
+                  onChange={(e) => setForm((f) => ({ ...f, result: e.target.value }))} />
+              </div>
+              <div className="field">
+                <label htmlFor="mh-f-notes">Catatan</label>
                 <textarea id="mh-f-notes" className="textarea" value={form.notes} maxLength={2000}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
               </div>

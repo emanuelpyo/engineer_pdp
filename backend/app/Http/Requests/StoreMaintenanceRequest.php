@@ -21,6 +21,7 @@ class StoreMaintenanceRequest extends FormRequest
             'performed_at' => ['required', 'date', 'before_or_equal:now'],
             'activity_type' => ['required', Rule::in(MaintenanceHistory::ACTIVITY_TYPES)],
             'description' => ['required', 'string', 'max:5000'],
+            'result' => ['nullable', 'string', 'max:5000'],
             'status_before' => ['required', Rule::in(MaintenanceHistory::MACHINE_STATUSES)],
             'status_after' => ['required', Rule::in(MaintenanceHistory::MACHINE_STATUSES)],
             'work_status' => ['required', Rule::in(MaintenanceHistory::WORK_STATUSES)],

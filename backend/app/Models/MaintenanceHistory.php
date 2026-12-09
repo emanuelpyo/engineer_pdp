@@ -29,6 +29,7 @@ class MaintenanceHistory extends Model
         'performed_at',
         'activity_type',
         'description',
+        'result',
         'status_before',
         'status_after',
         'work_status',

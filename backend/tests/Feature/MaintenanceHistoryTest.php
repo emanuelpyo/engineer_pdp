@@ -199,6 +199,68 @@ class MaintenanceHistoryTest extends TestCase
             ->assertJsonPath('meta.per_page', 1);
     }
 
+    public function test_result_is_separate_from_description_and_notes(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+
+        $created = $this->postJson('/api/maintenance', $this->payload($machine, [
+            'description' => 'Bongkar housing bearing',
+            'result' => 'Bearing diganti, getaran turun ke 1.2 mm/s',
+            'notes' => 'Spare part dari gudang A',
+        ]), $this->headersFor($admin))
+            ->assertCreated()
+            ->assertJsonPath('data.description', 'Bongkar housing bearing')
+            ->assertJsonPath('data.result', 'Bearing diganti, getaran turun ke 1.2 mm/s')
+            ->assertJsonPath('data.notes', 'Spare part dari gudang A')
+            ->json('data');
+
+        $this->assertDatabaseHas('maintenance_histories', [
+            'id' => $created['id'],
+            'description' => 'Bongkar housing bearing',
+            'result' => 'Bearing diganti, getaran turun ke 1.2 mm/s',
+            'notes' => 'Spare part dari gudang A',
+        ]);
+
+        $this->putJson('/api/maintenance/' . $created['id'], $this->payload($machine, [
+            'description' => 'Bongkar housing bearing',
+            'result' => 'Bearing diganti dan alignment ulang',
+            'notes' => 'Spare part dari gudang A',
+        ]), $this->headersFor($admin))
+            ->assertOk()
+            ->assertJsonPath('data.result', 'Bearing diganti dan alignment ulang')
+            ->assertJsonPath('data.description', 'Bongkar housing bearing')
+            ->assertJsonPath('data.notes', 'Spare part dari gudang A');
+    }
+
+    public function test_result_is_nullable_for_legacy_payloads(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+
+        $this->postJson('/api/maintenance', $this->payload($machine), $this->headersFor($admin))
+            ->assertCreated()
+            ->assertJsonPath('data.result', null);
+    }
+
+    public function test_legacy_activity_and_all_work_statuses_stay_accepted(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+
+        foreach (['Preventive', 'Corrective', 'Inspection', 'Predictive', 'Overhaul'] as $type) {
+            $this->postJson('/api/maintenance', $this->payload($machine, ['activity_type' => $type]), $this->headersFor($admin))
+                ->assertCreated()
+                ->assertJsonPath('data.activity_type', $type);
+        }
+
+        foreach (MaintenanceHistory::WORK_STATUSES as $status) {
+            $this->postJson('/api/maintenance', $this->payload($machine, ['work_status' => $status]), $this->headersFor($admin))
+                ->assertCreated()
+                ->assertJsonPath('data.work_status', $status);
+        }
+    }
+
     private function createHistory(User $admin, Machine $machine, array $overrides = []): int
     {
         return $this->postJson('/api/maintenance', $this->payload($machine, $overrides), $this->headersFor($admin))

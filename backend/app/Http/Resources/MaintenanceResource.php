@@ -18,6 +18,7 @@ class MaintenanceResource extends JsonResource
             'performed_at' => $this->performed_at?->format('Y-m-d H:i'),
             'activity_type' => $this->activity_type,
             'description' => $this->description,
+            'result' => $this->result,
             'status_before' => $this->status_before,
             'status_after' => $this->status_after,
             'work_status' => $this->work_status,

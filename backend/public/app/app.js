@@ -1694,6 +1694,7 @@ function emptyMaintenanceForm() {
     performed_at: local,
     activity_type: 'Preventive',
     description: '',
+    result: '',
     status_before: 'Running',
     status_after: 'Running',
     work_status: 'Completed',
@@ -1809,8 +1810,10 @@ function MaintenancePage({
       toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
       setSelectedIds(new Set());
       await load();
+      return true;
     } catch (err) {
       setDeleteError(err.message);
+      return false;
     } finally {
       setDeleteBusy(false);
     }
@@ -1835,6 +1838,7 @@ function MaintenancePage({
       performed_at: (item.performed_at || '').replace(' ', 'T').slice(0, 16),
       activity_type: item.activity_type,
       description: item.description,
+      result: item.result || '',
       status_before: item.status_before,
       status_after: item.status_after,
       work_status: item.work_status,
@@ -2059,17 +2063,17 @@ function MaintenancePage({
   }))), detail?.deleteSelected ? /*#__PURE__*/React.createElement(ConfirmModal, {
     title: `Hapus ${selectedIds.size} histori?`,
     message: `${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: "Delete",
     onClose: () => {
       setDetail(null);
       setDeleteError('');
     },
     onConfirm: async () => {
-      await confirmDelete();
-      if (!deleteError) setDetail(null);
+      if (await confirmDelete()) setDetail(null);
     },
     busy: deleteBusy,
     error: deleteError
-  }) : null, detail ? /*#__PURE__*/React.createElement(Modal, {
+  }) : detail ? /*#__PURE__*/React.createElement(Modal, {
     title: `Detail histori ${detail.code}`,
     subtitle: `${detail.machine_code} · ${detail.machine_name}`,
     onClose: () => setDetail(null)
@@ -2077,7 +2081,7 @@ function MaintenancePage({
     className: "modal-body"
   }, /*#__PURE__*/React.createElement("dl", {
     className: "detail-list"
-  }, /*#__PURE__*/React.createElement("dt", null, "Waktu maintenance"), /*#__PURE__*/React.createElement("dd", null, detail.performed_at), /*#__PURE__*/React.createElement("dt", null, "Teknisi / engineering"), /*#__PURE__*/React.createElement("dd", null, detail.technician), /*#__PURE__*/React.createElement("dt", null, "Jenis aktivitas"), /*#__PURE__*/React.createElement("dd", null, detail.activity_type), /*#__PURE__*/React.createElement("dt", null, "Status pengerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.work_status), /*#__PURE__*/React.createElement("dt", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("dd", null, detail.status_before, " \u2192 ", detail.status_after), /*#__PURE__*/React.createElement("dt", null, "Deskripsi pekerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.description), /*#__PURE__*/React.createElement("dt", null, "Catatan"), /*#__PURE__*/React.createElement("dd", null, detail.notes || '—'), /*#__PURE__*/React.createElement("dt", null, "Dicatat oleh"), /*#__PURE__*/React.createElement("dd", null, detail.created_by_name || '—'), /*#__PURE__*/React.createElement("dt", null, "Dibuat"), /*#__PURE__*/React.createElement("dd", null, detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'), /*#__PURE__*/React.createElement("dt", null, "Diperbarui"), /*#__PURE__*/React.createElement("dd", null, detail.updated_at ? `${new Date(detail.updated_at).toLocaleString('id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("dt", null, "Waktu maintenance"), /*#__PURE__*/React.createElement("dd", null, detail.performed_at), /*#__PURE__*/React.createElement("dt", null, "Teknisi / engineering"), /*#__PURE__*/React.createElement("dd", null, detail.technician), /*#__PURE__*/React.createElement("dt", null, "Jenis aktivitas"), /*#__PURE__*/React.createElement("dd", null, detail.activity_type), /*#__PURE__*/React.createElement("dt", null, "Status pengerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.work_status), /*#__PURE__*/React.createElement("dt", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("dd", null, detail.status_before, " \u2192 ", detail.status_after), /*#__PURE__*/React.createElement("dt", null, "Deskripsi pekerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.description), /*#__PURE__*/React.createElement("dt", null, "Hasil pekerjaan / temuan"), /*#__PURE__*/React.createElement("dd", null, detail.result || '—'), /*#__PURE__*/React.createElement("dt", null, "Catatan"), /*#__PURE__*/React.createElement("dd", null, detail.notes || '—'), /*#__PURE__*/React.createElement("dt", null, "Dicatat oleh"), /*#__PURE__*/React.createElement("dd", null, detail.created_by_name || '—'), /*#__PURE__*/React.createElement("dt", null, "Dibuat"), /*#__PURE__*/React.createElement("dd", null, detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'), /*#__PURE__*/React.createElement("dt", null, "Diperbarui"), /*#__PURE__*/React.createElement("dd", null, detail.updated_at ? `${new Date(detail.updated_at).toLocaleString('id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'))), /*#__PURE__*/React.createElement("div", {
     className: "form-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2235,8 +2239,21 @@ function MaintenancePage({
   }, s)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "mh-f-result"
+  }, "Hasil pekerjaan / temuan"), /*#__PURE__*/React.createElement("textarea", {
+    id: "mh-f-result",
+    className: "textarea",
+    value: form.result,
+    maxLength: 5000,
+    onChange: e => setForm(f => ({
+      ...f,
+      result: e.target.value
+    }))
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-notes"
-  }, "Catatan / keterangan"), /*#__PURE__*/React.createElement("textarea", {
+  }, "Catatan"), /*#__PURE__*/React.createElement("textarea", {
     id: "mh-f-notes",
     className: "textarea",
     value: form.notes,
