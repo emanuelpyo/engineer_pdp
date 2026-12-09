@@ -1172,6 +1172,14 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
           </button>
         </div>
       </aside>
+      <nav className="bottom-nav" aria-label="Navigasi mobile">
+        {items.map((item) => (
+          <button key={item.id} type="button" className={`bottom-nav-item ${page === item.id ? 'active' : ''}`} aria-current={page === item.id ? 'page' : undefined} onClick={() => nav(item.id)}>
+            <Icon name={item.icon} size={18} /><span>{item.label}</span>
+          </button>
+        ))}
+        {isAdmin ? <button type="button" className={`bottom-nav-item ${page === 'users' ? 'active' : ''}`} aria-current={page === 'users' ? 'page' : undefined} onClick={() => { onOpenUsers(); onClose(); }}><Icon name="user" size={18} /><span>Akun</span></button> : null}
+      </nav>
     </>
   );
 }

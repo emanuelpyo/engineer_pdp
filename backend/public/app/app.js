@@ -1666,7 +1666,30 @@ function Sidebar({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "logout",
     size: 16
-  }), /*#__PURE__*/React.createElement("span", null, "Logout")))));
+  }), /*#__PURE__*/React.createElement("span", null, "Logout")))), /*#__PURE__*/React.createElement("nav", {
+    className: "bottom-nav",
+    "aria-label": "Navigasi mobile"
+  }, items.map(item => /*#__PURE__*/React.createElement("button", {
+    key: item.id,
+    type: "button",
+    className: `bottom-nav-item ${page === item.id ? 'active' : ''}`,
+    "aria-current": page === item.id ? 'page' : undefined,
+    onClick: () => nav(item.id)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: item.icon,
+    size: 18
+  }), /*#__PURE__*/React.createElement("span", null, item.label))), isAdmin ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `bottom-nav-item ${page === 'users' ? 'active' : ''}`,
+    "aria-current": page === 'users' ? 'page' : undefined,
+    onClick: () => {
+      onOpenUsers();
+      onClose();
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "user",
+    size: 18
+  }), /*#__PURE__*/React.createElement("span", null, "Akun")) : null));
 }
 
 /* ---------------------------------------------------- maintenance history */
