@@ -9,6 +9,8 @@ use App\Models\Machine;
 use App\Models\MaintenanceHistory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class MaintenanceController extends Controller
 {
@@ -43,16 +45,31 @@ class MaintenanceController extends Controller
             $query->where('technician', $technician);
         }
 
-        if ($status = (string) $request->query('work_status', '')) {
+        $filters = $request->validate([
+            'work_status' => ['sometimes', 'nullable', Rule::in(MaintenanceHistory::WORK_STATUSES)],
+            'date_from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'date_to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $status = $filters['work_status'] ?? null;
+        if ($status !== null && $status !== '') {
             $query->where('work_status', $status);
         }
 
-        if ($from = $request->query('date_from')) {
-            $query->where('performed_at', '>=', $from . ' 00:00:00');
+        $from = $filters['date_from'] ?? null;
+        $to = $filters['date_to'] ?? null;
+        if ($from !== null && $from !== '' && $to !== null && $to !== '' && $from > $to) {
+            throw ValidationException::withMessages([
+                'date_to' => 'Tanggal akhir harus sama atau setelah tanggal mulai.',
+            ]);
         }
 
-        if ($to = $request->query('date_to')) {
-            $query->where('performed_at', '<=', $to . ' 23:59:59');
+        if ($from !== null && $from !== '') {
+            $query->whereDate('performed_at', '>=', $from);
+        }
+
+        if ($to !== null && $to !== '') {
+            $query->whereDate('performed_at', '<=', $to);
         }
 
         $perPage = (int) $request->query('per_page', 15);

@@ -78,6 +78,91 @@ class ImportLogTest extends TestCase
         return UploadedFile::fake()->createWithContent($name, $content);
     }
 
+    public function test_import_without_machine_name_previews_and_commits(): void
+    {
+        $admin = $this->admin();
+        $csv = implode("\n", [
+            'ID Log,Tanggal,Kode Mesin,Area/User,Kategori Kerusakan,Masalah,Tindakan Perbaikan,Downtime (Jam),Teknisi,Status',
+            ',2026-11-20,M1,AREA,Mekanikal,Bearing aus,Ganti bearing,1.5,Budi,Closed',
+            '',
+        ]);
+
+        $preview = $this->post('/api/logs/import/preview', [
+            'file' => $this->uploadCsv($csv),
+        ], $this->headersFor($admin))
+            ->assertOk()
+            ->assertJsonPath('meta.valid', 1)
+            ->json();
+
+        $this->postJson('/api/logs/import', ['rows' => $preview['data']], $this->headersFor($admin))
+            ->assertCreated()
+            ->assertJsonPath('data.counts.created', 1);
+
+        $this->assertDatabaseHas('breakdown_logs', [
+            'machine_id' => $this->machine->id,
+            'issue' => 'Bearing aus',
+        ]);
+    }
+
+    public function test_import_with_empty_machine_name_is_allowed(): void
+    {
+        $admin = $this->admin();
+        $preview = $this->post('/api/logs/import/preview', [
+            'file' => $this->uploadCsv(implode("\n", [
+                'ID Log,Tanggal,Kode Mesin,Nama Mesin,Area/User,Kategori Kerusakan,Masalah,Tindakan Perbaikan,Downtime (Jam),Teknisi,Status',
+                ',2026-11-20,M1,"",AREA,Mekanikal,Bearing,Ganti,1.5,Budi,Closed',
+            ])),
+        ], $this->headersFor($admin))->assertOk()
+            ->assertJsonPath('meta.valid', 1)->json();
+
+        $this->postJson('/api/logs/import', ['rows' => $preview['data']], $this->headersFor($admin))->assertCreated();
+        $this->assertDatabaseCount('breakdown_logs', 1);
+    }
+
+    public function test_import_machine_name_mismatch_or_invalid_code_is_rejected(): void
+    {
+        $admin = $this->admin();
+        $response = $this->post('/api/logs/import/preview', [
+            'file' => $this->uploadCsv($this->csv([
+                $this->validRow(['', '2026-11-20', 'M1', 'Nama Salah']),
+                $this->validRow(['', '2026-11-21', 'BAD', 'Mesin Satu']),
+            ])),
+        ], $this->headersFor($admin))->assertOk();
+
+        $errors = collect($response->json('invalid'))->pluck('errors')->flatten()->implode(' | ');
+        $this->assertStringContainsString('Nama Mesin tidak cocok', $errors);
+        $this->assertStringContainsString('Kode Mesin tidak ditemukan', $errors);
+        $this->assertDatabaseCount('breakdown_logs', 0);
+    }
+
+    public function test_commit_revalidates_invalid_rows_without_creating_data(): void
+    {
+        $admin = $this->admin();
+        $this->postJson('/api/logs/import', ['rows' => [[
+            'machine_code' => 'BAD', 'date' => '2026-11-20', 'category' => 'Mekanikal',
+            'issue' => 'Issue', 'action' => 'Action', 'downtime' => 1.5,
+            'technician' => 'Budi', 'status' => 'Closed',
+        ]]], $this->headersFor($admin))->assertUnprocessable();
+        $this->assertDatabaseCount('breakdown_logs', 0);
+    }
+
+    public function test_preview_mixed_rows_commits_only_valid_rows(): void
+    {
+        $admin = $this->admin();
+        $preview = $this->post('/api/logs/import/preview', [
+            'file' => $this->uploadCsv($this->csv([
+                $this->validRow(),
+                $this->validRow(['', '2026-11-21', 'BAD', '']),
+            ])),
+        ], $this->headersFor($admin))->assertOk()->json();
+
+        $this->assertSame(1, $preview['meta']['valid']);
+        $this->assertSame(1, $preview['meta']['invalid']);
+        $this->postJson('/api/logs/import', ['rows' => $preview['data']], $this->headersFor($admin))
+            ->assertCreated()->assertJsonPath('data.counts.created', 1);
+        $this->assertDatabaseCount('breakdown_logs', 1);
+    }
+
     public function test_import_downtime_decimal_is_preserved_as_hours(): void
     {
         $response = $this->post('/api/logs/import/preview', [

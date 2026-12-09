@@ -328,6 +328,48 @@ class MaintenanceHistoryTest extends TestCase
         $this->getJson('/api/maintenance/' . $id, $this->headersFor($user))->assertOk();
     }
 
+    public function test_maintenance_filters_validate_dates_and_status(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+        $this->createHistory($admin, $machine, ['performed_at' => '2026-11-20 09:30', 'work_status' => 'Completed']);
+        $headers = $this->headersFor($admin);
+
+        $this->getJson('/api/maintenance?date_from=2026-11-01&date_to=2026-11-30', $headers)
+            ->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/maintenance?work_status=Completed', $headers)
+            ->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/maintenance?date_from=not-a-date', $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('date_from');
+        $this->getJson('/api/maintenance?date_to=2026-11-31', $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('date_to');
+        $this->getJson('/api/maintenance?date_from=2026-12-01&date_to=2026-11-01', $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('date_to');
+        $this->getJson('/api/maintenance?work_status=Unknown', $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('work_status');
+    }
+
+    public function test_invalid_maintenance_filters_do_not_disclose_exception_details(): void
+    {
+        $admin = $this->userWithRole('admin', 'Admin');
+        $response = $this->getJson('/api/maintenance?date_from=not-a-date', $this->headersFor($admin));
+
+        $response->assertUnprocessable();
+        $this->assertStringNotContainsString('SQLSTATE', $response->getContent());
+        $this->assertStringNotContainsString('QueryException', $response->getContent());
+        $this->assertStringNotContainsString('vendor/laravel', $response->getContent());
+        $this->assertStringNotContainsString('127.0.0.1', $response->getContent());
+        $this->assertStringNotContainsString('eng_dashboard', $response->getContent());
+    }
+
+    public function test_empty_maintenance_filter_values_are_allowed(): void
+    {
+        $admin = $this->userWithRole('admin', 'Admin');
+
+        $this->getJson('/api/maintenance?date_from=&date_to=&work_status=', $this->headersFor($admin))
+            ->assertOk();
+    }
+
     public function test_bulk_delete_rejects_invalid_id_payloads(): void
     {
         $admin = $this->userWithRole('admin', 'Admin');

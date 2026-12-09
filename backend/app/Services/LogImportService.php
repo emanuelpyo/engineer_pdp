@@ -120,6 +120,7 @@ class LogImportService
             $this->refreshReferenceData();
 
             foreach ($rows as $row) {
+                $row['machine_name'] = $this->text($row['machine_name'] ?? null);
                 $check = $this->validateRow($row, $seen);
                 if (! $check['valid']) {
                     $skipped++;
