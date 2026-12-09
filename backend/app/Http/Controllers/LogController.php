@@ -64,8 +64,11 @@ class LogController extends Controller
     public function bulkDelete(Request $request)
     {
         $this->authorize('delete', BreakdownLog::class);
-        $request->validate(['ids' => 'required|array|min:1']);
-        $deleted = $this->service->bulkDelete($request->ids);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'string', 'max:255'],
+        ]);
+        $deleted = $this->service->bulkDelete($validated['ids']);
         return response()->json(['deleted' => $deleted]);
     }
 

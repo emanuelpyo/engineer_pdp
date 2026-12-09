@@ -111,6 +111,44 @@ class LogApiTest extends TestCase
         $this->assertDatabaseMissing('breakdown_logs', ['id' => $log->id]);
     }
 
+    public function test_bulk_delete_rejects_invalid_id_payloads(): void
+    {
+        $admin = $this->userWithRole('admin-bulk-validation@example.com', 'Admin');
+        $headers = $this->headersFor($admin);
+
+        $this->deleteJson('/api/logs', [], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/logs', ['ids' => []], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/logs', ['ids' => 'BD-2026-001'], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/logs', ['ids' => [['nested']]], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids.0');
+        $this->deleteJson('/api/logs', ['ids' => [str_repeat('x', 256)]], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids.0');
+        $this->deleteJson('/api/logs', ['ids' => array_fill(0, 501, 'BD-2026-001')], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+    }
+
+    public function test_bulk_delete_only_removes_matching_ids(): void
+    {
+        $machine = $this->machine();
+        $first = $this->log($machine);
+        $second = $this->log($machine);
+        $kept = $this->log($machine);
+        $admin = $this->userWithRole('admin-bulk-delete@example.com', 'Admin');
+
+        $this->deleteJson('/api/logs', [
+            'ids' => [$first->id, $first->id, $second->id, 'BD-UNKNOWN'],
+        ], $this->headersFor($admin))
+            ->assertOk()
+            ->assertJsonPath('deleted', 2);
+
+        $this->assertDatabaseMissing('breakdown_logs', ['id' => $first->id]);
+        $this->assertDatabaseMissing('breakdown_logs', ['id' => $second->id]);
+        $this->assertDatabaseHas('breakdown_logs', ['id' => $kept->id]);
+    }
+
     public function test_downtime_validation_rejects_values_outside_internal_hour_limits(): void
     {
         $machine = $this->machine();

@@ -25,4 +25,9 @@ class MaintenancePolicy
     {
         return $user->hasRole('Admin');
     }
+
+    public function delete(User $user): bool
+    {
+        return $user->hasRole('Admin');
+    }
 }

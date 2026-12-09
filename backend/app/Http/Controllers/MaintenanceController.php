@@ -102,6 +102,20 @@ class MaintenanceController extends Controller
         return new MaintenanceResource($maintenance->load('machine:id,code,name,user_area'));
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $this->authorize('delete', MaintenanceHistory::class);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['required', 'integer', 'min:1'],
+        ]);
+        // Satu query DELETE bersifat atomic; histori tidak punya anak tabel,
+        // dan foreign key mesin nullOnDelete tidak terpengaruh arah sebaliknya.
+        $deleted = MaintenanceHistory::whereIn('id', $validated['ids'])->delete();
+
+        return response()->json(['deleted' => $deleted]);
+    }
+
     /**
      * Simpan snapshot kode/nama mesin bersama foreign key supaya histori tetap
      * terbaca walau master mesin berubah atau dihapus.

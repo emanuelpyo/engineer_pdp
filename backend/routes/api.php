@@ -28,6 +28,7 @@ Route::middleware(['auth:sanctum', 'ensure-active', 'throttle:api'])->group(func
     Route::apiResource('machines', MachineController::class);
     Route::apiResource('logs', LogController::class);
     Route::delete('logs', [LogController::class, 'bulkDelete']);
+    Route::delete('maintenance', [MaintenanceController::class, 'bulkDelete']);
     Route::apiResource('maintenance', MaintenanceController::class)->only(['index', 'show', 'store', 'update']);
     Route::get('/kpi', [KpiController::class, 'index']);
     Route::get('/export/csv', [ExportController::class, 'csv']);

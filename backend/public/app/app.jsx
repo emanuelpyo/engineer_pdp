@@ -1040,7 +1040,7 @@ function ImportModal({ onClose, onSaved, toast }) {
                 </thead>
                 <tbody>
                   {preview.data.length === 0 ? (
-                    <tr><td colSpan="8"><div className="empty"><strong>Tidak ada baris valid</strong>Perbaiki file lalu unggah ulang.</div></td></tr>
+                    <tr><td colSpan="9"><div className="empty"><strong>Tidak ada baris valid</strong>Perbaiki file lalu unggah ulang.</div></td></tr>
                   ) : preview.data.map((row, i) => (
                     <tr key={i}>
                       <td className="tiny mono">{row.excel_row}</td>
@@ -1213,6 +1213,9 @@ function MaintenancePage({ user, machines, toast }) {
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   // Referensi stabil: Modal memakai onClose sebagai dependency effect fokus.
   // Arrow function baru setiap render akan merebut fokus tiap ketikan.
@@ -1248,7 +1251,20 @@ function MaintenancePage({ user, machines, toast }) {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => { setSelectedIds(new Set()); }, [query]);
+
   const setFilter = (key) => (e) => { setFilters((f) => ({ ...f, [key]: e.target.value })); setPage(1); };
+  const allSelected = rows.length > 0 && rows.every((row) => selectedIds.has(row.id));
+  const toggleSelected = (id) => setSelectedIds((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const toggleAll = () => setSelectedIds((current) => { const next = new Set(current); if (allSelected) rows.forEach((row) => next.delete(row.id)); else rows.forEach((row) => next.add(row.id)); return next; });
+  const confirmDelete = async () => {
+    setDeleteBusy(true); setDeleteError('');
+    try {
+      await api('/maintenance', { method: 'DELETE', body: { ids: [...selectedIds] } });
+      toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
+      setSelectedIds(new Set()); await load();
+    } catch (err) { setDeleteError(err.message); } finally { setDeleteBusy(false); }
+  };
   const resetFilters = () => {
     setSearchInput('');
     setFilters({ search: '', machine_code: '', technician: '', work_status: '', date_from: '', date_to: '' });
@@ -1345,6 +1361,7 @@ function MaintenancePage({ user, machines, toast }) {
           </div>
           <div className="tools-spacer" />
           <Badge tone="slate">{meta.total} catatan</Badge>
+          {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size} title="Delete selected maintenance history" aria-label="Delete selected maintenance history" onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
           {isAdmin ? (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}>
               <Icon name="plusCircle" size={14} /> Tambah histori
@@ -1356,17 +1373,18 @@ function MaintenancePage({ user, machines, toast }) {
           <table className="data">
             <thead>
               <tr>
-                <th>ID</th><th>Waktu</th><th>Mesin</th><th>Aktivitas</th><th>Teknisi</th>
+                <th><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /></th><th>ID</th><th>Waktu</th><th>Mesin</th><th>Aktivitas</th><th>Teknisi</th>
                 <th>Status kerja</th><th>Kondisi mesin</th><th className="center">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="8"><div className="empty"><span className="spin" /><span>Memuat histori…</span></div></td></tr>
+                <tr><td colSpan="9"><div className="empty"><span className="spin" /><span>Memuat histori…</span></div></td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan="8"><div className="empty"><strong>Belum ada histori</strong>Ubah filter atau tambahkan catatan maintenance.</div></td></tr>
+                <tr><td colSpan="9"><div className="empty"><strong>Belum ada histori</strong>Ubah filter atau tambahkan catatan maintenance.</div></td></tr>
               ) : rows.map((r) => (
                 <tr key={r.id}>
+                  <td><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /></td>
                   <td className="mono tiny nowrap">{r.code}</td>
                   <td className="tiny nowrap">{r.performed_at}</td>
                   <td>
@@ -1405,6 +1423,10 @@ function MaintenancePage({ user, machines, toast }) {
           <Pager page={meta.current_page} totalPages={meta.last_page} onChange={setPage} />
         </div>
       </section>
+
+      {detail?.deleteSelected ? (
+        <ConfirmModal title={`Hapus ${selectedIds.size} histori?`} message={`${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`} onClose={() => { setDetail(null); setDeleteError(''); }} onConfirm={async () => { await confirmDelete(); if (!deleteError) setDetail(null); }} busy={deleteBusy} error={deleteError} />
+      ) : null}
 
       {detail ? (
         <Modal title={`Detail histori ${detail.code}`} subtitle={`${detail.machine_code} · ${detail.machine_name}`} onClose={() => setDetail(null)}>
@@ -1541,6 +1563,7 @@ function Dashboard({ user, onLogout }) {
   const [modal, setModal] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [selectedLogIds, setSelectedLogIds] = useState(() => new Set());
 
   const toast = useToast();
 
@@ -1564,7 +1587,7 @@ function Dashboard({ user, onLogout }) {
 
   useEffect(() => { load(); }, [load]);
 
-  useEffect(() => { setPage(1); }, [filters, tab, search, statusFilter]);
+  useEffect(() => { setPage(1); setSelectedLogIds(new Set()); }, [filters, tab, search, statusFilter]);
 
   /* --- filters ------------------------------------------------------- */
   const areas = useMemo(() => [...new Set(machines.map((m) => m.user_area))].sort(), [machines]);
@@ -1673,6 +1696,19 @@ function Dashboard({ user, onLogout }) {
   const openMachine = (machine) => setModal({ type: 'machine', machine });
   const openLog = (log) => setModal({ type: 'log', log });
   const askDelete = (kind, item) => setModal({ type: 'delete', kind, item });
+  const visibleLogIds = pageRows.map((log) => log.id);
+  const allVisibleLogsSelected = tab === 'logs' && visibleLogIds.length > 0 && visibleLogIds.every((id) => selectedLogIds.has(id));
+  const toggleLog = (id) => setSelectedLogIds((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const toggleVisibleLogs = () => setSelectedLogIds((current) => {
+    const next = new Set(current);
+    if (allVisibleLogsSelected) visibleLogIds.forEach((id) => next.delete(id));
+    else visibleLogIds.forEach((id) => next.add(id));
+    return next;
+  });
 
   const closeModal = () => { setModal(null); setDeleteError(''); };
 
@@ -1686,6 +1722,10 @@ function Dashboard({ user, onLogout }) {
       if (modal.kind === 'machine') {
         await api(`/machines/${modal.item.id}`, { method: 'DELETE' });
         toast.show('Mesin dihapus', `[${modal.item.code}] beserta riwayat log terkait.`);
+      } else if (modal.kind === 'logs') {
+        await api('/logs', { method: 'DELETE', body: { ids: modal.items.map((item) => item.id) } });
+        setSelectedLogIds(new Set());
+        toast.show('Log breakdown dihapus', `${modal.items.length} log · KPI dihitung ulang.`);
       } else {
         await api(`/logs/${encodeURIComponent(modal.item.id)}`, { method: 'DELETE' });
         toast.show('Log breakdown dihapus', `${modal.item.id} · KPI dihitung ulang.`);
@@ -2108,11 +2148,15 @@ function Dashboard({ user, onLogout }) {
             ) : null}
             {view === 'logs' ? (
               <>
-                <button className="btn btn-outline btn-sm" onClick={exportCsv}>
-                  <Icon name="download" size={14} /> Export CSV
-                </button>
-                <button className="btn btn-outline btn-sm" onClick={exportXlsx}>
-                  <Icon name="download" size={14} /> Export Excel
+                {isAdmin ? (
+                  <button className="btn btn-danger-soft btn-sm" onClick={() => setModal({ type: 'delete', kind: 'logs', items: logRows.filter((log) => selectedLogIds.has(log.id)) })}
+                    disabled={selectedLogIds.size === 0} title="Delete selected logs" aria-label="Delete selected logs">
+                    <Icon name="trash" size={14} />
+                    {selectedLogIds.size > 1 ? selectedLogIds.size : null}
+                  </button>
+                ) : null}
+                <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'export' })}>
+                  <Icon name="download" size={14} /> Export
                 </button>
                 {isAdmin ? (
                   <>
@@ -2186,7 +2230,8 @@ function Dashboard({ user, onLogout }) {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>ID</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th><th>Masalah &amp; tindakan</th>
+                    <th><input type="checkbox" checked={allVisibleLogsSelected} onChange={toggleVisibleLogs} aria-label="Pilih semua log yang ditampilkan" /></th>
+                     <th>ID</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th><th>Masalah &amp; tindakan</th>
                     <th className="num">Downtime</th><th>Teknisi</th><th>Status</th><th className="center">Aksi</th>
                   </tr>
                 </thead>
@@ -2195,7 +2240,8 @@ function Dashboard({ user, onLogout }) {
                     <tr><td colSpan="9"><div className="empty"><strong>Tidak ada log yang cocok</strong>Ubah kata kunci atau filter status.</div></td></tr>
                   ) : pageRows.map((l) => (
                     <tr key={l.id}>
-                      <td className="mono tiny nowrap">{l.id}</td>
+                      <td><input type="checkbox" checked={selectedLogIds.has(l.id)} onChange={() => toggleLog(l.id)} aria-label={`Pilih log ${l.id}`} /></td>
+                       <td className="mono tiny nowrap">{l.id}</td>
                       <td className="tiny nowrap">{fmtDate(l.date)}</td>
                       <td>
                         <div className="code-cell">{l.machine_code}</div>
@@ -2257,12 +2303,22 @@ function Dashboard({ user, onLogout }) {
       {modal?.type === 'import' ? (
         <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} />
       ) : null}
+      {modal?.type === 'export' ? (
+        <Modal title="Export breakdown logs" onClose={closeModal} size="sm">
+          <div className="modal-body export-options">
+            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportCsv(); }}><Icon name="download" size={14} /> Export CSV</button>
+            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportXlsx(); }}><Icon name="download" size={14} /> Export Excel (.xlsx)</button>
+          </div>
+        </Modal>
+      ) : null}
       {modal?.type === 'delete' ? (
         <ConfirmModal
-          title={modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : `Hapus log ${modal.item.id}?`}
+          title={modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : modal.kind === 'logs' ? `Hapus ${modal.items.length} log terpilih?` : `Hapus log ${modal.item.id}?`}
           message={modal.kind === 'machine'
             ? `Mesin ${modal.item.code} (${modal.item.name}) akan dihapus dari master aset, beserta seluruh riwayat breakdown terkait. KPI akan dihitung ulang. Tindakan ini tidak dapat dibatalkan.`
-            : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`}
+            : modal.kind === 'logs'
+               ? `${modal.items.length} log breakdown akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`
+               : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`}
           onClose={closeModal} onConfirm={confirmDelete} busy={deleteBusy} error={deleteError}
         />
       ) : null}

@@ -1446,7 +1446,7 @@ function ImportModal({
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Baris"), /*#__PURE__*/React.createElement("th", null, "Tanggal"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Masalah"), /*#__PURE__*/React.createElement("th", {
     className: "num"
   }, "Downtime"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status"))), /*#__PURE__*/React.createElement("tbody", null, preview.data.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    colSpan: "8"
+    colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
   }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada baris valid"), "Perbaiki file lalu unggah ulang."))) : preview.data.map((row, i) => /*#__PURE__*/React.createElement("tr", {
@@ -1728,6 +1728,9 @@ function MaintenancePage({
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   // Referensi stabil: Modal memakai onClose sebagai dependency effect fokus.
   // Arrow function baru setiap render akan merebut fokus tiap ketikan.
@@ -1772,12 +1775,45 @@ function MaintenancePage({
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [query]);
   const setFilter = key => e => {
     setFilters(f => ({
       ...f,
       [key]: e.target.value
     }));
     setPage(1);
+  };
+  const allSelected = rows.length > 0 && rows.every(row => selectedIds.has(row.id));
+  const toggleSelected = id => setSelectedIds(current => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id);else next.add(id);
+    return next;
+  });
+  const toggleAll = () => setSelectedIds(current => {
+    const next = new Set(current);
+    if (allSelected) rows.forEach(row => next.delete(row.id));else rows.forEach(row => next.add(row.id));
+    return next;
+  });
+  const confirmDelete = async () => {
+    setDeleteBusy(true);
+    setDeleteError('');
+    try {
+      await api('/maintenance', {
+        method: 'DELETE',
+        body: {
+          ids: [...selectedIds]
+        }
+      });
+      toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
+      setSelectedIds(new Set());
+      await load();
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeleteBusy(false);
+    }
   };
   const resetFilters = () => {
     setSearchInput('');
@@ -1931,6 +1967,18 @@ function MaintenancePage({
     tone: "slate"
   }, meta.total, " catatan"), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
+    className: "btn btn-danger-soft btn-sm",
+    disabled: !selectedIds.size,
+    title: "Delete selected maintenance history",
+    "aria-label": "Delete selected maintenance history",
+    onClick: () => setDetail({
+      deleteSelected: true
+    })
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trash",
+    size: 14
+  }), selectedIds.size > 1 ? selectedIds.size : null) : null, isAdmin ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
     className: "btn btn-primary btn-sm",
     onClick: () => openForm(null)
   }, /*#__PURE__*/React.createElement(Icon, {
@@ -1940,21 +1988,31 @@ function MaintenancePage({
     className: "table-wrap"
   }, /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Waktu"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Aktivitas"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status kerja"), /*#__PURE__*/React.createElement("th", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: allSelected,
+    onChange: toggleAll,
+    "aria-label": "Pilih semua histori yang ditampilkan"
+  })), /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Waktu"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Aktivitas"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status kerja"), /*#__PURE__*/React.createElement("th", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("th", {
     className: "center"
   }, "Aksi"))), /*#__PURE__*/React.createElement("tbody", null, loading ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    colSpan: "8"
+    colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
   }, /*#__PURE__*/React.createElement("span", {
     className: "spin"
   }), /*#__PURE__*/React.createElement("span", null, "Memuat histori\u2026")))) : rows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    colSpan: "8"
+    colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
   }, /*#__PURE__*/React.createElement("strong", null, "Belum ada histori"), "Ubah filter atau tambahkan catatan maintenance."))) : rows.map(r => /*#__PURE__*/React.createElement("tr", {
     key: r.id
-  }, /*#__PURE__*/React.createElement("td", {
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: selectedIds.has(r.id),
+    onChange: () => toggleSelected(r.id),
+    "aria-label": `Pilih histori ${r.code}`
+  })), /*#__PURE__*/React.createElement("td", {
     className: "mono tiny nowrap"
   }, r.code), /*#__PURE__*/React.createElement("td", {
     className: "tiny nowrap"
@@ -1998,7 +2056,20 @@ function MaintenancePage({
     page: meta.current_page,
     totalPages: meta.last_page,
     onChange: setPage
-  }))), detail ? /*#__PURE__*/React.createElement(Modal, {
+  }))), detail?.deleteSelected ? /*#__PURE__*/React.createElement(ConfirmModal, {
+    title: `Hapus ${selectedIds.size} histori?`,
+    message: `${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`,
+    onClose: () => {
+      setDetail(null);
+      setDeleteError('');
+    },
+    onConfirm: async () => {
+      await confirmDelete();
+      if (!deleteError) setDetail(null);
+    },
+    busy: deleteBusy,
+    error: deleteError
+  }) : null, detail ? /*#__PURE__*/React.createElement(Modal, {
     title: `Detail histori ${detail.code}`,
     subtitle: `${detail.machine_code} · ${detail.machine_name}`,
     onClose: () => setDetail(null)
@@ -2219,6 +2290,7 @@ function Dashboard({
   const [modal, setModal] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [selectedLogIds, setSelectedLogIds] = useState(() => new Set());
   const toast = useToast();
   const load = useCallback(async () => {
     setLoading(true);
@@ -2243,6 +2315,7 @@ function Dashboard({
   }, [load]);
   useEffect(() => {
     setPage(1);
+    setSelectedLogIds(new Set());
   }, [filters, tab, search, statusFilter]);
 
   /* --- filters ------------------------------------------------------- */
@@ -2365,6 +2438,18 @@ function Dashboard({
     kind,
     item
   });
+  const visibleLogIds = pageRows.map(log => log.id);
+  const allVisibleLogsSelected = tab === 'logs' && visibleLogIds.length > 0 && visibleLogIds.every(id => selectedLogIds.has(id));
+  const toggleLog = id => setSelectedLogIds(current => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id);else next.add(id);
+    return next;
+  });
+  const toggleVisibleLogs = () => setSelectedLogIds(current => {
+    const next = new Set(current);
+    if (allVisibleLogsSelected) visibleLogIds.forEach(id => next.delete(id));else visibleLogIds.forEach(id => next.add(id));
+    return next;
+  });
   const closeModal = () => {
     setModal(null);
     setDeleteError('');
@@ -2383,6 +2468,15 @@ function Dashboard({
           method: 'DELETE'
         });
         toast.show('Mesin dihapus', `[${modal.item.code}] beserta riwayat log terkait.`);
+      } else if (modal.kind === 'logs') {
+        await api('/logs', {
+          method: 'DELETE',
+          body: {
+            ids: modal.items.map(item => item.id)
+          }
+        });
+        setSelectedLogIds(new Set());
+        toast.show('Log breakdown dihapus', `${modal.items.length} log · KPI dihitung ulang.`);
       } else {
         await api(`/logs/${encodeURIComponent(modal.item.id)}`, {
           method: 'DELETE'
@@ -3073,19 +3167,28 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plusCircle",
     size: 14
-  }), " Tambah mesin") : null, view === 'logs' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }), " Tambah mesin") : null, view === 'logs' ? /*#__PURE__*/React.createElement(React.Fragment, null, isAdmin ? /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-danger-soft btn-sm",
+    onClick: () => setModal({
+      type: 'delete',
+      kind: 'logs',
+      items: logRows.filter(log => selectedLogIds.has(log.id))
+    }),
+    disabled: selectedLogIds.size === 0,
+    title: "Delete selected logs",
+    "aria-label": "Delete selected logs"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trash",
+    size: 14
+  }), selectedLogIds.size > 1 ? selectedLogIds.size : null) : null, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
-    onClick: exportCsv
+    onClick: () => setModal({
+      type: 'export'
+    })
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "download",
     size: 14
-  }), " Export CSV"), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-outline btn-sm",
-    onClick: exportXlsx
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "download",
-    size: 14
-  }), " Export Excel"), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }), " Export"), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: () => setModal({
       type: 'import'
@@ -3194,7 +3297,12 @@ function Dashboard({
     size: 13
   }))))))) : /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Tanggal"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Masalah & tindakan"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: allVisibleLogsSelected,
+    onChange: toggleVisibleLogs,
+    "aria-label": "Pilih semua log yang ditampilkan"
+  })), /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Tanggal"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Masalah & tindakan"), /*#__PURE__*/React.createElement("th", {
     className: "num"
   }, "Downtime"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", {
     className: "center"
@@ -3204,7 +3312,12 @@ function Dashboard({
     className: "empty"
   }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada log yang cocok"), "Ubah kata kunci atau filter status."))) : pageRows.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id
-  }, /*#__PURE__*/React.createElement("td", {
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: selectedLogIds.has(l.id),
+    onChange: () => toggleLog(l.id),
+    "aria-label": `Pilih log ${l.id}`
+  })), /*#__PURE__*/React.createElement("td", {
     className: "mono tiny nowrap"
   }, l.id), /*#__PURE__*/React.createElement("td", {
     className: "tiny nowrap"
@@ -3277,9 +3390,35 @@ function Dashboard({
     onClose: closeModal,
     onSaved: () => load(),
     toast: toast
-  }) : null, modal?.type === 'delete' ? /*#__PURE__*/React.createElement(ConfirmModal, {
-    title: modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : `Hapus log ${modal.item.id}?`,
-    message: modal.kind === 'machine' ? `Mesin ${modal.item.code} (${modal.item.name}) akan dihapus dari master aset, beserta seluruh riwayat breakdown terkait. KPI akan dihitung ulang. Tindakan ini tidak dapat dibatalkan.` : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`,
+  }) : null, modal?.type === 'export' ? /*#__PURE__*/React.createElement(Modal, {
+    title: "Export breakdown logs",
+    onClose: closeModal,
+    size: "sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "modal-body export-options"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-outline",
+    onClick: () => {
+      closeModal();
+      exportCsv();
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "download",
+    size: 14
+  }), " Export CSV"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-outline",
+    onClick: () => {
+      closeModal();
+      exportXlsx();
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "download",
+    size: 14
+  }), " Export Excel (.xlsx)"))) : null, modal?.type === 'delete' ? /*#__PURE__*/React.createElement(ConfirmModal, {
+    title: modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : modal.kind === 'logs' ? `Hapus ${modal.items.length} log terpilih?` : `Hapus log ${modal.item.id}?`,
+    message: modal.kind === 'machine' ? `Mesin ${modal.item.code} (${modal.item.name}) akan dihapus dari master aset, beserta seluruh riwayat breakdown terkait. KPI akan dihitung ulang. Tindakan ini tidak dapat dibatalkan.` : modal.kind === 'logs' ? `${modal.items.length} log breakdown akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.` : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`,
     onClose: closeModal,
     onConfirm: confirmDelete,
     busy: deleteBusy,

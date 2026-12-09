@@ -198,4 +198,90 @@ class MaintenanceHistoryTest extends TestCase
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('meta.per_page', 1);
     }
+
+    private function createHistory(User $admin, Machine $machine, array $overrides = []): int
+    {
+        return $this->postJson('/api/maintenance', $this->payload($machine, $overrides), $this->headersFor($admin))
+            ->assertCreated()
+            ->json('data.id');
+    }
+
+    public function test_admin_can_bulk_delete_single_history_without_touching_machine(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+        $id = $this->createHistory($admin, $machine);
+        $log = \App\Models\BreakdownLog::create([
+            'id' => 'BD-BULK-' . uniqid(),
+            'machine_id' => $machine->id,
+            'date' => '2026-11-20',
+            'category' => 'Mekanikal',
+            'issue' => 'Issue',
+            'action' => 'Action',
+            'downtime' => 1.0,
+            'technician' => 'Teknisi',
+            'status' => 'Closed',
+        ]);
+
+        $this->deleteJson('/api/maintenance', ['ids' => [$id]], $this->headersFor($admin))
+            ->assertOk()
+            ->assertJsonPath('deleted', 1);
+
+        $this->assertDatabaseMissing('maintenance_histories', ['id' => $id]);
+        $this->assertDatabaseHas('machines', ['id' => $machine->id]);
+        $this->assertDatabaseHas('breakdown_logs', ['id' => $log->id]);
+        $this->getJson('/api/maintenance/' . $id, $this->headersFor($admin))->assertNotFound();
+    }
+
+    public function test_admin_can_bulk_delete_multiple_histories_and_keep_unselected(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+        $first = $this->createHistory($admin, $machine);
+        $second = $this->createHistory($admin, $machine, ['technician' => 'Sari']);
+        $kept = $this->createHistory($admin, $machine, ['technician' => 'Andi']);
+
+        $this->deleteJson('/api/maintenance', [
+            'ids' => [$first, $second, $second, 999999],
+        ], $this->headersFor($admin))
+            ->assertOk()
+            ->assertJsonPath('deleted', 2);
+
+        $this->assertDatabaseMissing('maintenance_histories', ['id' => $first]);
+        $this->assertDatabaseMissing('maintenance_histories', ['id' => $second]);
+        $this->assertDatabaseHas('maintenance_histories', ['id' => $kept]);
+    }
+
+    public function test_user_cannot_bulk_delete_histories(): void
+    {
+        $machine = $this->machine();
+        $admin = $this->userWithRole('admin', 'Admin');
+        $user = $this->userWithRole('user', 'User');
+        $id = $this->createHistory($admin, $machine);
+
+        $this->deleteJson('/api/maintenance', ['ids' => [$id]], $this->headersFor($user))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('maintenance_histories', ['id' => $id]);
+        $this->getJson('/api/maintenance/' . $id, $this->headersFor($user))->assertOk();
+    }
+
+    public function test_bulk_delete_rejects_invalid_id_payloads(): void
+    {
+        $admin = $this->userWithRole('admin', 'Admin');
+        $headers = $this->headersFor($admin);
+
+        $this->deleteJson('/api/maintenance', [], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/maintenance', ['ids' => []], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/maintenance', ['ids' => '1'], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        $this->deleteJson('/api/maintenance', ['ids' => ['abc']], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids.0');
+        $this->deleteJson('/api/maintenance', ['ids' => [0]], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids.0');
+        $this->deleteJson('/api/maintenance', ['ids' => array_fill(0, 501, 1)], $headers)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+    }
 }
