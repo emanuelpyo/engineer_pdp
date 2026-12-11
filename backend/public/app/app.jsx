@@ -1211,6 +1211,7 @@ function MaintenancePage({ user, machines, toast }) {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({ search: '', machine_code: '', technician: '', work_status: '', date_from: '', date_to: '' });
+  const [filterOpen, setFilterOpen] = useState(false);
   const [form, setForm] = useState(null);
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -1318,7 +1319,10 @@ function MaintenancePage({ user, machines, toast }) {
 
   return (
     <>
-      <section className="panel toolbar mh-toolbar" aria-label="Filter histori maintenance">
+      <section className="panel compact-filter mh-filter" aria-label="Filter histori maintenance">
+        <div className="compact-filter-copy"><span className="eyebrow">Filter histori</span><strong>{filters.search || 'Semua ID atau mesin'} · {filters.machine_code || 'Semua mesin'} · {filters.work_status || 'Semua status'}</strong></div>
+        <button type="button" className={`btn ${Object.values(filters).some(Boolean) ? 'btn-primary' : 'btn-outline'}`} onClick={() => setFilterOpen((v) => !v)}><Icon name="filter" size={14} /> Filter{Object.values(filters).some(Boolean) ? ' aktif' : ''}</button>
+        {filterOpen ? <div className="filter-popover mh-filter-popover" role="dialog" aria-label="Filter histori maintenance">
         <div className="field">
           <label htmlFor="mh-search">Cari ID atau mesin</label>
           <input id="mh-search" className="input" type="search" value={searchInput}
@@ -1353,9 +1357,8 @@ function MaintenancePage({ user, machines, toast }) {
           <label htmlFor="mh-to">Sampai tanggal</label>
           <input id="mh-to" className="input" type="date" value={filters.date_to} onChange={setFilter('date_to')} />
         </div>
-        <button type="button" className="btn btn-outline toolbar-reset" onClick={resetFilters}>
-          <Icon name="filter" size={14} /> Reset
-        </button>
+        <div className="filter-actions"><button type="button" className="btn btn-outline" onClick={resetFilters}>Reset</button><button type="button" className="btn btn-primary" onClick={() => setFilterOpen(false)}>Terapkan filter</button></div>
+        </div> : null}
       </section>
 
       {error ? <div className="form-error" role="alert">{error}</div> : null}
@@ -1368,7 +1371,7 @@ function MaintenancePage({ user, machines, toast }) {
           </div>
           <div className="tools-spacer" />
           <Badge tone="slate">{meta.total} catatan</Badge>
-          {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size} title="Delete selected maintenance history" aria-label="Delete selected maintenance history" onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
+          {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} title="Hapus histori terpilih" aria-label="Hapus histori terpilih" onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
           {isAdmin ? (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}>
               <Icon name="plusCircle" size={14} /> Tambah histori

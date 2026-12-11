@@ -1783,6 +1783,7 @@ function MaintenancePage({
     date_from: '',
     date_to: ''
   });
+  const [filterOpen, setFilterOpen] = useState(false);
   const [form, setForm] = useState(null);
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -1927,7 +1928,22 @@ function MaintenancePage({
   };
   const technicians = useMemo(() => [...new Set([...rows.map(r => r.technician), ...(filters.technician ? [filters.technician] : [])])].filter(Boolean).sort(), [rows, filters.technician]);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
-    className: "panel toolbar mh-toolbar",
+    className: "panel compact-filter mh-filter",
+    "aria-label": "Filter histori maintenance"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "compact-filter-copy"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "eyebrow"
+  }, "Filter histori"), /*#__PURE__*/React.createElement("strong", null, filters.search || 'Semua ID atau mesin', " \xB7 ", filters.machine_code || 'Semua mesin', " \xB7 ", filters.work_status || 'Semua status')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `btn ${Object.values(filters).some(Boolean) ? 'btn-primary' : 'btn-outline'}`,
+    onClick: () => setFilterOpen(v => !v)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "filter",
+    size: 14
+  }), " Filter", Object.values(filters).some(Boolean) ? ' aktif' : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
+    className: "filter-popover mh-filter-popover",
+    role: "dialog",
     "aria-label": "Filter histori maintenance"
   }, /*#__PURE__*/React.createElement("div", {
     className: "field"
@@ -2002,14 +2018,17 @@ function MaintenancePage({
     type: "date",
     value: filters.date_to,
     onChange: setFilter('date_to')
-  })), /*#__PURE__*/React.createElement("button", {
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "filter-actions"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-outline toolbar-reset",
+    className: "btn btn-outline",
     onClick: resetFilters
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "filter",
-    size: 14
-  }), " Reset")), error ? /*#__PURE__*/React.createElement("div", {
+  }, "Reset"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-primary",
+    onClick: () => setFilterOpen(false)
+  }, "Terapkan filter"))) : null), error ? /*#__PURE__*/React.createElement("div", {
     className: "form-error",
     role: "alert"
   }, error) : null, /*#__PURE__*/React.createElement("section", {
@@ -2030,9 +2049,9 @@ function MaintenancePage({
   }, meta.total, " catatan"), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-danger-soft btn-sm",
-    disabled: !selectedIds.size,
-    title: "Delete selected maintenance history",
-    "aria-label": "Delete selected maintenance history",
+    disabled: !selectedIds.size || deleteBusy,
+    title: "Hapus histori terpilih",
+    "aria-label": "Hapus histori terpilih",
     onClick: () => setDetail({
       deleteSelected: true
     })
