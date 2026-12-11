@@ -711,9 +711,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
       <div className="section-head">
         <div>
           <h2>{isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'}</h2>
-          <p>Role menentukan hak akses; password hanya diberikan sekali dan tidak dapat dilihat lagi.</p>
         </div>
-        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
       </div>
         <form onSubmit={submit}>
           {error ? <div className="login-error" role="alert">{error}</div> : null}
@@ -726,7 +724,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
             <div className="field">
               <label htmlFor="u-role">Role</label>
               <select id="u-role" className="select" value={form.role} onChange={change('role')}>
-                <option value="User">User — lihat data, tanpa hak tulis</option>
+                <option value="User">User</option>
                 <option value="Admin">Admin — penuh, termasuk manajemen akun</option>
               </select>
             </div>
@@ -745,7 +743,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
             <label htmlFor="u-password">{isEdit ? 'Password baru (kosongkan jika tidak diubah)' : 'Password awal'}</label>
             <div className="password-wrap">
               <input id="u-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="new-password" value={form.password}
-                onChange={change('password')} placeholder={isEdit ? '••••••••' : 'Minimal 8 karakter'}
+                onChange={change('password')} placeholder={isEdit ? 'Masukkan password baru' : 'Masukkan password'}
                 minLength={form.password ? 8 : undefined} required={!isEdit} />
               <button type="button" className="btn btn-ghost btn-icon pass-toggle"
                 onClick={() => setShowPass((v) => !v)}
@@ -828,17 +826,12 @@ function UsersPage({ me, onClose, onSaved, toast }) {
   <>
   <section className="account-page">
     <div className="page-heading">
-      <div><p className="eyebrow">Pengelolaan</p><h1>Manajemen akun</h1><p>Kelola akses pengguna. Hanya Admin dapat membuka panel ini.</p></div>
-      <button type="button" className="btn btn-outline" onClick={onClose}>Kembali ke dashboard</button>
+      <div className="account-title"><h1>Manajemen akun</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title="Tambah akun" aria-label="Tambah akun">+</button></div>
     </div>
     {error ? <div className="login-error" role="alert">{error}</div> : null}
     {!users ? <div className="empty-state">Memuat daftar akun…</div> : (
       <>
-          <div className="users-toolbar">
-            <button className="btn btn-primary" type="button" onClick={() => setForm({ user: null })}>
-              <Icon name="plusCircle" size={14} /> Akun baru
-            </button>
-          </div>
+
           <div className="account-mobile-list">
             {users.map((u) => <article className="account-mobile-card" key={u.id}><div className="account-mobile-head"><div><strong>{u.name}</strong><span className="mono">@{u.username}</span></div><Badge tone={u.is_active ? 'green' : 'rose'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</Badge></div><div className="account-mobile-meta"><Badge tone={u.roles?.includes('Admin') ? 'blue' : 'slate'}>{u.roles?.[0] || 'User'}</Badge></div><div className="row-actions"><button className="btn btn-sm btn-outline" type="button" title={`Edit ${u.username}`} aria-label={`Edit ${u.username}`} onClick={() => setForm({ user: u })}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-outline" type="button" title={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`} aria-label={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`} disabled={u.id === me.id} onClick={() => toggleActive(u)}><Icon name={u.is_active ? 'eyeOff' : 'eye'} size={13} /></button><button className="btn btn-sm btn-danger-soft" type="button" title={`Hapus ${u.username}`} aria-label={`Hapus ${u.username}`} disabled={u.id === me.id} onClick={() => askDelete(u)}><Icon name="trash" size={13} /></button></div></article>)}
           </div>
@@ -875,9 +868,6 @@ function UsersPage({ me, onClose, onSaved, toast }) {
               </tbody>
             </table>
           </div>
-          <p className="table-note">
-            Menonaktifkan akun mencabut semua tokennya; riwayat data yang dibuatnya tetap dipertahankan.
-          </p>
         </>
       )}
     </section>
@@ -1573,6 +1563,9 @@ function Dashboard({ user, onLogout }) {
   const [loadError, setLoadError] = useState('');
 
   const [filters, setFilters] = useState({ area: 'ALL', category: 'ALL', period: currentWeekRange() });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterDraft, setFilterDraft] = useState({ area: 'ALL', category: 'ALL' });
+  const [activeChart, setActiveChart] = useState('trend');
   const [rangeDraft, setRangeDraft] = useState(null);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [view, setView] = useState('dashboard');
@@ -1716,6 +1709,9 @@ function Dashboard({ user, onLogout }) {
 
   /* --- actions ------------------------------------------------------- */
   const changeFilter = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
+  const openFilters = () => { setFilterDraft({ area: filters.area, category: filters.category }); setFilterOpen(true); };
+  const applyFilters = () => { setFilters((f) => ({ ...f, area: filterDraft.area, category: filterDraft.category })); setFilterOpen(false); };
+  const resetDashboardFilters = () => { setFilters({ area: 'ALL', category: 'ALL', period: currentWeekRange() }); setFilterDraft({ area: 'ALL', category: 'ALL' }); setRangeOpen(false); setFilterOpen(false); setSearch(''); setStatusFilter('ALL'); };
 
   const openMachine = (machine) => setModal({ type: 'machine', machine });
   const openLog = (log) => setModal({ type: 'log', log });
@@ -1981,7 +1977,7 @@ function Dashboard({ user, onLogout }) {
     <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <Sidebar
         page={view}
-        onNavigate={(id) => { setView(id); setSearch(''); setStatusFilter('ALL'); setPage(1); }}
+        onNavigate={(id) => { setModal(null); setView(id); setSearch(''); setStatusFilter('ALL'); setPage(1); }}
         user={user}
         isAdmin={isAdmin}
         collapsed={sidebarCollapsed}
@@ -1989,7 +1985,7 @@ function Dashboard({ user, onLogout }) {
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={logout}
-        onOpenUsers={() => { setView('users'); setModal({ type: 'users' }); setSidebarOpen(false); }}
+        onOpenUsers={() => { setModal(null); setView('users'); setSidebarOpen(false); }}
       />
 
       <div className="shell-main">
@@ -2004,59 +2000,16 @@ function Dashboard({ user, onLogout }) {
 
         {(!modal || modal.type !== 'users') && view === 'dashboard' ? (
           <>
-        <section className="panel toolbar dashboard-toolbar" aria-label="Filter data">
-          <div className="field">
-            <label htmlFor="f-area">Area / user departemen</label>
-            <select id="f-area" className="select" value={filters.area} onChange={changeFilter('area')}>
-              <option value="ALL">Semua area ({machines.length} entri / {sum(machines, (m) => m.units || 1)} unit)</option>
-              {areas.map((a) => {
-                const units = sum(machines.filter((m) => m.user_area === a), (m) => m.units || 1);
-                return <option key={a} value={a}>{a} ({units} unit)</option>;
-              })}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="f-category">Kategori mesin</label>
-            <select id="f-category" className="select" value={filters.category} onChange={changeFilter('category')}>
-              <option value="ALL">Semua kategori</option>
-              {categories.map((c) => {
-                const units = sum(machines.filter((m) => m.category === c), (m) => m.units || 1);
-                return <option key={c} value={c}>{c} ({units} unit)</option>;
-              })}
-            </select>
-          </div>
-          <div className="field period-picker-field">
-            <label htmlFor="f-period">Periode</label>
-            <button type="button" id="f-period" className="select period-trigger" onClick={() => { setRangeDraft(activeRange || currentWeekRange()); setRangeOpen(true); }}>
-              {dateRangeLabel(filters.period)}
-            </button>
-            {rangeOpen ? (
-              <div className="period-popover" role="dialog" aria-label="Pilih rentang periode">
-                <div className="period-summary">{dateRangeLabel(rangeDraft)}</div>
-                <div className="period-presets">
-                  {[['all', 'Semua periode'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['month', 'Bulan ini'], ['year', 'Tahun ini']].map(([key, label]) => (
-                    <button type="button" className="btn btn-outline btn-sm" key={key} onClick={() => {
-                      const end = todayLocalISO();
-                      if (key === 'all') { setRangeDraft({ all: true }); return; }
-                      const start = key === '7d' ? addDays(end, -6) : key === '30d' ? addDays(end, -29) : key === 'month' ? `${end.slice(0, 7)}-01` : `${end.slice(0, 4)}-01-01`;
-                      setRangeDraft({ start, end });
-                    }}>{label}</button>
-                  ))}
-                </div>
-                <div className="period-fields">
-                  <label>Mulai<input type="date" max={todayLocalISO()} value={rangeDraft?.start || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, start: e.target.value }))} /></label>
-                  <label>Akhir<input type="date" max={todayLocalISO()} value={rangeDraft?.end || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, end: e.target.value }))} /></label>
-                </div>
-                {rangeDraft?.start > rangeDraft?.end ? <div className="form-error">Tanggal mulai tidak boleh melewati tanggal akhir.</div> : null}
-                 {rangeDraft?.start > todayLocalISO() || rangeDraft?.end > todayLocalISO() ? <div className="form-error">Tanggal masa depan tidak dapat digunakan untuk analisis aktual.</div> : null}
-                <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setRangeOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" disabled={!rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end || rangeDraft.start > todayLocalISO() || rangeDraft.end > todayLocalISO())} onClick={() => { setFilters((f) => ({ ...f, period: { ...rangeDraft } })); setRangeOpen(false); }}>Apply</button></div>
-              </div>
-            ) : null}
-          </div>
-          <button type="button" className="btn btn-outline toolbar-reset"
-            onClick={() => { setFilters({ area: 'ALL', category: 'ALL', period: currentWeekRange() }); setRangeOpen(false); setSearch(''); setStatusFilter('ALL'); }}>
-            <Icon name="filter" size={14} /> Reset
-          </button>
+        <section className="panel compact-filter" aria-label="Filter data">
+          <div className="compact-filter-copy"><span className="eyebrow">Filter dashboard</span><strong>{filters.area === 'ALL' ? 'Semua area' : filters.area} · {filters.category === 'ALL' ? 'Semua kategori' : filters.category} · {dateRangeLabel(filters.period)}</strong></div>
+          <button type="button" className={`btn ${filters.area !== 'ALL' || filters.category !== 'ALL' ? 'btn-primary' : 'btn-outline'}`} onClick={() => { if (filterOpen) { setFilterOpen(false); setRangeOpen(false); } else { openFilters(); } }}><Icon name="filter" size={14} /> Filter{filters.area !== 'ALL' || filters.category !== 'ALL' ? ' aktif' : ''}</button>
+          {filterOpen ? <div className="filter-popover" role="dialog" aria-label="Filter dashboard">
+            <div className="filter-popover-head"><strong>Filter dashboard</strong></div>
+            <div className="field"><label htmlFor="f-area">Area / user departemen</label><select id="f-area" className="select" value={filterDraft.area} onChange={(e) => setFilterDraft((f) => ({ ...f, area: e.target.value }))}><option value="ALL">Semua area ({machines.length} entri / {sum(machines, (m) => m.units || 1)} unit)</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
+            <div className="field"><label htmlFor="f-category">Kategori mesin</label><select id="f-category" className="select" value={filterDraft.category} onChange={(e) => setFilterDraft((f) => ({ ...f, category: e.target.value }))}><option value="ALL">Semua kategori</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div className="field period-picker-field"><label htmlFor="f-period">Periode</label><button type="button" id="f-period" className="select period-trigger" onClick={() => { setRangeDraft(activeRange || currentWeekRange()); setRangeOpen(true); }}>{dateRangeLabel(filters.period)}</button>{rangeOpen ? <div className="period-popover" role="dialog" aria-label="Pilih rentang periode"><div className="period-summary">{dateRangeLabel(rangeDraft)}</div><div className="period-presets">{[['all', 'Semua periode'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['month', 'Bulan ini'], ['year', 'Tahun ini']].map(([key, label]) => <button type="button" className="btn btn-outline btn-sm" key={key} onClick={() => { const end = todayLocalISO(); if (key === 'all') { setRangeDraft({ all: true }); return; } const start = key === '7d' ? addDays(end, -6) : key === '30d' ? addDays(end, -29) : key === 'month' ? `${end.slice(0, 7)}-01` : `${end.slice(0, 4)}-01-01`; setRangeDraft({ start, end }); }}>{label}</button>)}</div><div className="period-fields"><label>Mulai<input type="date" max={todayLocalISO()} value={rangeDraft?.start || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, start: e.target.value }))} /></label><label>Akhir<input type="date" max={todayLocalISO()} value={rangeDraft?.end || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, end: e.target.value }))} /></label></div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setRangeOpen(false)}>Batal</button><button type="button" className="btn btn-primary" disabled={!rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end)} onClick={() => { setFilters((f) => ({ ...f, period: { ...rangeDraft } })); setRangeOpen(false); setFilterOpen(false); }}>Terapkan</button></div></div> : null}</div>
+            <div className="filter-actions"><button type="button" className="btn btn-outline" onClick={resetDashboardFilters}>Reset</button><button type="button" className="btn btn-primary" onClick={applyFilters}>Terapkan filter</button></div>
+          </div> : null}
         </section>
 
         {loadError ? <div className="form-error" role="alert">{loadError}</div> : null}
@@ -2085,57 +2038,10 @@ function Dashboard({ user, onLogout }) {
             sub={`${kpi.run} running · ${kpi.pm} PM · ${kpi.breakdown} BD`} />
         </section>
 
-        <section className="chart-grid" aria-label="Grafik tren">
-          <div className="panel">
-            <div className="card-head">
-              <div>
-                <h3 className="card-title">Tren downtime &amp; availability</h3>
-                <p className="card-sub">Agregasi adaptif · {dateRangeLabel(filters.period)}</p>
-              </div>
-              <Badge tone="slate">{fmt(trend.downtime.reduce((a, b) => a + b, 0), 1)} jam total</Badge>
-            </div>
-            <div className="card-body">
-              <div className="chart-body tall"><ChartCanvas build={trendChart} signature={JSON.stringify(trend)} /></div>
-            </div>
-          </div>
-
-          <div className="panel">
-            <div className="card-head">
-              <div>
-                <h3 className="card-title">Downtime per area</h3>
-                <p className="card-sub">Distribusi jam breakdown berdasarkan area</p>
-              </div>
-            </div>
-            <div className="card-body">
-              <div className="chart-body tall"><ChartCanvas build={areaChart} signature={JSON.stringify(byArea)} /></div>
-            </div>
-          </div>
-        </section>
-
-        <section className="chart-grid-2" aria-label="Grafik analisis">
-          <div className="panel">
-            <div className="card-head">
-              <div>
-                <h3 className="card-title">Top 8 mesin · downtime tertinggi</h3>
-                <p className="card-sub">Kandidat prioritas perbaikan preventif</p>
-              </div>
-            </div>
-            <div className="card-body">
-              <div className="chart-body"><ChartCanvas build={topChart} signature={JSON.stringify(topMachines)} /></div>
-            </div>
-          </div>
-
-          <div className="panel">
-            <div className="card-head">
-              <div>
-                <h3 className="card-title">Akar masalah</h3>
-                <p className="card-sub">Kontribusi downtime per kategori kerusakan</p>
-              </div>
-            </div>
-            <div className="card-body">
-              <div className="chart-body"><ChartCanvas build={causeChart} signature={JSON.stringify(byCause)} /></div>
-            </div>
-          </div>
+        <section className="chart-panel panel" aria-label="Grafik analisis">
+          <div className="chart-nav"><div><span className="eyebrow">Analisis performa</span><h2 className="card-title">Grafik aktif</h2></div><div className="chart-tabs" role="tablist">{[['trend','Tren'],['area','Area'],['top','Mesin'],['cause','Penyebab']].map(([id,label]) => <button type="button" key={id} role="tab" aria-selected={activeChart === id} className="chart-tab" onClick={() => setActiveChart(id)}>{label}</button>)}</div></div>
+          <div className="card-head chart-active-head"><div><h3 className="card-title">{activeChart === 'trend' ? 'Tren downtime & availability' : activeChart === 'area' ? 'Downtime per area' : activeChart === 'top' ? 'Top 8 mesin · downtime tertinggi' : 'Akar masalah'}</h3><p className="card-sub">{activeChart === 'trend' ? `Agregasi adaptif · ${dateRangeLabel(filters.period)}` : activeChart === 'area' ? 'Distribusi jam breakdown berdasarkan area' : activeChart === 'top' ? 'Kandidat prioritas perbaikan preventif' : 'Kontribusi downtime per kategori kerusakan'}</p></div>{activeChart === 'trend' ? <Badge tone="slate">{fmt(trend.downtime.reduce((a, b) => a + b, 0), 1)} jam total</Badge> : null}</div>
+          <div className="card-body"><div className={`chart-body ${activeChart === 'trend' || activeChart === 'area' ? 'tall' : ''}`}><ChartCanvas build={activeChart === 'trend' ? trendChart : activeChart === 'area' ? areaChart : activeChart === 'top' ? topChart : causeChart} signature={JSON.stringify({ activeChart, trend, byArea, topMachines, byCause })} /></div></div>
         </section>
 
           </>

@@ -1002,11 +1002,7 @@ function UserForm({
     "aria-label": isEdit ? `Edit akun ${user.username}` : 'Tambah akun'
   }, /*#__PURE__*/React.createElement("div", {
     className: "section-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'), /*#__PURE__*/React.createElement("p", null, "Role menentukan hak akses; password hanya diberikan sekali dan tidak dapat dilihat lagi.")), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-outline",
-    onClick: onClose
-  }, "Batal")), /*#__PURE__*/React.createElement("form", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'))), /*#__PURE__*/React.createElement("form", {
     onSubmit: submit
   }, error ? /*#__PURE__*/React.createElement("div", {
     className: "login-error",
@@ -1036,7 +1032,7 @@ function UserForm({
     onChange: change('role')
   }, /*#__PURE__*/React.createElement("option", {
     value: "User"
-  }, "User \u2014 lihat data, tanpa hak tulis"), /*#__PURE__*/React.createElement("option", {
+  }, "User"), /*#__PURE__*/React.createElement("option", {
     value: "Admin"
   }, "Admin \u2014 penuh, termasuk manajemen akun")))), /*#__PURE__*/React.createElement("div", {
     className: "field"
@@ -1076,7 +1072,7 @@ function UserForm({
     autoComplete: "new-password",
     value: form.password,
     onChange: change('password'),
-    placeholder: isEdit ? '••••••••' : 'Minimal 8 karakter',
+    placeholder: isEdit ? 'Masukkan password baru' : 'Masukkan password',
     minLength: form.password ? 8 : undefined,
     required: !isEdit
   }), /*#__PURE__*/React.createElement("button", {
@@ -1177,29 +1173,22 @@ function UsersPage({
     className: "account-page"
   }, /*#__PURE__*/React.createElement("div", {
     className: "page-heading"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
-    className: "eyebrow"
-  }, "Pengelolaan"), /*#__PURE__*/React.createElement("h1", null, "Manajemen akun"), /*#__PURE__*/React.createElement("p", null, "Kelola akses pengguna. Hanya Admin dapat membuka panel ini.")), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "account-title"
+  }, /*#__PURE__*/React.createElement("h1", null, "Manajemen akun"), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-outline",
-    onClick: onClose
-  }, "Kembali ke dashboard")), error ? /*#__PURE__*/React.createElement("div", {
+    className: "account-add-icon",
+    onClick: () => setForm({
+      user: null
+    }),
+    title: "Tambah akun",
+    "aria-label": "Tambah akun"
+  }, "+"))), error ? /*#__PURE__*/React.createElement("div", {
     className: "login-error",
     role: "alert"
   }, error) : null, !users ? /*#__PURE__*/React.createElement("div", {
     className: "empty-state"
   }, "Memuat daftar akun\u2026") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "users-toolbar"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-primary",
-    type: "button",
-    onClick: () => setForm({
-      user: null
-    })
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "plusCircle",
-    size: 14
-  }), " Akun baru")), /*#__PURE__*/React.createElement("div", {
     className: "account-mobile-list"
   }, users.map(u => /*#__PURE__*/React.createElement("article", {
     className: "account-mobile-card",
@@ -1293,9 +1282,7 @@ function UsersPage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "trash",
     size: 13
-  }))))))))), /*#__PURE__*/React.createElement("p", {
-    className: "table-note"
-  }, "Menonaktifkan akun mencabut semua tokennya; riwayat data yang dibuatnya tetap dipertahankan."))), confirm ? /*#__PURE__*/React.createElement(ConfirmModal, {
+  }))))))))))), confirm ? /*#__PURE__*/React.createElement(ConfirmModal, {
     title: confirm.title,
     message: confirm.message,
     confirmLabel: confirm.actionLabel,
@@ -2399,6 +2386,12 @@ function Dashboard({
     category: 'ALL',
     period: currentWeekRange()
   });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterDraft, setFilterDraft] = useState({
+    area: 'ALL',
+    category: 'ALL'
+  });
+  const [activeChart, setActiveChart] = useState('trend');
   const [rangeDraft, setRangeDraft] = useState(null);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [view, setView] = useState('dashboard');
@@ -2546,6 +2539,36 @@ function Dashboard({
     ...f,
     [key]: e.target.value
   }));
+  const openFilters = () => {
+    setFilterDraft({
+      area: filters.area,
+      category: filters.category
+    });
+    setFilterOpen(true);
+  };
+  const applyFilters = () => {
+    setFilters(f => ({
+      ...f,
+      area: filterDraft.area,
+      category: filterDraft.category
+    }));
+    setFilterOpen(false);
+  };
+  const resetDashboardFilters = () => {
+    setFilters({
+      area: 'ALL',
+      category: 'ALL',
+      period: currentWeekRange()
+    });
+    setFilterDraft({
+      area: 'ALL',
+      category: 'ALL'
+    });
+    setRangeOpen(false);
+    setFilterOpen(false);
+    setSearch('');
+    setStatusFilter('ALL');
+  };
   const openMachine = machine => setModal({
     type: 'machine',
     machine
@@ -2951,6 +2974,7 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Sidebar, {
     page: view,
     onNavigate: id => {
+      setModal(null);
       setView(id);
       setSearch('');
       setStatusFilter('ALL');
@@ -2964,10 +2988,8 @@ function Dashboard({
     onClose: () => setSidebarOpen(false),
     onLogout: logout,
     onOpenUsers: () => {
+      setModal(null);
       setView('users');
-      setModal({
-        type: 'users'
-      });
       setSidebarOpen(false);
     }
   }), /*#__PURE__*/React.createElement("div", {
@@ -2986,43 +3008,67 @@ function Dashboard({
     machines: machines,
     toast: toast
   }) : null, (!modal || modal.type !== 'users') && view === 'dashboard' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
-    className: "panel toolbar dashboard-toolbar",
+    className: "panel compact-filter",
     "aria-label": "Filter data"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "compact-filter-copy"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "eyebrow"
+  }, "Filter dashboard"), /*#__PURE__*/React.createElement("strong", null, filters.area === 'ALL' ? 'Semua area' : filters.area, " \xB7 ", filters.category === 'ALL' ? 'Semua kategori' : filters.category, " \xB7 ", dateRangeLabel(filters.period))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `btn ${filters.area !== 'ALL' || filters.category !== 'ALL' ? 'btn-primary' : 'btn-outline'}`,
+    onClick: () => {
+      if (filterOpen) {
+        setFilterOpen(false);
+        setRangeOpen(false);
+      } else {
+        openFilters();
+      }
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "filter",
+    size: 14
+  }), " Filter", filters.area !== 'ALL' || filters.category !== 'ALL' ? ' aktif' : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
+    className: "filter-popover",
+    role: "dialog",
+    "aria-label": "Filter dashboard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "filter-popover-head"
+  }, /*#__PURE__*/React.createElement("strong", null, "Filter dashboard")), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-area"
   }, "Area / user departemen"), /*#__PURE__*/React.createElement("select", {
     id: "f-area",
     className: "select",
-    value: filters.area,
-    onChange: changeFilter('area')
+    value: filterDraft.area,
+    onChange: e => setFilterDraft(f => ({
+      ...f,
+      area: e.target.value
+    }))
   }, /*#__PURE__*/React.createElement("option", {
     value: "ALL"
-  }, "Semua area (", machines.length, " entri / ", sum(machines, m => m.units || 1), " unit)"), areas.map(a => {
-    const units = sum(machines.filter(m => m.user_area === a), m => m.units || 1);
-    return /*#__PURE__*/React.createElement("option", {
-      key: a,
-      value: a
-    }, a, " (", units, " unit)");
-  }))), /*#__PURE__*/React.createElement("div", {
+  }, "Semua area (", machines.length, " entri / ", sum(machines, m => m.units || 1), " unit)"), areas.map(a => /*#__PURE__*/React.createElement("option", {
+    key: a,
+    value: a
+  }, a)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-category"
   }, "Kategori mesin"), /*#__PURE__*/React.createElement("select", {
     id: "f-category",
     className: "select",
-    value: filters.category,
-    onChange: changeFilter('category')
+    value: filterDraft.category,
+    onChange: e => setFilterDraft(f => ({
+      ...f,
+      category: e.target.value
+    }))
   }, /*#__PURE__*/React.createElement("option", {
     value: "ALL"
-  }, "Semua kategori"), categories.map(c => {
-    const units = sum(machines.filter(m => m.category === c), m => m.units || 1);
-    return /*#__PURE__*/React.createElement("option", {
-      key: c,
-      value: c
-    }, c, " (", units, " unit)");
-  }))), /*#__PURE__*/React.createElement("div", {
+  }, "Semua kategori"), categories.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c,
+    value: c
+  }, c)))), /*#__PURE__*/React.createElement("div", {
     className: "field period-picker-field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-period"
@@ -3078,20 +3124,16 @@ function Dashboard({
       ...r,
       end: e.target.value
     }))
-  }))), rangeDraft?.start > rangeDraft?.end ? /*#__PURE__*/React.createElement("div", {
-    className: "form-error"
-  }, "Tanggal mulai tidak boleh melewati tanggal akhir.") : null, rangeDraft?.start > todayLocalISO() || rangeDraft?.end > todayLocalISO() ? /*#__PURE__*/React.createElement("div", {
-    className: "form-error"
-  }, "Tanggal masa depan tidak dapat digunakan untuk analisis aktual.") : null, /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "form-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-outline",
     onClick: () => setRangeOpen(false)
-  }, "Cancel"), /*#__PURE__*/React.createElement("button", {
+  }, "Batal"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-primary",
-    disabled: !rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end || rangeDraft.start > todayLocalISO() || rangeDraft.end > todayLocalISO()),
+    disabled: !rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end),
     onClick: () => {
       setFilters(f => ({
         ...f,
@@ -3100,24 +3142,19 @@ function Dashboard({
         }
       }));
       setRangeOpen(false);
+      setFilterOpen(false);
     }
-  }, "Apply"))) : null), /*#__PURE__*/React.createElement("button", {
+  }, "Terapkan"))) : null), /*#__PURE__*/React.createElement("div", {
+    className: "filter-actions"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "btn btn-outline toolbar-reset",
-    onClick: () => {
-      setFilters({
-        area: 'ALL',
-        category: 'ALL',
-        period: currentWeekRange()
-      });
-      setRangeOpen(false);
-      setSearch('');
-      setStatusFilter('ALL');
-    }
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "filter",
-    size: 14
-  }), " Reset")), loadError ? /*#__PURE__*/React.createElement("div", {
+    className: "btn btn-outline",
+    onClick: resetDashboardFilters
+  }, "Reset"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-primary",
+    onClick: applyFilters
+  }, "Terapkan filter"))) : null), loadError ? /*#__PURE__*/React.createElement("div", {
     className: "form-error",
     role: "alert"
   }, loadError) : null, /*#__PURE__*/React.createElement("section", {
@@ -3179,74 +3216,46 @@ function Dashboard({
     tone: kpi.breakdown > 0 ? 'rose' : 'green',
     sub: `${kpi.run} running · ${kpi.pm} PM · ${kpi.breakdown} BD`
   })), /*#__PURE__*/React.createElement("section", {
-    className: "chart-grid",
-    "aria-label": "Grafik tren"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "panel"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "card-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
-    className: "card-title"
-  }, "Tren downtime & availability"), /*#__PURE__*/React.createElement("p", {
-    className: "card-sub"
-  }, "Agregasi adaptif \xB7 ", dateRangeLabel(filters.period))), /*#__PURE__*/React.createElement(Badge, {
-    tone: "slate"
-  }, fmt(trend.downtime.reduce((a, b) => a + b, 0), 1), " jam total")), /*#__PURE__*/React.createElement("div", {
-    className: "card-body"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "chart-body tall"
-  }, /*#__PURE__*/React.createElement(ChartCanvas, {
-    build: trendChart,
-    signature: JSON.stringify(trend)
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "panel"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "card-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
-    className: "card-title"
-  }, "Downtime per area"), /*#__PURE__*/React.createElement("p", {
-    className: "card-sub"
-  }, "Distribusi jam breakdown berdasarkan area"))), /*#__PURE__*/React.createElement("div", {
-    className: "card-body"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "chart-body tall"
-  }, /*#__PURE__*/React.createElement(ChartCanvas, {
-    build: areaChart,
-    signature: JSON.stringify(byArea)
-  }))))), /*#__PURE__*/React.createElement("section", {
-    className: "chart-grid-2",
+    className: "chart-panel panel",
     "aria-label": "Grafik analisis"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "panel"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "card-head"
+    className: "chart-nav"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "eyebrow"
+  }, "Analisis performa"), /*#__PURE__*/React.createElement("h2", {
+    className: "card-title"
+  }, "Grafik aktif")), /*#__PURE__*/React.createElement("div", {
+    className: "chart-tabs",
+    role: "tablist"
+  }, [['trend', 'Tren'], ['area', 'Area'], ['top', 'Mesin'], ['cause', 'Penyebab']].map(([id, label]) => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: id,
+    role: "tab",
+    "aria-selected": activeChart === id,
+    className: "chart-tab",
+    onClick: () => setActiveChart(id)
+  }, label)))), /*#__PURE__*/React.createElement("div", {
+    className: "card-head chart-active-head"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     className: "card-title"
-  }, "Top 8 mesin \xB7 downtime tertinggi"), /*#__PURE__*/React.createElement("p", {
+  }, activeChart === 'trend' ? 'Tren downtime & availability' : activeChart === 'area' ? 'Downtime per area' : activeChart === 'top' ? 'Top 8 mesin · downtime tertinggi' : 'Akar masalah'), /*#__PURE__*/React.createElement("p", {
     className: "card-sub"
-  }, "Kandidat prioritas perbaikan preventif"))), /*#__PURE__*/React.createElement("div", {
+  }, activeChart === 'trend' ? `Agregasi adaptif · ${dateRangeLabel(filters.period)}` : activeChart === 'area' ? 'Distribusi jam breakdown berdasarkan area' : activeChart === 'top' ? 'Kandidat prioritas perbaikan preventif' : 'Kontribusi downtime per kategori kerusakan')), activeChart === 'trend' ? /*#__PURE__*/React.createElement(Badge, {
+    tone: "slate"
+  }, fmt(trend.downtime.reduce((a, b) => a + b, 0), 1), " jam total") : null), /*#__PURE__*/React.createElement("div", {
     className: "card-body"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "chart-body"
+    className: `chart-body ${activeChart === 'trend' || activeChart === 'area' ? 'tall' : ''}`
   }, /*#__PURE__*/React.createElement(ChartCanvas, {
-    build: topChart,
-    signature: JSON.stringify(topMachines)
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "panel"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "card-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
-    className: "card-title"
-  }, "Akar masalah"), /*#__PURE__*/React.createElement("p", {
-    className: "card-sub"
-  }, "Kontribusi downtime per kategori kerusakan"))), /*#__PURE__*/React.createElement("div", {
-    className: "card-body"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "chart-body"
-  }, /*#__PURE__*/React.createElement(ChartCanvas, {
-    build: causeChart,
-    signature: JSON.stringify(byCause)
-  })))))) : null, view === 'dashboard' || view === 'logs' ? /*#__PURE__*/React.createElement("section", {
+    build: activeChart === 'trend' ? trendChart : activeChart === 'area' ? areaChart : activeChart === 'top' ? topChart : causeChart,
+    signature: JSON.stringify({
+      activeChart,
+      trend,
+      byArea,
+      topMachines,
+      byCause
+    })
+  }))))) : null, view === 'dashboard' || view === 'logs' ? /*#__PURE__*/React.createElement("section", {
     className: "panel",
     "aria-label": "Tabel data"
   }, /*#__PURE__*/React.createElement("div", {
