@@ -11,6 +11,84 @@ const {
 
 /* ------------------------------------------------------------------ utils */
 const TOKEN_KEY = 'pdp_eng_token';
+const LANGUAGE_KEY = 'app-language';
+const languageText = (text, language) => translateText(text, language);
+const UI_TRANSLATIONS = {
+  id: {},
+  en: {
+    'Dashboard': 'Dashboard',
+    'Breakdown Logs': 'Breakdown Logs',
+    'Histori Maintenance': 'Maintenance History',
+    'Manajemen Akun': 'Account Management',
+    'Pengelolaan': 'Management',
+    'Logout': 'Log out',
+    'Navigation': 'Navigation',
+    'Tambah histori': 'Add history',
+    'Hapus histori terpilih': 'Delete selected history',
+    'Histori Maintenance': 'Maintenance History',
+    'Catatan pekerjaan engineering per mesin': 'Engineering work records by machine',
+    'Akun': 'Accounts',
+    'Aktif': 'Active',
+    'Nonaktif': 'Inactive',
+    'Tutup': 'Close',
+    'Edit': 'Edit',
+    'Filter': 'Filter',
+    'Reset': 'Reset',
+    'Terapkan filter': 'Apply filter',
+    'Pilih semua': 'Select all',
+    'Hapus': 'Delete',
+    'Memuat histori…': 'Loading history…',
+    'Belum ada histori': 'No history yet',
+    'Semua status': 'All statuses',
+    'Semua mesin': 'All machines',
+    'Semua teknisi': 'All technicians',
+    'Username': 'Username',
+    'Password': 'Password',
+    'Login': 'Log in',
+    'Memeriksa…': 'Checking…',
+    'Filter dashboard': 'Dashboard filters',
+    'Semua area': 'All areas',
+    'Semua kategori': 'All categories',
+    'Analisis performa': 'Performance analysis',
+    'Grafik aktif': 'Active chart',
+    'Tren downtime & availability': 'Downtime & availability trend',
+    'Downtime per area': 'Downtime by area',
+    'Top 8 mesin · downtime tertinggi': 'Top 8 machines · highest downtime',
+    'Akar masalah': 'Root causes',
+    'Asset availability': 'Asset availability',
+    'Asset readiness': 'Asset readiness',
+    'Total downtime': 'Total downtime',
+    'Waktu operasi': 'Operating time',
+    'insiden breakdown': 'breakdown incidents',
+    'Perlu evaluasi': 'Needs review',
+    'Respon cepat': 'Fast response',
+    'On target': 'On target',
+    'No data': 'No data',
+    'Tidak ada data': 'No data',
+    'Halaman sebelumnya': 'Previous page',
+    'Halaman berikutnya': 'Next page',
+    'Tambah akun baru': 'Add new account',
+    'Simpan perubahan': 'Save changes',
+    'Buat akun': 'Create account',
+    'Konfirmasi': 'Confirm',
+    'Batal': 'Cancel',
+    'Hapus akun': 'Delete account',
+    'Akun dibuat': 'Account created',
+    'Akun diperbarui': 'Account updated',
+    'Akun dihapus': 'Account deleted',
+    'Akun dinonaktifkan': 'Account disabled',
+    'Akun diaktifkan kembali': 'Account reactivated',
+    'Histori dihapus': 'History deleted',
+    'Log breakdown dihapus': 'Breakdown log deleted',
+    'Tampilkan password': 'Show password',
+    'Sembunyikan password': 'Hide password'
+  }
+};
+function translateText(text, language) {
+  if (language === 'en') return UI_TRANSLATIONS.en[text] || text;
+  const reverse = Object.entries(UI_TRANSLATIONS.en).find(([, value]) => value === text);
+  return reverse ? reverse[0] : text;
+}
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const LOG_CATEGORIES = ['Elektrikal', 'Mekanikal', 'Utility/Cooling', 'Sensor/Control', 'Pneumatik/Hidrolik', 'Mold/Tooling'];
@@ -470,6 +548,13 @@ function useToast() {
 function LoginPage({
   onLogin
 }) {
+  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const t = text => languageText(text, language);
+  const changeLanguage = next => {
+    setLanguage(next);
+    localStorage.setItem(LANGUAGE_KEY, next);
+    document.documentElement.lang = next;
+  };
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -524,21 +609,21 @@ function LoginPage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "login-username"
-  }, "Username"), /*#__PURE__*/React.createElement("input", {
+  }, t('Username')), /*#__PURE__*/React.createElement("input", {
     id: "login-username",
     className: "input",
     type: "text",
     autoComplete: "username",
     value: username,
     onChange: e => setUsername(e.target.value),
-    placeholder: "Username",
+    placeholder: t('Username'),
     maxLength: 50,
     required: true
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "login-password"
-  }, "Password"), /*#__PURE__*/React.createElement("div", {
+  }, t('Password')), /*#__PURE__*/React.createElement("div", {
     className: "password-wrap"
   }, /*#__PURE__*/React.createElement("input", {
     id: "login-password",
@@ -547,7 +632,7 @@ function LoginPage({
     autoComplete: "current-password",
     value: password,
     onChange: e => setPassword(e.target.value),
-    placeholder: "Password",
+    placeholder: t('Password'),
     required: true
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -564,7 +649,7 @@ function LoginPage({
     disabled: busy
   }, busy ? /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }) : null, busy ? 'Memeriksa…' : 'Login')), /*#__PURE__*/React.createElement("p", {
+  }) : null, busy ? t('Memeriksa…') : t('Login'))), /*#__PURE__*/React.createElement("p", {
     className: "login-note"
   }, "Akses dibedakan: ", /*#__PURE__*/React.createElement("strong", null, "Admin"), " dapat menambah dan mengubah data,", /*#__PURE__*/React.createElement("strong", null, " User"), " hanya dapat melihat dashboard dan mengunduh laporan."))));
 }
@@ -1105,7 +1190,10 @@ function UsersPage({
   me,
   onClose,
   onSaved,
-  toast
+  toast,
+  language,
+  onLanguageChange,
+  onLogout
 }) {
   const [users, setUsers] = useState(null);
   const [error, setError] = useState('');
@@ -1174,8 +1262,41 @@ function UsersPage({
   }, /*#__PURE__*/React.createElement("div", {
     className: "page-heading"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "account-mobile-actions"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "language-switch",
+    role: "group",
+    "aria-label": "Bahasa aplikasi"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'id' ? 'active' : '',
+    onClick: () => onLanguageChange('id')
+  }, "ID"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'en' ? 'active' : '',
+    onClick: () => onLanguageChange('en')
+  }, "EN")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-outline btn-sm",
+    onClick: onLogout
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "logout",
+    size: 14
+  }), " Logout")), /*#__PURE__*/React.createElement("div", {
     className: "account-title"
-  }, /*#__PURE__*/React.createElement("h1", null, "Manajemen akun"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "account-mobile-language language-switch",
+    role: "group",
+    "aria-label": "Bahasa aplikasi"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'id' ? 'active' : '',
+    onClick: () => onLanguageChange('id')
+  }, "ID"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'en' ? 'active' : '',
+    onClick: () => onLanguageChange('en')
+  }, "EN")), /*#__PURE__*/React.createElement("h1", null, "Manajemen akun"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "account-add-icon",
     onClick: () => setForm({
@@ -1608,7 +1729,9 @@ function Sidebar({
   open,
   onClose,
   onLogout,
-  onOpenUsers
+  onOpenUsers,
+  language,
+  onLanguageChange
 }) {
   const items = [{
     id: 'dashboard',
@@ -1685,6 +1808,18 @@ function Sidebar({
   }), /*#__PURE__*/React.createElement("span", null, "Manajemen Akun"))) : null), /*#__PURE__*/React.createElement("div", {
     className: "sidebar-foot"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "language-switch",
+    role: "group",
+    "aria-label": "Bahasa aplikasi"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'id' ? 'active' : '',
+    onClick: () => onLanguageChange('id')
+  }, "ID"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: language === 'en' ? 'active' : '',
+    onClick: () => onLanguageChange('en')
+  }, "EN")), /*#__PURE__*/React.createElement("div", {
     className: "sidebar-user"
   }, /*#__PURE__*/React.createElement("span", {
     className: "user-avatar"
@@ -1764,6 +1899,8 @@ function MaintenancePage({
   machines,
   toast
 }) {
+  const language = ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id';
+  const t = text => languageText(text, language);
   const isAdmin = (user.roles || []).includes('Admin');
   const [rows, setRows] = useState([]);
   const [meta, setMeta] = useState({
@@ -2040,9 +2177,16 @@ function MaintenancePage({
     className: "table-title-wrap"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "table-title"
-  }, "Histori Maintenance"), /*#__PURE__*/React.createElement("p", {
+  }, t('Histori Maintenance')), /*#__PURE__*/React.createElement("p", {
     className: "card-sub"
-  }, "Catatan pekerjaan engineering per mesin")), /*#__PURE__*/React.createElement("div", {
+  }, t('Catatan pekerjaan engineering per mesin'))), isAdmin ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-primary btn-sm",
+    onClick: () => openForm(null)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "plusCircle",
+    size: 14
+  }), " Tambah histori") : null, /*#__PURE__*/React.createElement("div", {
     className: "tools-spacer"
   }), /*#__PURE__*/React.createElement(Badge, {
     tone: "slate"
@@ -2058,23 +2202,43 @@ function MaintenancePage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "trash",
     size: 14
-  }), selectedIds.size > 1 ? selectedIds.size : null) : null, isAdmin ? /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-primary btn-sm",
-    onClick: () => openForm(null)
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "plusCircle",
-    size: 14
-  }), " Tambah histori") : null), /*#__PURE__*/React.createElement("div", {
+  }), selectedIds.size > 1 ? selectedIds.size : null) : null), /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-list"
-  }, rows.map(r => /*#__PURE__*/React.createElement("article", {
+  }, isAdmin && rows.length > 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "maintenance-mobile-select"
+  }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: allSelected,
+    onChange: toggleAll,
+    "aria-label": "Pilih semua histori yang ditampilkan"
+  }), " Pilih semua"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-danger-soft btn-sm",
+    disabled: !selectedIds.size || deleteBusy,
+    onClick: () => {
+      setDeleteError('');
+      setDetail({
+        deleteSelected: true
+      });
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trash",
+    size: 14
+  }), " Hapus")) : null, rows.map(r => /*#__PURE__*/React.createElement("article", {
     className: "maintenance-mobile-card",
     key: r.id
   }, /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, r.code), /*#__PURE__*/React.createElement("span", null, r.performed_at)), /*#__PURE__*/React.createElement(Badge, {
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "maintenance-mobile-check"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: selectedIds.has(r.id),
+    onChange: () => toggleSelected(r.id),
+    "aria-label": `Pilih histori ${r.code}`
+  }), /*#__PURE__*/React.createElement("strong", null, r.code)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, r.performed_at), /*#__PURE__*/React.createElement(Badge, {
     tone: MH_WORK_TONE[r.work_status] || 'slate'
-  }, r.work_status)), /*#__PURE__*/React.createElement("div", {
+  }, r.work_status))), /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-machine"
   }, /*#__PURE__*/React.createElement("strong", null, r.machine_code), " ", r.machine_name), /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-meta"
@@ -2416,6 +2580,16 @@ function Dashboard({
   const [view, setView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const t = text => languageText(text, language);
+  const changeLanguage = next => {
+    setLanguage(next);
+    localStorage.setItem(LANGUAGE_KEY, next);
+    document.documentElement.lang = next;
+  };
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [page, setPage] = useState(1);
@@ -3010,7 +3184,9 @@ function Dashboard({
       setModal(null);
       setView('users');
       setSidebarOpen(false);
-    }
+    },
+    language: language,
+    onLanguageChange: changeLanguage
   }), /*#__PURE__*/React.createElement("div", {
     className: "shell-main"
   }, /*#__PURE__*/React.createElement("main", {
@@ -3021,7 +3197,9 @@ function Dashboard({
       setModal(null);
       setView('dashboard');
     },
-    toast: toast
+    toast: toast,
+    language: language,
+    onLanguageChange: changeLanguage
   }) : null, view === 'maintenance' ? /*#__PURE__*/React.createElement(MaintenancePage, {
     user: user,
     machines: machines,
@@ -3308,7 +3486,14 @@ function Dashboard({
   }, statusOptions.map(([value, label]) => /*#__PURE__*/React.createElement("option", {
     key: value,
     value: value
-  }, label))), /*#__PURE__*/React.createElement("div", {
+  }, label))), isAdmin ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-primary btn-sm",
+    onClick: () => openForm(null)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "plusCircle",
+    size: 14
+  }), " Tambah histori") : null, /*#__PURE__*/React.createElement("div", {
     className: "tools-spacer"
   }), isAdmin && view === 'dashboard' ? /*#__PURE__*/React.createElement("button", {
     className: "btn btn-green btn-sm",

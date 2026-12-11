@@ -5,6 +5,16 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
 /* ------------------------------------------------------------------ utils */
 const TOKEN_KEY = 'pdp_eng_token';
+const LANGUAGE_KEY = 'app-language';
+const languageText = (text, language) => translateText(text, language);
+const UI_TRANSLATIONS = { id: {}, en: {
+  'Dashboard': 'Dashboard', 'Breakdown Logs': 'Breakdown Logs', 'Histori Maintenance': 'Maintenance History', 'Manajemen Akun': 'Account Management',
+  'Pengelolaan': 'Management', 'Logout': 'Log out', 'Navigation': 'Navigation', 'Tambah histori': 'Add history', 'Hapus histori terpilih': 'Delete selected history',
+  'Histori Maintenance': 'Maintenance History', 'Catatan pekerjaan engineering per mesin': 'Engineering work records by machine', 'Akun': 'Accounts', 'Aktif': 'Active', 'Nonaktif': 'Inactive',
+  'Tutup': 'Close', 'Edit': 'Edit', 'Filter': 'Filter', 'Reset': 'Reset', 'Terapkan filter': 'Apply filter', 'Pilih semua': 'Select all', 'Hapus': 'Delete',
+  'Memuat histori…': 'Loading history…', 'Belum ada histori': 'No history yet', 'Semua status': 'All statuses', 'Semua mesin': 'All machines', 'Semua teknisi': 'All technicians', 'Username': 'Username', 'Password': 'Password', 'Login': 'Log in', 'Memeriksa…': 'Checking…', 'Filter dashboard': 'Dashboard filters', 'Semua area': 'All areas', 'Semua kategori': 'All categories', 'Analisis performa': 'Performance analysis', 'Grafik aktif': 'Active chart', 'Tren downtime & availability': 'Downtime & availability trend', 'Downtime per area': 'Downtime by area', 'Top 8 mesin · downtime tertinggi': 'Top 8 machines · highest downtime', 'Akar masalah': 'Root causes', 'Asset availability': 'Asset availability', 'Asset readiness': 'Asset readiness', 'Total downtime': 'Total downtime', 'Waktu operasi': 'Operating time', 'insiden breakdown': 'breakdown incidents', 'Perlu evaluasi': 'Needs review', 'Respon cepat': 'Fast response', 'On target': 'On target', 'No data': 'No data', 'Tidak ada data': 'No data', 'Halaman sebelumnya': 'Previous page', 'Halaman berikutnya': 'Next page', 'Tambah akun baru': 'Add new account', 'Simpan perubahan': 'Save changes', 'Buat akun': 'Create account', 'Konfirmasi': 'Confirm', 'Batal': 'Cancel', 'Hapus akun': 'Delete account', 'Akun dibuat': 'Account created', 'Akun diperbarui': 'Account updated', 'Akun dihapus': 'Account deleted', 'Akun dinonaktifkan': 'Account disabled', 'Akun diaktifkan kembali': 'Account reactivated', 'Histori dihapus': 'History deleted', 'Log breakdown dihapus': 'Breakdown log deleted', 'Tampilkan password': 'Show password', 'Sembunyikan password': 'Hide password'
+} };
+function translateText(text, language) { if (language === 'en') return UI_TRANSLATIONS.en[text] || text; const reverse = Object.entries(UI_TRANSLATIONS.en).find(([, value]) => value === text); return reverse ? reverse[0] : text; }
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const LOG_CATEGORIES = ['Elektrikal', 'Mekanikal', 'Utility/Cooling', 'Sensor/Control', 'Pneumatik/Hidrolik', 'Mold/Tooling'];
@@ -382,6 +392,9 @@ function useToast() {
 
 /* ------------------------------------------------------------------ login */
 function LoginPage({ onLogin }) {
+  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const t = (text) => languageText(text, language);
+  const changeLanguage = (next) => { setLanguage(next); localStorage.setItem(LANGUAGE_KEY, next); document.documentElement.lang = next; };
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -417,16 +430,16 @@ function LoginPage({ onLogin }) {
           <form className="login-form" onSubmit={submit}>
             {error ? <div className="login-error" role="alert">{error}</div> : null}
             <div className="field">
-              <label htmlFor="login-username">Username</label>
+              <label htmlFor="login-username">{t('Username')}</label>
               <input id="login-username" className="input" type="text" autoComplete="username"
-                value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username"
+                value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t('Username')}
                 maxLength={50} required />
             </div>
             <div className="field">
-              <label htmlFor="login-password">Password</label>
+              <label htmlFor="login-password">{t('Password')}</label>
               <div className="password-wrap">
                 <input id="login-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="current-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
+                  value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('Password')} required />
                 <button type="button" className="btn btn-ghost btn-icon pass-toggle"
                   onClick={() => setShowPass((v) => !v)}
                   title={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
@@ -437,7 +450,7 @@ function LoginPage({ onLogin }) {
             </div>
             <button className="btn btn-primary" type="submit" disabled={busy}>
               {busy ? <span className="spin" /> : null}
-              {busy ? 'Memeriksa…' : 'Login'}
+              {busy ? t('Memeriksa…') : t('Login')}
             </button>
           </form>
 
@@ -765,7 +778,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
   );
 }
 
-function UsersPage({ me, onClose, onSaved, toast }) {
+function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, onLogout }) {
   const [users, setUsers] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
@@ -826,7 +839,8 @@ function UsersPage({ me, onClose, onSaved, toast }) {
   <>
   <section className="account-page">
     <div className="page-heading">
-      <div className="account-title"><h1>Manajemen akun</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title="Tambah akun" aria-label="Tambah akun">+</button></div>
+      <div className="account-mobile-actions"><div className="language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><button type="button" className="btn btn-outline btn-sm" onClick={onLogout}><Icon name="logout" size={14} /> Logout</button></div>
+       <div className="account-title"><div className="account-mobile-language language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><h1>Manajemen akun</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title="Tambah akun" aria-label="Tambah akun">+</button></div>
     </div>
     {error ? <div className="login-error" role="alert">{error}</div> : null}
     {!users ? <div className="empty-state">Memuat daftar akun…</div> : (
@@ -1100,7 +1114,7 @@ function Pager({ page, totalPages, onChange }) {
 }
 
 /* --------------------------------------------------------------- sidebar */
-function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse, open, onClose, onLogout, onOpenUsers }) {
+function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse, open, onClose, onLogout, onOpenUsers, language, onLanguageChange }) {
   const items = [
     { id: 'dashboard', label: 'Dashboard', icon: 'gauge' },
     { id: 'logs', label: 'Breakdown Logs', icon: 'history' },
@@ -1152,7 +1166,8 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
         </nav>
 
         <div className="sidebar-foot">
-          <div className="sidebar-user">
+          <div className="language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div>
+         <div className="sidebar-user">
             <span className="user-avatar">{initials(user.name)}</span>
             <span className="sidebar-user-meta">
               <span className="user-name">{user.name}</span>
@@ -1202,6 +1217,8 @@ function emptyMaintenanceForm() {
 }
 
 function MaintenancePage({ user, machines, toast }) {
+  const language = ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id';
+  const t = (text) => languageText(text, language);
   const isAdmin = (user.roles || []).includes('Admin');
 
   const [rows, setRows] = useState([]);
@@ -1366,21 +1383,18 @@ function MaintenancePage({ user, machines, toast }) {
       <section className="panel" aria-label="Tabel histori maintenance">
         <div className="table-tools">
           <div className="table-title-wrap">
-            <h2 className="table-title">Histori Maintenance</h2>
-            <p className="card-sub">Catatan pekerjaan engineering per mesin</p>
+            <h2 className="table-title">{t('Histori Maintenance')}</h2>
+            <p className="card-sub">{t('Catatan pekerjaan engineering per mesin')}</p>
           </div>
+          {isAdmin ? <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}><Icon name="plusCircle" size={14} /> Tambah histori</button> : null}
           <div className="tools-spacer" />
           <Badge tone="slate">{meta.total} catatan</Badge>
           {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} title="Hapus histori terpilih" aria-label="Hapus histori terpilih" onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
-          {isAdmin ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}>
-              <Icon name="plusCircle" size={14} /> Tambah histori
-            </button>
-          ) : null}
         </div>
 
         <div className="maintenance-mobile-list">
-          {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head"><div><strong>{r.code}</strong><span>{r.performed_at}</span></div><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
+          {isAdmin && rows.length > 0 ? <div className="maintenance-mobile-select"><label><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /> Pilih semua</label><button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} onClick={() => { setDeleteError(''); setDetail({ deleteSelected: true }); }}><Icon name="trash" size={14} /> Hapus</button></div> : null}
+          {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head"><label className="maintenance-mobile-check"><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /><strong>{r.code}</strong></label><div><span>{r.performed_at}</span><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
         </div>
         <div className="table-wrap maintenance-desktop-table">
           <table className="data">
@@ -1574,6 +1588,10 @@ function Dashboard({ user, onLogout }) {
   const [view, setView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const t = (text) => languageText(text, language);
+  const changeLanguage = (next) => { setLanguage(next); localStorage.setItem(LANGUAGE_KEY, next); document.documentElement.lang = next; };
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [page, setPage] = useState(1);
@@ -1989,12 +2007,14 @@ function Dashboard({ user, onLogout }) {
         onClose={() => setSidebarOpen(false)}
         onLogout={logout}
         onOpenUsers={() => { setModal(null); setView('users'); setSidebarOpen(false); }}
+        language={language}
+        onLanguageChange={changeLanguage}
       />
 
       <div className="shell-main">
         <main className="page">
         {view === 'users' ? (
-          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} />
+          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} />
         ) : null}
 
         {view === 'maintenance' ? (
@@ -2072,7 +2092,8 @@ function Dashboard({ user, onLogout }) {
               {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
 
-            <div className="tools-spacer" />
+            {isAdmin ? <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}><Icon name="plusCircle" size={14} /> Tambah histori</button> : null}
+                      <div className="tools-spacer" />
 
             {isAdmin && view === 'dashboard' ? (
               <button className="btn btn-green btn-sm" onClick={() => openMachine(null)}>
