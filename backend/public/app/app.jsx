@@ -839,7 +839,10 @@ function UsersPage({ me, onClose, onSaved, toast }) {
               <Icon name="plusCircle" size={14} /> Akun baru
             </button>
           </div>
-          <div className="table-wrap">
+          <div className="account-mobile-list">
+            {users.map((u) => <article className="account-mobile-card" key={u.id}><div className="account-mobile-head"><div><strong>{u.name}</strong><span className="mono">@{u.username}</span></div><Badge tone={u.is_active ? 'green' : 'rose'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</Badge></div><div className="account-mobile-meta"><Badge tone={u.roles?.includes('Admin') ? 'blue' : 'slate'}>{u.roles?.[0] || 'User'}</Badge></div><div className="row-actions"><button className="btn btn-sm btn-outline" type="button" title={`Edit ${u.username}`} aria-label={`Edit ${u.username}`} onClick={() => setForm({ user: u })}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-outline" type="button" title={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`} aria-label={u.is_active ? `Nonaktifkan ${u.username}` : `Aktifkan ${u.username}`} disabled={u.id === me.id} onClick={() => toggleActive(u)}><Icon name={u.is_active ? 'eyeOff' : 'eye'} size={13} /></button><button className="btn btn-sm btn-danger-soft" type="button" title={`Hapus ${u.username}`} aria-label={`Hapus ${u.username}`} disabled={u.id === me.id} onClick={() => askDelete(u)}><Icon name="trash" size={13} /></button></div></article>)}
+          </div>
+          <div className="table-wrap account-desktop-table">
             <table className="data">
               <thead>
                 <tr>
@@ -1383,7 +1386,10 @@ function MaintenancePage({ user, machines, toast }) {
           ) : null}
         </div>
 
-        <div className="table-wrap">
+        <div className="maintenance-mobile-list">
+          {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head"><div><strong>{r.code}</strong><span>{r.performed_at}</span></div><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
+        </div>
+        <div className="table-wrap maintenance-desktop-table">
           <table className="data">
             <thead>
               <tr>
@@ -1998,7 +2004,7 @@ function Dashboard({ user, onLogout }) {
 
         {(!modal || modal.type !== 'users') && view === 'dashboard' ? (
           <>
-        <section className="panel toolbar" aria-label="Filter data">
+        <section className="panel toolbar dashboard-toolbar" aria-label="Filter data">
           <div className="field">
             <label htmlFor="f-area">Area / user departemen</label>
             <select id="f-area" className="select" value={filters.area} onChange={changeFilter('area')}>
@@ -2190,7 +2196,11 @@ function Dashboard({ user, onLogout }) {
             ) : null}
           </div>
 
-          <div className="table-wrap">
+          {tab === 'machines' ? <div className="machine-mobile-list" aria-label="Daftar mesin mobile">
+            {pageRows.length === 0 ? <div className="empty"><strong>Tidak ada mesin yang cocok</strong>Ubah kata kunci atau filter status.</div> : pageRows.map((m) => <article className="machine-mobile-card" key={m.code}><div className="machine-mobile-head"><div><div className="code-cell">{m.code}</div><strong>{m.name}</strong></div><StatusPill status={m.status} /></div><div className="machine-mobile-meta"><span>{m.category}</span><span>{m.user_area}</span><span>{m.units} unit</span></div><div className="machine-mobile-stats"><span><small>Frekuensi</small>{m.stats.freq}x</span><span><small>Downtime</small>{fmt(m.stats.downtime, 1)} jam</span><span><small>MTTR</small>{m.mttr > 0 ? fmt(m.mttr, 2) : '-'} jam</span><span><small>Availability</small>{fmt(m.availability, 2)}%</span></div><div className="row-actions"><button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`} onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}><Icon name="history" size={13} /></button>{isAdmin ? <><button className="btn btn-sm btn-outline" title={`Edit ${m.code}`} aria-label={`Edit ${m.code}`} onClick={() => openMachine(m)}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-danger-soft" title={`Hapus ${m.code}`} aria-label={`Hapus ${m.code}`} onClick={() => askDelete('machine', m)}><Icon name="trash" size={13} /></button></> : null}</div></article>)}
+          </div> : null}
+
+          <div className={`table-wrap ${tab === 'machines' ? 'machine-desktop-table' : ''}`}>
             {tab === 'machines' ? (
               <table className="data">
                 <thead>
