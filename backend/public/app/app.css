@@ -765,7 +765,15 @@ table.data tbody tr:nth-child(even):hover { background: #eff6ff; }
 
 /* --------------------------------------------------- maintenance history */
 .mh-toolbar { grid-template-columns: 1.25fr 1.25fr .9fr .9fr .8fr .8fr auto; }
-.machine-mobile-list, .maintenance-mobile-list, .account-mobile-list { display: none; }
+.machine-mobile-list, .maintenance-mobile-list, .account-mobile-list, .breakdown-mobile-list { display: none; }
+.breakdown-mobile-item { display: grid; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.breakdown-mobile-head, .breakdown-mobile-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.breakdown-mobile-head strong, .breakdown-mobile-issue strong { display: block; }
+.breakdown-mobile-id { display: block; color: var(--muted); font: 11px var(--mono); margin-bottom: 3px; }
+.breakdown-mobile-issue { display: grid; gap: 4px; }
+.breakdown-mobile-issue span, .breakdown-mobile-meta { color: var(--muted); font-size: 11px; }
+.breakdown-mobile-meta { justify-content: flex-start; flex-wrap: wrap; }
+.breakdown-mobile-meta b { margin-left: auto; color: var(--rose); }
 .detail-list { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 0; font-size: 12.5px; }
 .detail-list dt, .detail-list dd { padding: 10px 0; border-bottom: 1px solid var(--border); }
 .detail-list dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
@@ -820,10 +828,11 @@ table.data tbody tr:nth-child(even):hover { background: #eff6ff; }
   .sidebar-scrim.show { display: block; opacity: 1; pointer-events: auto; }
   .header-menu { display: none; }
   .bottom-nav {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 70;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    background: #071b18; border-top: 1px solid rgba(148, 163, 184, .2);
+    background: #071b18; border: 1px solid rgba(148, 163, 184, .2); border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(2, 6, 23, .22);
   }
   .bottom-nav-item {
     min-width: 0; min-height: 44px; padding: 7px 4px; border: 0; border-radius: 9px;
@@ -876,15 +885,30 @@ table.data tbody tr:nth-child(even):hover { background: #eff6ff; }
   .kpi-card { padding: 14px; }
   .card-head { padding-inline: 14px; }
   .card-body { padding-inline: 12px; }
-  .chart-body { height: clamp(210px, 58vw, 270px); }
-  .chart-body.tall { height: clamp(230px, 64vw, 290px); }
+  .chart-body { height: clamp(250px, 72vw, 310px); }
+  .chart-body.tall { height: clamp(300px, 84vw, 360px); }
+  .chart-panel .card-sub { max-width: 30ch; line-height: 1.45; }
+  .chart-panel .card-body { padding-top: 12px; }
+  .chart-panel .chart-body canvas { display: block; }
   .card-head { gap: 8px; }
   .chart-grid, .chart-grid-2 { gap: 14px; }
   .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
   .toolbar { grid-template-columns: 1fr; }
   .dashboard-toolbar .field:nth-child(3), .dashboard-toolbar .toolbar-reset { grid-column: auto; }
-  .machine-desktop-table, .maintenance-desktop-table, .account-desktop-table { display: none; }
+  .machine-desktop-table, .maintenance-desktop-table, .account-desktop-table, .breakdown-desktop-table { display: none; }
   .machine-mobile-list, .maintenance-mobile-list, .account-mobile-list { display: grid; gap: 10px; padding: 12px; }
+   .breakdown-mobile-list { display: grid; gap: 0; padding: 8px 14px 12px; background: var(--surface-2); }
+   .logs-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: stretch; }
+   .logs-tools .table-title-wrap { grid-column: 1 / -1; }
+   .logs-tools .search-box { grid-column: 1 / -1; width: 100%; max-width: none; }
+   .logs-tools .tools-spacer { display: none; }
+   .logs-tools > .select { grid-column: 1; grid-row: 3; width: auto !important; }
+   .logs-tools > .btn { width: 100%; min-width: 0; }
+   .logs-tools .logs-import { grid-column: 2; grid-row: 3; }
+   .logs-tools .logs-export { grid-column: 3; grid-row: 3; }
+   .logs-tools .logs-input { grid-column: 1; grid-row: 4; min-width: 0; }
+   .logs-tools .logs-delete { grid-column: 3; grid-row: 4; width: 60px; padding-inline: 0; }
+   .logs-tools .logs-input { min-width: 0; }
   .maintenance-mobile-card, .account-mobile-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
   .maintenance-mobile-head, .account-mobile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .maintenance-mobile-head strong, .account-mobile-head strong { display: block; }
@@ -904,6 +928,15 @@ table.data tbody tr:nth-child(even):hover { background: #eff6ff; }
   .machine-mobile-stats small { display: block; margin-bottom: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
   .machine-mobile-card .row-actions { justify-content: flex-end; }
   .machine-mobile-card .row-actions .btn { min-width: 44px; min-height: 44px; }
+  .machine-mobile-card, .maintenance-mobile-card, .account-mobile-card { border-radius: 14px; box-shadow: 0 6px 18px rgba(15, 23, 42, .06); }
+  .machine-mobile-head, .maintenance-mobile-head, .account-mobile-head { padding-bottom: 2px; border-bottom: 1px solid var(--border); }
+  .maintenance-mobile-card { border-left: 3px solid var(--blue); }
+  .maintenance-mobile-meta span, .machine-mobile-meta span { font-weight: 600; }
+  .account-mobile-card { border-left: 3px solid var(--blue); }
+  .bottom-nav-item { letter-spacing: .01em; }
+  .bottom-nav:has(.bottom-nav-item:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .maintenance-mobile-card:not(:has(.maintenance-mobile-check)) .maintenance-mobile-head { grid-template-columns: 1fr auto; }
+  .maintenance-mobile-card:not(:has(.maintenance-mobile-check)) .maintenance-mobile-check { display: none; }
   .mh-toolbar { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
   .table-tools { align-items: stretch; }
