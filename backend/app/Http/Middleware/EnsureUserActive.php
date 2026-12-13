@@ -20,7 +20,7 @@ class EnsureUserActive
         if ($user && ! $user->is_active) {
             $user->tokens()->delete();
 
-            return response()->json(['message' => 'Akun dinonaktifkan.'], 401);
+            return response()->json(['message' => __('auth.inactive')], 401);
         }
 
         return $next($request);

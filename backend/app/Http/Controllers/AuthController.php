@@ -21,7 +21,7 @@ class AuthController extends Controller
 
         // Pesan 401 sama untuk username salah, password salah, dan akun nonaktif,
         // supaya tidak ada cara menebak username mana yang terdaftar.
-        $failure = response()->json(['message' => 'Username atau password salah.'], 401);
+        $failure = response()->json(['message' => __('auth.failed')], 401);
 
         $user = User::where('username', $username)->first();
 
@@ -30,6 +30,9 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('api')->plainTextToken;
+
+        $locale = in_array($user->locale, ['id', 'en'], true) ? $user->locale : 'id';
+        app()->setLocale($locale);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -41,11 +44,20 @@ class AuthController extends Controller
     {
         $request->user()->tokens()->delete();
 
-        return response()->json(['message' => 'Logged out']);
+        return response()->json(['message' => __('auth.logged_out')]);
     }
 
     public function user(Request $request)
     {
         return new UserResource($request->user());
+    }
+
+    public function updateLocale(Request $request)
+    {
+        $validated = $request->validate(['locale' => ['required', 'in:id,en']]);
+        $request->user()->update(['locale' => $validated['locale']]);
+        app()->setLocale($validated['locale']);
+
+        return new UserResource($request->user()->fresh()->load('roles'));
     }
 }

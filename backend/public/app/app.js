@@ -13,8 +13,11 @@ const {
 const TOKEN_KEY = 'pdp_eng_token';
 const LANGUAGE_KEY = 'app-language';
 const languageText = (text, language) => translateText(text, language);
+const validLanguage = value => ['id', 'en'].includes(value) ? value : 'id';
 const UI_TRANSLATIONS = {
-  id: {},
+  id: {
+    'Logout': 'Keluar'
+  },
   en: {
     'Dashboard': 'Dashboard',
     'Breakdown Logs': 'Breakdown Logs',
@@ -22,6 +25,8 @@ const UI_TRANSLATIONS = {
     'Manajemen Akun': 'Account Management',
     'Pengelolaan': 'Management',
     'Logout': 'Log out',
+    'Dashboard gagal ditampilkan': 'Dashboard failed to load',
+    'Memeriksa sesi…': 'Checking session…',
     'Navigation': 'Navigation',
     'Tambah histori': 'Add history',
     'Hapus histori terpilih': 'Delete selected history',
@@ -81,13 +86,242 @@ const UI_TRANSLATIONS = {
     'Histori dihapus': 'History deleted',
     'Log breakdown dihapus': 'Breakdown log deleted',
     'Tampilkan password': 'Show password',
-    'Sembunyikan password': 'Hide password'
+    'Sembunyikan password': 'Hide password',
+    'Data mesin diperbarui': 'Machine data updated',
+    'Mesin baru ditambahkan': 'New machine added',
+    'Tambah master mesin': 'Add machine',
+    'Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.': 'Changes directly affect KPI and asset readiness.',
+    'Kode mesin': 'Machine code',
+    'Jumlah unit': 'Units',
+    'Nama mesin': 'Machine name',
+    'Area / user departemen': 'Area / department',
+    'Kategori': 'Category',
+    'Nama': 'Name',
+    'Aksi': 'Actions',
+    'ID dibuat': 'Created ID',
+    'Baris': 'Row',
+    'Tanggal': 'Date',
+    'Masalah': 'Problem',
+    'Masalah & tindakan': 'Problem & action',
+    'ID': 'ID',
+    'Area': 'Area',
+    'Unit': 'Units',
+    'Frekuensi': 'Frequency',
+    'Availability': 'Availability',
+    'Pilih semua log yang ditampilkan': 'Select all displayed logs',
+    'Pilih semua histori yang ditampilkan': 'Select all displayed history',
+    'Akses dibedakan': 'Access differs',
+    'dapat menambah dan mengubah data': 'can add and edit data',
+    'hanya dapat melihat dashboard dan mengunduh laporan': 'can only view the dashboard and download reports',
+    'Tidak ada baris valid': 'No valid rows',
+    'Perbaiki file lalu unggah ulang.': 'Fix the file and upload it again.',
+    'Waktu': 'Time',
+    'Aktivitas': 'Activity',
+    'Status kerja': 'Work status',
+    'Kondisi mesin': 'Machine condition',
+    'Pilih atau ketik kategori': 'Select or type category',
+    'Simpan mesin': 'Save machine',
+    'Log breakdown diperbarui': 'Breakdown log updated',
+    'Log breakdown ditambahkan': 'Breakdown log added',
+    'Input laporan breakdown': 'Add breakdown report',
+    'Setiap log langsung memperbarui availability, MTBF, dan MTTR.': 'Each log updates availability, MTBF, and MTTR.',
+    'Tanggal kejadian': 'Incident date',
+    'Kategori kerusakan': 'Failure category',
+    'Masalah / gejala': 'Problem / symptom',
+    'Tindakan perbaikan': 'Corrective action',
+    'Nama teknisi': 'Technician name',
+    'Status pengerjaan': 'Work status',
+    'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.',
+    'Akun dibuat': 'Account created',
+    'Akun diperbarui': 'Account updated',
+    'Akun dihapus': 'Account deleted',
+    'Bahasa aplikasi': 'Application language',
+    'Tambah akun': 'Add account',
+    'Manajemen akun': 'Account management',
+    'Memuat daftar akun…': 'Loading accounts…',
+    'Filter histori': 'History filter',
+    'Semua ID atau mesin': 'All IDs or machines',
+    'Cari ID atau mesin': 'Search ID or machine',
+    'Status pengerjaan': 'Work status',
+    'Dari tanggal': 'From date',
+    'Sampai tanggal': 'To date',
+    'Terapkan': 'Apply',
+    'Tabel histori maintenance': 'Maintenance history table',
+    'Detail histori': 'History details',
+    'Waktu maintenance': 'Maintenance time',
+    'Teknisi / engineering': 'Technician / engineering',
+    'Jenis aktivitas': 'Activity type',
+    'Kondisi mesin': 'Machine condition',
+    'Deskripsi pekerjaan': 'Work description',
+    'Hasil pekerjaan / temuan': 'Work result / findings',
+    'Dicatat oleh': 'Recorded by',
+    'Dibuat': 'Created',
+    'Diperbarui': 'Updated',
+    'Tambah histori maintenance': 'Add maintenance history',
+    'Tanggal & waktu': 'Date & time',
+    'Catatan': 'Notes',
+    'Mesin': 'Machine',
+    'mesin': 'machine',
+    'Input laporan breakdown': 'Add breakdown report',
+    'Setiap log langsung memperbarui availability, MTBF, dan MTTR.': 'Each log updates availability, MTBF, and MTTR.',
+    'Tambah master mesin': 'Add machine',
+    'Admin': 'Admin',
+    'User · read only': 'User · read only',
+    'Manajemen akun': 'Account management',
+    'Tambah akun': 'Add account',
+    'Memuat daftar akun…': 'Loading accounts…',
+    'Aktif': 'Active',
+    'Nonaktif': 'Inactive',
+    'Role': 'Role',
+    'Nama': 'Name',
+    'Aksi': 'Actions',
+    'Email': 'Email',
+    'Nama lengkap': 'Full name',
+    'Password awal': 'Initial password',
+    'Edit akun': 'Edit account',
+    'Kode mesin': 'Machine code',
+    'Jumlah unit': 'Units',
+    'Nama mesin': 'Machine name',
+    'Area / user departemen': 'Area / department',
+    'Kategori kerusakan': 'Failure category',
+    'Tanggal kejadian': 'Incident date',
+    'Downtime': 'Downtime',
+    'Masalah / gejala': 'Problem / symptom',
+    'Tindakan perbaikan': 'Corrective action',
+    'Teknisi': 'Technician',
+    'Status': 'Status',
+    'Tambah akun baru': 'Add new account',
+    'Password baru (kosongkan jika tidak diubah)': 'New password (leave blank to keep)',
+    'Nonaktifkan': 'Deactivate',
+    'Aktifkan kembali': 'Reactivate',
+    'Import selesai': 'Import completed',
+    'Export CSV selesai': 'CSV export completed',
+    'Export Excel selesai': 'Excel export completed',
+    'Export gagal': 'Export failed',
+    'Histori ditambahkan': 'History added',
+    'Histori diperbarui': 'History updated',
+    'Mesin dihapus': 'Machine deleted',
+    'KPI dihitung ulang.': 'KPI recalculated.',
+    'Log breakdown dihapus': 'Breakdown log deleted',
+    'Pilih rentang periode': 'Choose date range',
+    'Periode': 'Period',
+    'Mulai': 'Start',
+    'Akhir': 'End',
+    'Semua periode': 'All time',
+    '7 hari terakhir': 'Last 7 days',
+    '30 hari terakhir': 'Last 30 days',
+    'Bulan ini': 'This month',
+    'Tahun ini': 'This year',
+    'Master mesin': 'Machine master',
+    'Tidak ada mesin yang cocok': 'No matching machines',
+    'Tidak ada log yang cocok': 'No matching logs',
+    'Ubah filter atau tambahkan catatan maintenance.': 'Change filter or add a maintenance record.',
+    'Ubah kata kunci atau filter status.': 'Change search term or status filter.',
+    'Ubah kata kunci atau filter status.': 'Change search term or status filter.',
+    'Identitas pencatat diambil otomatis dari akun yang login.': 'Recorder identity is taken from the signed-in account.',
+    'Pilih mesin…': 'Select machine…',
+    'Status sebelum': 'Status before',
+    'Status setelah': 'Status after',
+    'Hasil pekerjaan / temuan': 'Work result / findings',
+    'Export breakdown logs': 'Export breakdown logs',
+    'Cari data': 'Search data',
+    'Master mesin': 'Machine master',
+    'Riwayat breakdown dan tindakan perbaikan': 'Breakdown history and corrective actions',
+    'Daftar aset engineering dan ringkasan KPI per mesin': 'Engineering assets and KPI summary per machine',
+    'Tindakan:': 'Action:',
+    'Contoh: E17 / CH 15': 'Example: E17 / CH 15',
+    'Contoh: Mesin Ekstruder BNL 50 Auto Cut': 'Example: BNL 50 Auto Cut Extruder',
+    'STRAW / CCM / UTILITY': 'STRAW / CCM / UTILITY',
+    'Pilih atau ketik kategori': 'Select or type category',
+    'Contoh: 13': 'Example: 13',
+    'Contoh: 1.5': 'Example: 1.5',
+    'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.',
+    'Contoh: Motor utama trip overload, heater zone 2 mati…': 'Example: Main motor overload trip, heater zone 2 off…',
+    'Contoh: Penggantian kontaktor & reset thermal overload relay…': 'Example: Replace contactor and reset thermal overload relay…',
+    'Nama teknisi': 'Technician name',
+    'contoh: b.adi': 'example: b.adi',
+    'Admin — penuh, termasuk manajemen akun': 'Admin — full access, including account management',
+    'Nama yang ditampilkan di header': 'Name displayed in header',
+    'Masukkan password baru': 'Enter new password',
+    'Masukkan password': 'Enter password',
+    'Pilih mesin…': 'Select machine…',
+    'Delete selected logs': 'Delete selected logs',
+    'Filter status': 'Status filter',
+    'Export breakdown logs': 'Export breakdown logs',
+    'Dashboard gagal ditampilkan': 'Dashboard failed to load',
+    'Muat ulang': 'Reload',
+    'Terjadi kesalahan di antarmuka. Muat ulang halaman; kalau berulang, laporkan ke admin beserta waktu kejadiannya.': 'Interface error. Reload page; if it repeats, report it to admin with time.',
+    'MH-0001, kode atau nama mesin…': 'MH-0001, machine code or name…',
+    'Tidak ada catatan ditampilkan': 'No records displayed',
+    'catatan': 'records',
+    'Cari kode, nama mesin, area…': 'Search code, machine name, area…',
+    'Cari ID, mesin, masalah, teknisi…': 'Search ID, machine, issue, technician…',
+    'Tambah mesin': 'Add machine',
+    'Input log': 'Add log',
+    'Daftar mesin mobile': 'Mobile machine list',
+    'Tindakan:': 'Action:',
+    'Export CSV': 'Export CSV',
+    'Export Excel (.xlsx)': 'Export Excel (.xlsx)',
+    'Terjadi kesalahan pada server.': 'Server error.',
+    'Satuan downtime': 'Downtime unit',
+    'Menit': 'Minutes',
+    'Jam': 'Hours',
+    'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.',
+    'Simpan perubahan': 'Save changes',
+    'Simpan mesin': 'Save machine',
+    'Simpan log': 'Save log',
+    'Mesin sedang dalam jadwal preventive maintenance (PM)': 'Machine is scheduled for preventive maintenance (PM)',
+    'Contoh: E17 / CH 15': 'Example: E17 / CH 15',
+    'Contoh: Mesin Ekstruder BNL 50 Auto Cut': 'Example: BNL 50 Auto Cut Extruder',
+    'STRAW / CCM / UTILITY': 'STRAW / CCM / UTILITY',
+    'Pilih atau ketik kategori': 'Select or type category',
+    'Contoh: 13': 'Example: 13',
+    'Contoh: 1.5': 'Example: 1.5',
+    'Contoh: Motor utama trip overload, heater zone 2 mati…': 'Example: Main motor overload trip, heater zone 2 off…',
+    'Contoh: Penggantian kontaktor & reset thermal overload relay…': 'Example: Replace contactor and reset thermal overload relay…',
+    'Nama teknisi': 'Technician name',
+    'Masukkan password baru': 'Enter new password',
+    'Masukkan password': 'Enter password',
+    'Data sudah tersimpan; KPI dihitung ulang.': 'Data saved; KPI recalculated.',
+    'log berhasil diimport.': 'log imported successfully.',
+    'Belum punya format? Unduh template:': 'Need a format? Download template:',
+    'baris valid': 'valid rows',
+    'baris ditolak': 'rejected rows',
+    'ID log akan dibuat saat konfirmasi.': 'Log IDs will be created on confirmation.',
+    'Perbaiki baris berikut sebelum import:': 'Fix these rows before importing:',
+    'Konfirmasi import': 'Confirm import',
+    'Navigasi utama': 'Main navigation',
+    'Navigasi mobile': 'Mobile navigation',
+    'Perluas sidebar': 'Expand sidebar',
+    'Ciutkan sidebar': 'Collapse sidebar',
+    'Team workspace': 'Team workspace',
+    'Akun': 'Accounts',
+    'Filter histori maintenance': 'Maintenance history filter',
+    'aktif': 'active',
+    'Dari tanggal': 'From date',
+    'Sampai tanggal': 'To date',
+    'catatan': 'records',
+    'Tambah histori': 'Add history',
+    'Pilih semua': 'Select all',
+    'Tindakan ini tidak dapat dibatalkan.': 'This action cannot be undone.',
+    'Pilih mesin…': 'Select machine…',
+    'Filter data': 'Data filter',
+    'Kategori mesin': 'Machine category',
+    'Tren': 'Trend',
+    'Penyebab': 'Causes',
+    'Tambah mesin': 'Add machine',
+    'Delete selected logs': 'Delete selected logs',
+    'Filter status': 'Status filter',
+    'Import': 'Import',
+    'Export': 'Export',
+    'Closed': 'Closed',
+    'Monitoring': 'Monitoring',
+    'In Progress': 'In Progress'
   }
 };
 function translateText(text, language) {
   if (language === 'en') return UI_TRANSLATIONS.en[text] || text;
-  const reverse = Object.entries(UI_TRANSLATIONS.en).find(([, value]) => value === text);
-  return reverse ? reverse[0] : text;
+  return UI_TRANSLATIONS.id[text] || text;
 }
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -107,10 +341,13 @@ const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 function api(path, options = {}) {
   const {
     method = 'GET',
-    body
+    body,
+    locale
   } = options;
+  const activeLocale = validLanguage(locale || localStorage.getItem(LANGUAGE_KEY));
   const headers = {
-    Accept: 'application/json'
+    Accept: 'application/json',
+    'X-Locale': activeLocale
   };
   const token = getToken();
   if (token) headers.Authorization = 'Bearer ' + token;
@@ -452,6 +689,7 @@ function Modal({
   onClose,
   children
 }) {
+  const language = validLanguage(localStorage.getItem(LANGUAGE_KEY));
   const boxRef = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -507,7 +745,7 @@ function Modal({
     type: "button",
     className: "modal-close",
     onClick: onClose,
-    "aria-label": "Tutup"
+    "aria-label": languageText('Tutup', language)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "x",
     size: 15
@@ -548,12 +786,13 @@ function useToast() {
 function LoginPage({
   onLogin
 }) {
-  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const [language, setLanguage] = useState(() => validLanguage(localStorage.getItem(LANGUAGE_KEY)));
   const t = text => languageText(text, language);
   const changeLanguage = next => {
-    setLanguage(next);
-    localStorage.setItem(LANGUAGE_KEY, next);
-    document.documentElement.lang = next;
+    const locale = validLanguage(next);
+    setLanguage(locale);
+    localStorage.setItem(LANGUAGE_KEY, locale);
+    document.documentElement.lang = locale;
   };
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -573,6 +812,8 @@ function LoginPage({
         }
       });
       setToken(res.token);
+      const userLocale = validLanguage(res.user?.locale);
+      localStorage.setItem(LANGUAGE_KEY, userLocale);
       onLogin(res.user);
     } catch (err) {
       setError(err.status === 401 ? 'Username atau password salah.' : err.message);
@@ -651,7 +892,7 @@ function LoginPage({
     className: "spin"
   }) : null, busy ? t('Memeriksa…') : t('Login'))), /*#__PURE__*/React.createElement("p", {
     className: "login-note"
-  }, "Akses dibedakan: ", /*#__PURE__*/React.createElement("strong", null, "Admin"), " dapat menambah dan mengubah data,", /*#__PURE__*/React.createElement("strong", null, " User"), " hanya dapat melihat dashboard dan mengunduh laporan."))));
+  }, t('Akses dibedakan'), ": ", /*#__PURE__*/React.createElement("strong", null, t('Admin')), " ", t('dapat menambah dan mengubah data'), ",", /*#__PURE__*/React.createElement("strong", null, " ", t('User')), " ", t('hanya dapat melihat dashboard dan mengunduh laporan'), "."))));
 }
 
 /* --------------------------------------------------------- machine modal */
@@ -660,8 +901,10 @@ function MachineModal({
   machines,
   onClose,
   onSaved,
-  toast
+  toast,
+  language
 }) {
+  const t = text => languageText(text, language);
   const [form, setForm] = useState({
     code: machine?.code || '',
     name: machine?.name || '',
@@ -700,7 +943,7 @@ function MachineModal({
         method: 'POST',
         body: payload
       });
-      toast.show(machine ? 'Data mesin diperbarui' : 'Mesin baru ditambahkan', `[${payload.code}] ${payload.name}`);
+      toast.show(machine ? t('Data mesin diperbarui') : t('Mesin baru ditambahkan'), `[${payload.code}] ${payload.name}`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -709,8 +952,8 @@ function MachineModal({
     }
   };
   return /*#__PURE__*/React.createElement(Modal, {
-    title: machine ? `Edit mesin ${machine.code}` : 'Tambah master mesin',
-    subtitle: "Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.",
+    title: machine ? `${t('Edit')} ${t('mesin')} ${machine.code}` : t('Tambah master mesin'),
+    subtitle: t('Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.'),
     onClose: onClose
   }, /*#__PURE__*/React.createElement("form", {
     onSubmit: submit
@@ -725,19 +968,19 @@ function MachineModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "m-code"
-  }, "Kode mesin"), /*#__PURE__*/React.createElement("input", {
+  }, t('Kode mesin')), /*#__PURE__*/React.createElement("input", {
     id: "m-code",
     className: "input",
     value: form.code,
     onChange: change('code'),
-    placeholder: "Contoh: E17 / CH 15",
+    placeholder: t('Contoh: E17 / CH 15'),
     required: true,
     maxLength: 50
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "m-units"
-  }, "Jumlah unit"), /*#__PURE__*/React.createElement("input", {
+  }, t('Jumlah unit')), /*#__PURE__*/React.createElement("input", {
     id: "m-units",
     className: "input",
     type: "number",
@@ -750,12 +993,12 @@ function MachineModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "m-name"
-  }, "Nama mesin"), /*#__PURE__*/React.createElement("input", {
+  }, t('Nama mesin')), /*#__PURE__*/React.createElement("input", {
     id: "m-name",
     className: "input",
     value: form.name,
     onChange: change('name'),
-    placeholder: "Contoh: Mesin Ekstruder BNL 50 Auto Cut",
+    placeholder: t('Contoh: Mesin Ekstruder BNL 50 Auto Cut'),
     required: true,
     maxLength: 255
   })), /*#__PURE__*/React.createElement("div", {
@@ -764,13 +1007,13 @@ function MachineModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "m-area"
-  }, "Area / user departemen"), /*#__PURE__*/React.createElement("input", {
+  }, t('Area / user departemen')), /*#__PURE__*/React.createElement("input", {
     id: "m-area",
     className: "input",
     list: "area-options",
     value: form.user_area,
     onChange: change('user_area'),
-    placeholder: "STRAW / CCM / UTILITY",
+    placeholder: t('STRAW / CCM / UTILITY'),
     required: true,
     maxLength: 100
   }), /*#__PURE__*/React.createElement("datalist", {
@@ -782,13 +1025,13 @@ function MachineModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "m-category"
-  }, "Kategori"), /*#__PURE__*/React.createElement("input", {
+  }, t('Kategori')), /*#__PURE__*/React.createElement("input", {
     id: "m-category",
     className: "input",
     list: "category-options",
     value: form.category,
     onChange: change('category'),
-    placeholder: "Pilih atau ketik kategori",
+    placeholder: t('Pilih atau ketik kategori'),
     required: true,
     maxLength: 100
   }), /*#__PURE__*/React.createElement("datalist", {
@@ -802,13 +1045,13 @@ function MachineModal({
     type: "checkbox",
     checked: form.is_pm,
     onChange: change('is_pm')
-  }), "Mesin sedang dalam jadwal preventive maintenance (PM)")), /*#__PURE__*/React.createElement("div", {
+  }), t('Mesin sedang dalam jadwal preventive maintenance (PM)'))), /*#__PURE__*/React.createElement("div", {
     className: "form-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-outline",
     onClick: onClose
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "btn btn-primary",
     disabled: busy
@@ -827,8 +1070,10 @@ function LogModal({
   logs,
   onClose,
   onSaved,
-  toast
+  toast,
+  language
 }) {
+  const t = text => languageText(text, language);
   const [form, setForm] = useState({
     machine_code: log?.machine_code || machines[0]?.code || '',
     date: log?.date || todayLocalISO(),
@@ -874,7 +1119,7 @@ function LogModal({
         method: 'POST',
         body: payload
       });
-      toast.show(log ? 'Log breakdown diperbarui' : 'Log breakdown ditambahkan', `${payload.machine_code} · ${formatDuration(payload.downtime)} · KPI dihitung ulang.`);
+      toast.show(log ? t('Log breakdown diperbarui') : t('Log breakdown ditambahkan'), `${payload.machine_code} · ${formatDuration(payload.downtime)} · KPI dihitung ulang.`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -883,8 +1128,8 @@ function LogModal({
     }
   };
   return /*#__PURE__*/React.createElement(Modal, {
-    title: log ? `Edit log ${log.id}` : 'Input laporan breakdown',
-    subtitle: "Setiap log langsung memperbarui availability, MTBF, dan MTTR.",
+    title: log ? `${t('Edit')} log ${log.id}` : t('Input laporan breakdown'),
+    subtitle: t('Setiap log langsung memperbarui availability, MTBF, dan MTTR.'),
     onClose: onClose
   }, /*#__PURE__*/React.createElement("form", {
     onSubmit: submit
@@ -899,7 +1144,7 @@ function LogModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-machine"
-  }, "Mesin"), /*#__PURE__*/React.createElement("select", {
+  }, t('Mesin')), /*#__PURE__*/React.createElement("select", {
     id: "l-machine",
     className: "select",
     value: form.machine_code,
@@ -912,7 +1157,7 @@ function LogModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-date"
-  }, "Tanggal kejadian"), /*#__PURE__*/React.createElement("input", {
+  }, t('Tanggal kejadian')), /*#__PURE__*/React.createElement("input", {
     id: "l-date",
     className: "input",
     type: "date",
@@ -925,7 +1170,7 @@ function LogModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-category"
-  }, "Kategori kerusakan"), /*#__PURE__*/React.createElement("select", {
+  }, t('Kategori kerusakan')), /*#__PURE__*/React.createElement("select", {
     id: "l-category",
     className: "select",
     value: form.category,
@@ -938,7 +1183,7 @@ function LogModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-downtime"
-  }, "Downtime"), /*#__PURE__*/React.createElement("div", {
+  }, t('Downtime')), /*#__PURE__*/React.createElement("div", {
     className: "form-row"
   }, /*#__PURE__*/React.createElement("input", {
     id: "l-downtime",
@@ -958,31 +1203,31 @@ function LogModal({
     onChange: change('downtime_unit')
   }, /*#__PURE__*/React.createElement("option", {
     value: "minutes"
-  }, "Menit"), /*#__PURE__*/React.createElement("option", {
+  }, t('Menit')), /*#__PURE__*/React.createElement("option", {
     value: "hours"
-  }, "Jam"))), /*#__PURE__*/React.createElement("small", {
+  }, t('Jam')))), /*#__PURE__*/React.createElement("small", {
     className: "field-hint"
   }, "Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam."))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-issue"
-  }, "Masalah / gejala"), /*#__PURE__*/React.createElement("textarea", {
+  }, t('Masalah / gejala')), /*#__PURE__*/React.createElement("textarea", {
     id: "l-issue",
     className: "textarea",
     value: form.issue,
     onChange: change('issue'),
-    placeholder: "Contoh: Motor utama trip overload, heater zone 2 mati\u2026",
+    placeholder: t('Contoh: Motor utama trip overload, heater zone 2 mati…'),
     required: true
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-action"
-  }, "Tindakan perbaikan"), /*#__PURE__*/React.createElement("textarea", {
+  }, t('Tindakan perbaikan')), /*#__PURE__*/React.createElement("textarea", {
     id: "l-action",
     className: "textarea",
     value: form.action,
     onChange: change('action'),
-    placeholder: "Contoh: Penggantian kontaktor & reset thermal overload relay\u2026",
+    placeholder: t('Contoh: Penggantian kontaktor & reset thermal overload relay…'),
     required: true
   })), /*#__PURE__*/React.createElement("div", {
     className: "form-row"
@@ -990,19 +1235,19 @@ function LogModal({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-tech"
-  }, "Teknisi"), /*#__PURE__*/React.createElement("input", {
+  }, t('Teknisi')), /*#__PURE__*/React.createElement("input", {
     id: "l-tech",
     className: "input",
     value: form.technician,
     onChange: change('technician'),
-    placeholder: "Nama teknisi",
+    placeholder: t('Nama teknisi'),
     required: true,
     maxLength: 100
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "l-status"
-  }, "Status"), /*#__PURE__*/React.createElement("select", {
+  }, t('Status')), /*#__PURE__*/React.createElement("select", {
     id: "l-status",
     className: "select",
     value: form.status,
@@ -1010,17 +1255,17 @@ function LogModal({
     required: true
   }, /*#__PURE__*/React.createElement("option", {
     value: "Closed"
-  }, "Closed"), /*#__PURE__*/React.createElement("option", {
+  }, t('Closed')), /*#__PURE__*/React.createElement("option", {
     value: "Monitoring"
-  }, "Monitoring"), /*#__PURE__*/React.createElement("option", {
+  }, t('Monitoring')), /*#__PURE__*/React.createElement("option", {
     value: "In Progress"
-  }, "In Progress"))))), /*#__PURE__*/React.createElement("div", {
+  }, t('In Progress')))))), /*#__PURE__*/React.createElement("div", {
     className: "form-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-outline",
     onClick: onClose
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "btn btn-primary",
     disabled: busy
@@ -1038,8 +1283,10 @@ function UserForm({
   user,
   onClose,
   onSaved,
-  toast
+  toast,
+  language
 }) {
+  const t = text => languageText(text, language);
   const isEdit = !!user;
   const [form, setForm] = useState({
     username: user?.username || '',
@@ -1074,7 +1321,7 @@ function UserForm({
         method: 'POST',
         body
       });
-      toast.show(isEdit ? 'Akun diperbarui' : 'Akun dibuat', `@${form.username} · ${form.role}`);
+      toast.show(isEdit ? t('Akun diperbarui') : t('Akun dibuat'), `@${form.username} · ${form.role}`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -1087,7 +1334,7 @@ function UserForm({
     "aria-label": isEdit ? `Edit akun ${user.username}` : 'Tambah akun'
   }, /*#__PURE__*/React.createElement("div", {
     className: "section-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'))), /*#__PURE__*/React.createElement("form", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, isEdit ? `${t('Edit akun')} ${user.username}` : t('Tambah akun baru')))), /*#__PURE__*/React.createElement("form", {
     onSubmit: submit
   }, error ? /*#__PURE__*/React.createElement("div", {
     className: "login-error",
@@ -1098,19 +1345,19 @@ function UserForm({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "u-username"
-  }, "Username"), /*#__PURE__*/React.createElement("input", {
+  }, t('Username')), /*#__PURE__*/React.createElement("input", {
     id: "u-username",
     className: "input",
     value: form.username,
     onChange: change('username'),
-    placeholder: "contoh: b.adi",
+    placeholder: t('contoh: b.adi'),
     maxLength: 50,
     required: true
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "u-role"
-  }, "Role"), /*#__PURE__*/React.createElement("select", {
+  }, t('Role')), /*#__PURE__*/React.createElement("select", {
     id: "u-role",
     className: "select",
     value: form.role,
@@ -1123,19 +1370,19 @@ function UserForm({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "u-name"
-  }, "Nama lengkap"), /*#__PURE__*/React.createElement("input", {
+  }, t('Nama lengkap')), /*#__PURE__*/React.createElement("input", {
     id: "u-name",
     className: "input",
     value: form.name,
     onChange: change('name'),
-    placeholder: "Nama yang ditampilkan di header",
+    placeholder: t('Nama yang ditampilkan di header'),
     maxLength: 100,
     required: true
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "u-email"
-  }, "Email"), /*#__PURE__*/React.createElement("input", {
+  }, t('Email')), /*#__PURE__*/React.createElement("input", {
     id: "u-email",
     className: "input",
     type: "email",
@@ -1148,7 +1395,7 @@ function UserForm({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "u-password"
-  }, isEdit ? 'Password baru (kosongkan jika tidak diubah)' : 'Password awal'), /*#__PURE__*/React.createElement("div", {
+  }, isEdit ? t('Password baru (kosongkan jika tidak diubah)') : t('Password awal')), /*#__PURE__*/React.createElement("div", {
     className: "password-wrap"
   }, /*#__PURE__*/React.createElement("input", {
     id: "u-password",
@@ -1175,7 +1422,7 @@ function UserForm({
     type: "button",
     className: "btn btn-outline",
     onClick: onClose
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "btn btn-primary",
     disabled: busy
@@ -1184,7 +1431,7 @@ function UserForm({
   }) : /*#__PURE__*/React.createElement(Icon, {
     name: "check",
     size: 15
-  }), isEdit ? 'Simpan perubahan' : 'Buat akun'))));
+  }), isEdit ? t('Simpan perubahan') : t('Buat akun')))));
 }
 function UsersPage({
   me,
@@ -1195,6 +1442,7 @@ function UsersPage({
   onLanguageChange,
   onLogout
 }) {
+  const t = text => languageText(text, language);
   const [users, setUsers] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
@@ -1220,7 +1468,7 @@ function UsersPage({
             is_active: !u.is_active
           }
         });
-        toast.show(u.is_active ? 'Akun dinonaktifkan' : 'Akun diaktifkan kembali', `@${u.username}`);
+        toast.show(u.is_active ? t('Akun dinonaktifkan') : t('Akun diaktifkan kembali'), `@${u.username}`);
         setConfirm(null);
         loadUsers();
       }
@@ -1238,7 +1486,7 @@ function UsersPage({
         await api(`/users/${u.id}`, {
           method: 'DELETE'
         });
-        toast.show('Akun dihapus', `@${u.username}`);
+        toast.show(t('Akun dihapus'), `@${u.username}`);
         setConfirm(null);
         loadUsers();
       }
@@ -1254,7 +1502,8 @@ function UsersPage({
         onSaved && onSaved();
         loadUsers();
       },
-      toast: toast
+      toast: toast,
+      language: language
     });
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
@@ -1266,7 +1515,7 @@ function UsersPage({
   }, /*#__PURE__*/React.createElement("div", {
     className: "language-switch",
     role: "group",
-    "aria-label": "Bahasa aplikasi"
+    "aria-label": languageText('Bahasa aplikasi', language)
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: language === 'id' ? 'active' : '',
@@ -1282,12 +1531,12 @@ function UsersPage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "logout",
     size: 14
-  }), " Logout")), /*#__PURE__*/React.createElement("div", {
+  }), " ", t('Logout'))), /*#__PURE__*/React.createElement("div", {
     className: "account-title"
   }, /*#__PURE__*/React.createElement("div", {
     className: "account-mobile-language language-switch",
     role: "group",
-    "aria-label": "Bahasa aplikasi"
+    "aria-label": languageText('Bahasa aplikasi', language)
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: language === 'id' ? 'active' : '',
@@ -1296,20 +1545,20 @@ function UsersPage({
     type: "button",
     className: language === 'en' ? 'active' : '',
     onClick: () => onLanguageChange('en')
-  }, "EN")), /*#__PURE__*/React.createElement("h1", null, "Manajemen akun"), /*#__PURE__*/React.createElement("button", {
+  }, "EN")), /*#__PURE__*/React.createElement("h1", null, t('Manajemen akun')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "account-add-icon",
     onClick: () => setForm({
       user: null
     }),
-    title: "Tambah akun",
-    "aria-label": "Tambah akun"
+    title: t('Tambah akun'),
+    "aria-label": t('Tambah akun')
   }, "+"))), error ? /*#__PURE__*/React.createElement("div", {
     className: "login-error",
     role: "alert"
   }, error) : null, !users ? /*#__PURE__*/React.createElement("div", {
     className: "empty-state"
-  }, "Memuat daftar akun\u2026") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, t('Memuat daftar akun…')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "account-mobile-list"
   }, users.map(u => /*#__PURE__*/React.createElement("article", {
     className: "account-mobile-card",
@@ -1361,7 +1610,7 @@ function UsersPage({
     className: "table-wrap account-desktop-table"
   }, /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Username"), /*#__PURE__*/React.createElement("th", null, "Nama"), /*#__PURE__*/React.createElement("th", null, "Role"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", null, "Aksi"))), /*#__PURE__*/React.createElement("tbody", null, users.map(u => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, t('Username')), /*#__PURE__*/React.createElement("th", null, t('Nama')), /*#__PURE__*/React.createElement("th", null, t('Role')), /*#__PURE__*/React.createElement("th", null, t('Status')), /*#__PURE__*/React.createElement("th", null, t('Aksi')))), /*#__PURE__*/React.createElement("tbody", null, users.map(u => /*#__PURE__*/React.createElement("tr", {
     key: u.id,
     className: u.is_active ? '' : 'row-muted'
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
@@ -1408,6 +1657,7 @@ function UsersPage({
     message: confirm.message,
     confirmLabel: confirm.actionLabel,
     danger: confirm.danger,
+    language: language,
     onClose: () => setConfirm(null),
     onConfirm: async () => {
       setBusy(true);
@@ -1429,8 +1679,10 @@ function UsersPage({
 function ImportModal({
   onClose,
   onSaved,
-  toast
+  toast,
+  language
 }) {
+  const t = text => languageText(text, language);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1472,7 +1724,7 @@ function ImportModal({
         }
       });
       setResult(res.data);
-      toast.show('Import selesai', `${res.data.counts.created} log breakdown ditambahkan.`);
+      toast.show(t('Import selesai'), `${res.data.counts.created} log breakdown ditambahkan.`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -1503,8 +1755,8 @@ function ImportModal({
   };
   if (result) {
     return /*#__PURE__*/React.createElement(Modal, {
-      title: "Import selesai",
-      subtitle: "Data sudah tersimpan; KPI dihitung ulang.",
+      title: t('Import selesai'),
+      subtitle: t('Data sudah tersimpan; KPI dihitung ulang.'),
       onClose: onClose,
       size: "sm"
     }, /*#__PURE__*/React.createElement("div", {
@@ -1517,7 +1769,7 @@ function ImportModal({
       className: "table-wrap import-preview"
     }, /*#__PURE__*/React.createElement("table", {
       className: "data"
-    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "ID dibuat"), /*#__PURE__*/React.createElement("th", null, "Baris"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Tanggal"))), /*#__PURE__*/React.createElement("tbody", null, result.created.map(row => /*#__PURE__*/React.createElement("tr", {
+    }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, t('ID dibuat')), /*#__PURE__*/React.createElement("th", null, t('Baris')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Tanggal')))), /*#__PURE__*/React.createElement("tbody", null, result.created.map(row => /*#__PURE__*/React.createElement("tr", {
       key: row.id
     }, /*#__PURE__*/React.createElement("td", {
       className: "mono tiny"
@@ -1533,11 +1785,11 @@ function ImportModal({
       type: "button",
       className: "btn btn-primary",
       onClick: onClose
-    }, "Tutup")));
+    }, t('Tutup'))));
   }
   return /*#__PURE__*/React.createElement(Modal, {
-    title: "Import log breakdown",
-    subtitle: "Preview dulu; data baru disimpan setelah dikonfirmasi. ID log dibuat otomatis.",
+    title: t('Import log breakdown'),
+    subtitle: t('Preview dulu; data baru disimpan setelah dikonfirmasi. ID log dibuat otomatis.'),
     onClose: onClose,
     size: "lg"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1557,7 +1809,7 @@ function ImportModal({
   }) : /*#__PURE__*/React.createElement(Icon, {
     name: "upload",
     size: 15
-  }), busy ? 'Membaca file…' : 'Pilih file .xlsx / .xls / .csv', /*#__PURE__*/React.createElement("input", {
+  }), busy ? t('Membaca file…') : t('Pilih file .xlsx / .xls / .csv'), /*#__PURE__*/React.createElement("input", {
     type: "file",
     accept: ".xlsx,.xls,.csv",
     onChange: pickFile,
@@ -1565,7 +1817,7 @@ function ImportModal({
     hidden: true
   })), /*#__PURE__*/React.createElement("span", {
     className: "tiny muted"
-  }, fileName || 'Maksimal 5 MB dan 2.000 baris valid per file.')), /*#__PURE__*/React.createElement("div", {
+  }, fileName || t('Maksimal 5 MB dan 2.000 baris valid per file.'))), /*#__PURE__*/React.createElement("div", {
     className: "import-template"
   }, /*#__PURE__*/React.createElement("span", {
     className: "tiny muted"
@@ -1599,13 +1851,13 @@ function ImportModal({
     className: "table-wrap import-preview"
   }, /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Baris"), /*#__PURE__*/React.createElement("th", null, "Tanggal"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Masalah"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, t('Baris')), /*#__PURE__*/React.createElement("th", null, t('Tanggal')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Masalah')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Downtime"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status"))), /*#__PURE__*/React.createElement("tbody", null, preview.data.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }, t('Downtime')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status')))), /*#__PURE__*/React.createElement("tbody", null, preview.data.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada baris valid"), "Perbaiki file lalu unggah ulang."))) : preview.data.map((row, i) => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Tidak ada baris valid')), t('Perbaiki file lalu unggah ulang.')))) : preview.data.map((row, i) => /*#__PURE__*/React.createElement("tr", {
     key: i
   }, /*#__PURE__*/React.createElement("td", {
     className: "tiny mono"
@@ -1630,7 +1882,7 @@ function ImportModal({
     type: "button",
     className: "btn btn-outline",
     onClick: onClose
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-primary",
     onClick: commit,
@@ -1652,8 +1904,10 @@ function ConfirmModal({
   onConfirm,
   busy,
   error,
-  danger = true
+  danger = true,
+  language = 'id'
 }) {
+  const t = text => languageText(text, language);
   return /*#__PURE__*/React.createElement(Modal, {
     title: title,
     onClose: onClose,
@@ -1675,7 +1929,7 @@ function ConfirmModal({
     type: "button",
     className: "btn btn-outline",
     onClick: onClose
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: danger ? 'btn btn-danger' : 'btn btn-primary',
     onClick: onConfirm,
@@ -1692,7 +1946,8 @@ function ConfirmModal({
 function Pager({
   page,
   totalPages,
-  onChange
+  onChange,
+  language = 'id'
 }) {
   if (totalPages <= 1) return null;
   return /*#__PURE__*/React.createElement("div", {
@@ -1701,7 +1956,7 @@ function Pager({
     type: "button",
     onClick: () => onChange(page - 1),
     disabled: page <= 1,
-    "aria-label": "Halaman sebelumnya"
+    "aria-label": languageText('Halaman sebelumnya', language)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "left",
     size: 14
@@ -1711,7 +1966,7 @@ function Pager({
     type: "button",
     onClick: () => onChange(page + 1),
     disabled: page >= totalPages,
-    "aria-label": "Halaman berikutnya"
+    "aria-label": languageText('Halaman berikutnya', language)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "right",
     size: 14
@@ -1780,37 +2035,37 @@ function Sidebar({
     className: "workspace-copy"
   }, /*#__PURE__*/React.createElement("span", {
     className: "workspace-kicker"
-  }, "Team workspace"), /*#__PURE__*/React.createElement("strong", null, "Engineering")), /*#__PURE__*/React.createElement(Icon, {
+  }, languageText('Team workspace', language)), /*#__PURE__*/React.createElement("strong", null, "Engineering")), /*#__PURE__*/React.createElement(Icon, {
     name: "chevronsRight",
     size: 15
   })), /*#__PURE__*/React.createElement("p", {
     className: "sidebar-label"
-  }, "Navigation"), items.map(item => /*#__PURE__*/React.createElement("button", {
+  }, languageText('Navigation', language)), items.map(item => /*#__PURE__*/React.createElement("button", {
     key: item.id,
     type: "button",
     className: `sidebar-item ${page === item.id ? 'active' : ''}`,
     "aria-current": page === item.id ? 'page' : undefined,
-    title: item.label,
+    title: languageText(item.label, language),
     onClick: () => nav(item.id)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: item.icon,
     size: 17
-  }), /*#__PURE__*/React.createElement("span", null, item.label))), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }), /*#__PURE__*/React.createElement("span", null, languageText(item.label, language)))), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "sidebar-label"
-  }, "Pengelolaan"), /*#__PURE__*/React.createElement("button", {
+  }, languageText('Pengelolaan', language)), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "sidebar-item",
-    title: "Manajemen Akun",
+    title: languageText('Manajemen Akun', language),
     onClick: onOpenUsers
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "user",
     size: 17
-  }), /*#__PURE__*/React.createElement("span", null, "Manajemen Akun"))) : null), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Manajemen Akun', language)))) : null), /*#__PURE__*/React.createElement("div", {
     className: "sidebar-foot"
   }, /*#__PURE__*/React.createElement("div", {
     className: "language-switch",
     role: "group",
-    "aria-label": "Bahasa aplikasi"
+    "aria-label": languageText('Bahasa aplikasi', language)
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: language === 'id' ? 'active' : '',
@@ -1829,14 +2084,14 @@ function Sidebar({
     className: "user-name"
   }, user.name), /*#__PURE__*/React.createElement("span", {
     className: "user-role"
-  }, isAdmin ? 'Admin' : 'User · read only'))), /*#__PURE__*/React.createElement("button", {
+  }, isAdmin ? languageText('Admin', language) : languageText('User · read only', language)))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "sidebar-logout",
     onClick: onLogout
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "logout",
     size: 16
-  }), /*#__PURE__*/React.createElement("span", null, "Logout")))), /*#__PURE__*/React.createElement("nav", {
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Logout', language))))), /*#__PURE__*/React.createElement("nav", {
     className: "bottom-nav",
     "aria-label": "Navigasi mobile"
   }, items.map(item => /*#__PURE__*/React.createElement("button", {
@@ -1848,7 +2103,7 @@ function Sidebar({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: item.icon,
     size: 18
-  }), /*#__PURE__*/React.createElement("span", null, item.label))), isAdmin ? /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", null, languageText(item.label, language)))), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: `bottom-nav-item ${page === 'users' ? 'active' : ''}`,
     "aria-current": page === 'users' ? 'page' : undefined,
@@ -1859,7 +2114,7 @@ function Sidebar({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "user",
     size: 18
-  }), /*#__PURE__*/React.createElement("span", null, "Akun")) : null));
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Akun', language))) : null));
 }
 
 /* ---------------------------------------------------- maintenance history */
@@ -1897,9 +2152,9 @@ function emptyMaintenanceForm() {
 function MaintenancePage({
   user,
   machines,
-  toast
+  toast,
+  language
 }) {
-  const language = ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id';
   const t = text => languageText(text, language);
   const isAdmin = (user.roles || []).includes('Admin');
   const [rows, setRows] = useState([]);
@@ -2003,7 +2258,7 @@ function MaintenancePage({
           ids: [...selectedIds]
         }
       });
-      toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
+      toast.show(t('Histori dihapus'), `${selectedIds.size} catatan dihapus.`);
       setSelectedIds(new Set());
       await load();
       return true;
@@ -2054,7 +2309,7 @@ function MaintenancePage({
         method: 'POST',
         body: form
       });
-      toast.show(editing ? 'Histori diperbarui' : 'Histori ditambahkan', `${form.machine_code} · ${form.activity_type}`);
+      toast.show(editing ? t('Histori diperbarui') : t('Histori ditambahkan'), `${form.machine_code} · ${form.activity_type}`);
       setForm(null);
       load();
     } catch (err) {
@@ -2066,80 +2321,80 @@ function MaintenancePage({
   const technicians = useMemo(() => [...new Set([...rows.map(r => r.technician), ...(filters.technician ? [filters.technician] : [])])].filter(Boolean).sort(), [rows, filters.technician]);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
     className: "panel compact-filter mh-filter",
-    "aria-label": "Filter histori maintenance"
+    "aria-label": t('Filter histori maintenance')
   }, /*#__PURE__*/React.createElement("div", {
     className: "compact-filter-copy"
   }, /*#__PURE__*/React.createElement("span", {
     className: "eyebrow"
-  }, "Filter histori"), /*#__PURE__*/React.createElement("strong", null, filters.search || 'Semua ID atau mesin', " \xB7 ", filters.machine_code || 'Semua mesin', " \xB7 ", filters.work_status || 'Semua status')), /*#__PURE__*/React.createElement("button", {
+  }, t('Filter histori')), /*#__PURE__*/React.createElement("strong", null, filters.search || t('Semua ID atau mesin'), " \xB7 ", filters.machine_code || t('Semua mesin'), " \xB7 ", filters.work_status || t('Semua status'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: `btn ${Object.values(filters).some(Boolean) ? 'btn-primary' : 'btn-outline'}`,
     onClick: () => setFilterOpen(v => !v)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "filter",
     size: 14
-  }), " Filter", Object.values(filters).some(Boolean) ? ' aktif' : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
+  }), " ", t('Filter'), Object.values(filters).some(Boolean) ? ` ${t('aktif')}` : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
     className: "filter-popover mh-filter-popover",
     role: "dialog",
-    "aria-label": "Filter histori maintenance"
+    "aria-label": t('Filter histori maintenance')
   }, /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-search"
-  }, "Cari ID atau mesin"), /*#__PURE__*/React.createElement("input", {
+  }, t('Cari ID atau mesin')), /*#__PURE__*/React.createElement("input", {
     id: "mh-search",
     className: "input",
     type: "search",
     value: searchInput,
     onChange: e => setSearchInput(e.target.value),
-    placeholder: "MH-0001, kode atau nama mesin\u2026"
+    placeholder: t('MH-0001, kode atau nama mesin…')
   })), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-machine"
-  }, "Mesin"), /*#__PURE__*/React.createElement("select", {
+  }, t('Mesin')), /*#__PURE__*/React.createElement("select", {
     id: "mh-machine",
     className: "select",
     value: filters.machine_code,
     onChange: setFilter('machine_code')
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "Semua mesin"), machines.map(m => /*#__PURE__*/React.createElement("option", {
+  }, t('Semua mesin')), machines.map(m => /*#__PURE__*/React.createElement("option", {
     key: m.code,
     value: m.code
   }, m.code, " \xB7 ", m.name)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-tech"
-  }, "Teknisi"), /*#__PURE__*/React.createElement("select", {
+  }, t('Teknisi')), /*#__PURE__*/React.createElement("select", {
     id: "mh-tech",
     className: "select",
     value: filters.technician,
     onChange: setFilter('technician')
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "Semua teknisi"), technicians.map(t => /*#__PURE__*/React.createElement("option", {
+  }, t('Semua teknisi')), technicians.map(t => /*#__PURE__*/React.createElement("option", {
     key: t,
     value: t
   }, t)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-status"
-  }, "Status pengerjaan"), /*#__PURE__*/React.createElement("select", {
+  }, t('Status pengerjaan')), /*#__PURE__*/React.createElement("select", {
     id: "mh-status",
     className: "select",
     value: filters.work_status,
     onChange: setFilter('work_status')
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "Semua status"), MH_WORK.map(s => /*#__PURE__*/React.createElement("option", {
+  }, t('Semua status')), MH_WORK.map(s => /*#__PURE__*/React.createElement("option", {
     key: s,
     value: s
   }, s)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-from"
-  }, "Dari tanggal"), /*#__PURE__*/React.createElement("input", {
+  }, t('Dari tanggal')), /*#__PURE__*/React.createElement("input", {
     id: "mh-from",
     className: "input",
     type: "date",
@@ -2149,7 +2404,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-to"
-  }, "Sampai tanggal"), /*#__PURE__*/React.createElement("input", {
+  }, t('Sampai tanggal')), /*#__PURE__*/React.createElement("input", {
     id: "mh-to",
     className: "input",
     type: "date",
@@ -2170,7 +2425,7 @@ function MaintenancePage({
     role: "alert"
   }, error) : null, /*#__PURE__*/React.createElement("section", {
     className: "panel",
-    "aria-label": "Tabel histori maintenance"
+    "aria-label": t('Tabel histori maintenance')
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-tools"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2186,16 +2441,16 @@ function MaintenancePage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plusCircle",
     size: 14
-  }), " Tambah histori") : null, /*#__PURE__*/React.createElement("div", {
+  }), " ", t('Tambah histori')) : null, /*#__PURE__*/React.createElement("div", {
     className: "tools-spacer"
   }), /*#__PURE__*/React.createElement(Badge, {
     tone: "slate"
-  }, meta.total, " catatan"), isAdmin ? /*#__PURE__*/React.createElement("button", {
+  }, meta.total, " ", t('catatan')), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-danger-soft btn-sm",
     disabled: !selectedIds.size || deleteBusy,
-    title: "Hapus histori terpilih",
-    "aria-label": "Hapus histori terpilih",
+    title: t('Hapus histori terpilih'),
+    "aria-label": t('Hapus histori terpilih'),
     onClick: () => setDetail({
       deleteSelected: true
     })
@@ -2211,20 +2466,7 @@ function MaintenancePage({
     checked: allSelected,
     onChange: toggleAll,
     "aria-label": "Pilih semua histori yang ditampilkan"
-  }), " Pilih semua"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-danger-soft btn-sm",
-    disabled: !selectedIds.size || deleteBusy,
-    onClick: () => {
-      setDeleteError('');
-      setDetail({
-        deleteSelected: true
-      });
-    }
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "trash",
-    size: 14
-  }), " Hapus")) : null, rows.map(r => /*#__PURE__*/React.createElement("article", {
+  }), " Pilih semua")) : null, rows.map(r => /*#__PURE__*/React.createElement("article", {
     className: "maintenance-mobile-card",
     key: r.id
   }, /*#__PURE__*/React.createElement("div", {
@@ -2270,20 +2512,20 @@ function MaintenancePage({
     type: "checkbox",
     checked: allSelected,
     onChange: toggleAll,
-    "aria-label": "Pilih semua histori yang ditampilkan"
-  })), /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Waktu"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Aktivitas"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status kerja"), /*#__PURE__*/React.createElement("th", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("th", {
+    "aria-label": t('Pilih semua histori yang ditampilkan')
+  })), /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Waktu')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Aktivitas')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status kerja')), /*#__PURE__*/React.createElement("th", null, t('Kondisi mesin')), /*#__PURE__*/React.createElement("th", {
     className: "center"
-  }, "Aksi"))), /*#__PURE__*/React.createElement("tbody", null, loading ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }, t('Aksi')))), /*#__PURE__*/React.createElement("tbody", null, loading ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
   }, /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }), /*#__PURE__*/React.createElement("span", null, "Memuat histori\u2026")))) : rows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }), /*#__PURE__*/React.createElement("span", null, t('Memuat histori…'))))) : rows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "Belum ada histori"), "Ubah filter atau tambahkan catatan maintenance."))) : rows.map(r => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Belum ada histori')), t('Ubah filter atau tambahkan catatan maintenance.')))) : rows.map(r => /*#__PURE__*/React.createElement("tr", {
     key: r.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -2330,14 +2572,15 @@ function MaintenancePage({
     size: 13
   })) : null))))))), /*#__PURE__*/React.createElement("div", {
     className: "table-footer"
-  }, /*#__PURE__*/React.createElement("span", null, meta.total === 0 ? 'Tidak ada catatan ditampilkan' : `Menampilkan ${(meta.current_page - 1) * 10 + 1}–${Math.min(meta.current_page * 10, meta.total)} dari ${meta.total} catatan`), /*#__PURE__*/React.createElement(Pager, {
+  }, /*#__PURE__*/React.createElement("span", null, meta.total === 0 ? t('Tidak ada catatan ditampilkan') : `Menampilkan ${(meta.current_page - 1) * 10 + 1}–${Math.min(meta.current_page * 10, meta.total)} dari ${meta.total} catatan`), /*#__PURE__*/React.createElement(Pager, {
     page: meta.current_page,
     totalPages: meta.last_page,
-    onChange: setPage
+    onChange: setPage,
+    language: language
   }))), detail?.deleteSelected ? /*#__PURE__*/React.createElement(ConfirmModal, {
     title: `Hapus ${selectedIds.size} histori?`,
     message: `${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`,
-    confirmLabel: "Delete",
+    confirmLabel: t('Hapus'),
     onClose: () => {
       setDetail(null);
       setDeleteError('');
@@ -2348,20 +2591,20 @@ function MaintenancePage({
     busy: deleteBusy,
     error: deleteError
   }) : detail ? /*#__PURE__*/React.createElement(Modal, {
-    title: `Detail histori ${detail.code}`,
+    title: `${t('Detail histori')} ${detail.code}`,
     subtitle: `${detail.machine_code} · ${detail.machine_name}`,
     onClose: () => setDetail(null)
   }, /*#__PURE__*/React.createElement("div", {
     className: "modal-body"
   }, /*#__PURE__*/React.createElement("dl", {
     className: "detail-list"
-  }, /*#__PURE__*/React.createElement("dt", null, "Waktu maintenance"), /*#__PURE__*/React.createElement("dd", null, detail.performed_at), /*#__PURE__*/React.createElement("dt", null, "Teknisi / engineering"), /*#__PURE__*/React.createElement("dd", null, detail.technician), /*#__PURE__*/React.createElement("dt", null, "Jenis aktivitas"), /*#__PURE__*/React.createElement("dd", null, detail.activity_type), /*#__PURE__*/React.createElement("dt", null, "Status pengerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.work_status), /*#__PURE__*/React.createElement("dt", null, "Kondisi mesin"), /*#__PURE__*/React.createElement("dd", null, detail.status_before, " \u2192 ", detail.status_after), /*#__PURE__*/React.createElement("dt", null, "Deskripsi pekerjaan"), /*#__PURE__*/React.createElement("dd", null, detail.description), /*#__PURE__*/React.createElement("dt", null, "Hasil pekerjaan / temuan"), /*#__PURE__*/React.createElement("dd", null, detail.result || '—'), /*#__PURE__*/React.createElement("dt", null, "Catatan"), /*#__PURE__*/React.createElement("dd", null, detail.notes || '—'), /*#__PURE__*/React.createElement("dt", null, "Dicatat oleh"), /*#__PURE__*/React.createElement("dd", null, detail.created_by_name || '—'), /*#__PURE__*/React.createElement("dt", null, "Dibuat"), /*#__PURE__*/React.createElement("dd", null, detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'), /*#__PURE__*/React.createElement("dt", null, "Diperbarui"), /*#__PURE__*/React.createElement("dd", null, detail.updated_at ? `${new Date(detail.updated_at).toLocaleString('id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("dt", null, t('Waktu maintenance')), /*#__PURE__*/React.createElement("dd", null, detail.performed_at), /*#__PURE__*/React.createElement("dt", null, t('Teknisi / engineering')), /*#__PURE__*/React.createElement("dd", null, detail.technician), /*#__PURE__*/React.createElement("dt", null, t('Jenis aktivitas')), /*#__PURE__*/React.createElement("dd", null, detail.activity_type), /*#__PURE__*/React.createElement("dt", null, t('Status pengerjaan')), /*#__PURE__*/React.createElement("dd", null, detail.work_status), /*#__PURE__*/React.createElement("dt", null, t('Kondisi mesin')), /*#__PURE__*/React.createElement("dd", null, detail.status_before, " \u2192 ", detail.status_after), /*#__PURE__*/React.createElement("dt", null, t('Deskripsi pekerjaan')), /*#__PURE__*/React.createElement("dd", null, detail.description), /*#__PURE__*/React.createElement("dt", null, t('Hasil pekerjaan / temuan')), /*#__PURE__*/React.createElement("dd", null, detail.result || '—'), /*#__PURE__*/React.createElement("dt", null, t('Catatan')), /*#__PURE__*/React.createElement("dd", null, detail.notes || '—'), /*#__PURE__*/React.createElement("dt", null, t('Dicatat oleh')), /*#__PURE__*/React.createElement("dd", null, detail.created_by_name || '—'), /*#__PURE__*/React.createElement("dt", null, t('Dibuat')), /*#__PURE__*/React.createElement("dd", null, detail.created_at ? new Date(detail.created_at).toLocaleString(language === 'en' ? 'en-US' : 'id-ID') : '—'), /*#__PURE__*/React.createElement("dt", null, t('Diperbarui')), /*#__PURE__*/React.createElement("dd", null, detail.updated_at ? `${new Date(detail.updated_at).toLocaleString(language === 'en' ? 'en-US' : 'id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'))), /*#__PURE__*/React.createElement("div", {
     className: "form-actions"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-outline",
     onClick: () => setDetail(null)
-  }, "Tutup"), isAdmin ? /*#__PURE__*/React.createElement("button", {
+  }, t('Tutup')), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-primary",
     onClick: () => {
@@ -2373,8 +2616,8 @@ function MaintenancePage({
     name: "pencil",
     size: 14
   }), " Edit") : null)) : null, form ? /*#__PURE__*/React.createElement(Modal, {
-    title: form.id ? `Edit histori ${form.id}` : 'Tambah histori maintenance',
-    subtitle: "Identitas pencatat diambil otomatis dari akun yang login.",
+    title: form.id ? `${t('Edit histori')} ${form.id}` : t('Tambah histori maintenance'),
+    subtitle: t('Identitas pencatat diambil otomatis dari akun yang login.'),
     onClose: closeForm,
     size: "lg"
   }, /*#__PURE__*/React.createElement("form", {
@@ -2390,7 +2633,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-machine"
-  }, "Mesin"), /*#__PURE__*/React.createElement("select", {
+  }, t('Mesin')), /*#__PURE__*/React.createElement("select", {
     id: "mh-f-machine",
     className: "select",
     value: form.machine_code,
@@ -2408,7 +2651,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-tech"
-  }, "Teknisi / engineering"), /*#__PURE__*/React.createElement("input", {
+  }, t('Teknisi / engineering')), /*#__PURE__*/React.createElement("input", {
     id: "mh-f-tech",
     className: "input",
     value: form.technician,
@@ -2424,7 +2667,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-time"
-  }, "Tanggal & waktu"), /*#__PURE__*/React.createElement("input", {
+  }, t('Tanggal & waktu')), /*#__PURE__*/React.createElement("input", {
     id: "mh-f-time",
     className: "input",
     type: "datetime-local",
@@ -2438,7 +2681,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-activity"
-  }, "Jenis aktivitas"), /*#__PURE__*/React.createElement("select", {
+  }, t('Jenis aktivitas')), /*#__PURE__*/React.createElement("select", {
     id: "mh-f-activity",
     className: "select",
     value: form.activity_type,
@@ -2453,7 +2696,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-desc"
-  }, "Deskripsi pekerjaan"), /*#__PURE__*/React.createElement("textarea", {
+  }, t('Deskripsi pekerjaan')), /*#__PURE__*/React.createElement("textarea", {
     id: "mh-f-desc",
     className: "textarea",
     value: form.description,
@@ -2469,7 +2712,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-before"
-  }, "Status sebelum"), /*#__PURE__*/React.createElement("select", {
+  }, t('Status sebelum')), /*#__PURE__*/React.createElement("select", {
     id: "mh-f-before",
     className: "select",
     value: form.status_before,
@@ -2484,7 +2727,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-after"
-  }, "Status setelah"), /*#__PURE__*/React.createElement("select", {
+  }, t('Status setelah')), /*#__PURE__*/React.createElement("select", {
     id: "mh-f-after",
     className: "select",
     value: form.status_after,
@@ -2499,7 +2742,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-work"
-  }, "Status pengerjaan"), /*#__PURE__*/React.createElement("select", {
+  }, t('Status pengerjaan')), /*#__PURE__*/React.createElement("select", {
     id: "mh-f-work",
     className: "select",
     value: form.work_status,
@@ -2514,7 +2757,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-result"
-  }, "Hasil pekerjaan / temuan"), /*#__PURE__*/React.createElement("textarea", {
+  }, t('Hasil pekerjaan / temuan')), /*#__PURE__*/React.createElement("textarea", {
     id: "mh-f-result",
     className: "textarea",
     value: form.result,
@@ -2527,7 +2770,7 @@ function MaintenancePage({
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "mh-f-notes"
-  }, "Catatan"), /*#__PURE__*/React.createElement("textarea", {
+  }, t('Catatan')), /*#__PURE__*/React.createElement("textarea", {
     id: "mh-f-notes",
     className: "textarea",
     value: form.notes,
@@ -2542,7 +2785,7 @@ function MaintenancePage({
     type: "button",
     className: "btn btn-outline",
     onClick: closeForm
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "btn btn-primary",
     disabled: busy
@@ -2551,7 +2794,7 @@ function MaintenancePage({
   }) : /*#__PURE__*/React.createElement(Icon, {
     name: "check",
     size: 15
-  }), form.id ? 'Simpan perubahan' : 'Tambah histori')))) : null);
+  }), form.id ? t('Simpan perubahan') : t('Tambah histori'))))) : null);
 }
 
 /* ------------------------------------------------------------ dashboard */
@@ -2580,12 +2823,24 @@ function Dashboard({
   const [view, setView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const [language, setLanguage] = useState(() => validLanguage(localStorage.getItem(LANGUAGE_KEY)));
   const t = text => languageText(text, language);
-  const changeLanguage = next => {
-    setLanguage(next);
-    localStorage.setItem(LANGUAGE_KEY, next);
-    document.documentElement.lang = next;
+  const changeLanguage = async next => {
+    const locale = validLanguage(next);
+    setLanguage(locale);
+    localStorage.setItem(LANGUAGE_KEY, locale);
+    document.documentElement.lang = locale;
+    try {
+      await api('/user/locale', {
+        method: 'PATCH',
+        body: {
+          locale
+        },
+        locale
+      });
+    } catch (error) {
+      // UI tetap mengikuti pilihan terbaru walau sinkronisasi server gagal.
+    }
   };
   useEffect(() => {
     document.documentElement.lang = language;
@@ -2804,7 +3059,7 @@ function Dashboard({
         await api(`/machines/${modal.item.id}`, {
           method: 'DELETE'
         });
-        toast.show('Mesin dihapus', `[${modal.item.code}] beserta riwayat log terkait.`);
+        toast.show(t('Mesin dihapus'), `[${modal.item.code}] beserta riwayat log terkait.`);
       } else if (modal.kind === 'logs') {
         await api('/logs', {
           method: 'DELETE',
@@ -2813,12 +3068,12 @@ function Dashboard({
           }
         });
         setSelectedLogIds(new Set());
-        toast.show('Log breakdown dihapus', `${modal.items.length} log · KPI dihitung ulang.`);
+        toast.show(t('Log breakdown dihapus'), `${modal.items.length} log · KPI dihitung ulang.`);
       } else {
         await api(`/logs/${encodeURIComponent(modal.item.id)}`, {
           method: 'DELETE'
         });
-        toast.show('Log breakdown dihapus', `${modal.item.id} · KPI dihitung ulang.`);
+        toast.show(t('Log breakdown dihapus'), `${modal.item.id} · KPI dihitung ulang.`);
       }
       setModal(null);
       load();
@@ -2850,7 +3105,7 @@ function Dashboard({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.show('Export CSV selesai', `${logRows.length} baris laporan diunduh.`);
+    toast.show(t('Export CSV selesai'), `${logRows.length} baris laporan diunduh.`);
   };
   const exportXlsx = async () => {
     try {
@@ -2869,9 +3124,9 @@ function Dashboard({
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      toast.show('Export Excel selesai', 'Laporan breakdown diunduh.');
+      toast.show(t('Export Excel selesai'), t('Laporan breakdown diunduh.'));
     } catch (err) {
-      toast.show('Export gagal', err.message, true);
+      toast.show(t('Export gagal'), err.message, true);
     }
   };
   const logout = async () => {
@@ -3156,7 +3411,7 @@ function Dashboard({
       className: "loading-screen"
     }, /*#__PURE__*/React.createElement("span", {
       className: "spin"
-    }), /*#__PURE__*/React.createElement("span", null, "Memuat data plant\u2026"));
+    }), /*#__PURE__*/React.createElement("span", null, t('Memuat data plant…')));
   }
   const availabilityTone = kpi.availability >= 97.5 ? 'green' : 'rose';
   const mtbfTone = kpi.mtbf >= 350 ? 'blue' : 'amber';
@@ -3199,19 +3454,21 @@ function Dashboard({
     },
     toast: toast,
     language: language,
-    onLanguageChange: changeLanguage
+    onLanguageChange: changeLanguage,
+    onLogout: onLogout
   }) : null, view === 'maintenance' ? /*#__PURE__*/React.createElement(MaintenancePage, {
     user: user,
     machines: machines,
-    toast: toast
+    toast: toast,
+    language: language
   }) : null, (!modal || modal.type !== 'users') && view === 'dashboard' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
     className: "panel compact-filter",
-    "aria-label": "Filter data"
+    "aria-label": t('Filter data')
   }, /*#__PURE__*/React.createElement("div", {
     className: "compact-filter-copy"
   }, /*#__PURE__*/React.createElement("span", {
     className: "eyebrow"
-  }, "Filter dashboard"), /*#__PURE__*/React.createElement("strong", null, filters.area === 'ALL' ? 'Semua area' : filters.area, " \xB7 ", filters.category === 'ALL' ? 'Semua kategori' : filters.category, " \xB7 ", dateRangeLabel(filters.period))), /*#__PURE__*/React.createElement("button", {
+  }, t('Filter dashboard')), /*#__PURE__*/React.createElement("strong", null, filters.area === 'ALL' ? 'Semua area' : filters.area, " \xB7 ", filters.category === 'ALL' ? 'Semua kategori' : filters.category, " \xB7 ", dateRangeLabel(filters.period))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: `btn ${filters.area !== 'ALL' || filters.category !== 'ALL' ? 'btn-primary' : 'btn-outline'}`,
     onClick: () => {
@@ -3225,17 +3482,17 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "filter",
     size: 14
-  }), " Filter", filters.area !== 'ALL' || filters.category !== 'ALL' ? ' aktif' : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
+  }), " ", t('Filter'), filters.area !== 'ALL' || filters.category !== 'ALL' ? ` ${t('aktif')}` : ''), filterOpen ? /*#__PURE__*/React.createElement("div", {
     className: "filter-popover",
     role: "dialog",
     "aria-label": "Filter dashboard"
   }, /*#__PURE__*/React.createElement("div", {
     className: "filter-popover-head"
-  }, /*#__PURE__*/React.createElement("strong", null, "Filter dashboard")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Filter dashboard'))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-area"
-  }, "Area / user departemen"), /*#__PURE__*/React.createElement("select", {
+  }, t('Area / user departemen')), /*#__PURE__*/React.createElement("select", {
     id: "f-area",
     className: "select",
     value: filterDraft.area,
@@ -3245,14 +3502,14 @@ function Dashboard({
     }))
   }, /*#__PURE__*/React.createElement("option", {
     value: "ALL"
-  }, "Semua area (", machines.length, " entri / ", sum(machines, m => m.units || 1), " unit)"), areas.map(a => /*#__PURE__*/React.createElement("option", {
+  }, t('Semua area'), " (", machines.length, " entri / ", sum(machines, m => m.units || 1), " unit)"), areas.map(a => /*#__PURE__*/React.createElement("option", {
     key: a,
     value: a
   }, a)))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-category"
-  }, "Kategori mesin"), /*#__PURE__*/React.createElement("select", {
+  }, t('Kategori mesin')), /*#__PURE__*/React.createElement("select", {
     id: "f-category",
     className: "select",
     value: filterDraft.category,
@@ -3262,14 +3519,14 @@ function Dashboard({
     }))
   }, /*#__PURE__*/React.createElement("option", {
     value: "ALL"
-  }, "Semua kategori"), categories.map(c => /*#__PURE__*/React.createElement("option", {
+  }, t('Semua kategori')), categories.map(c => /*#__PURE__*/React.createElement("option", {
     key: c,
     value: c
   }, c)))), /*#__PURE__*/React.createElement("div", {
     className: "field period-picker-field"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "f-period"
-  }, "Periode"), /*#__PURE__*/React.createElement("button", {
+  }, t('Periode')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     id: "f-period",
     className: "select period-trigger",
@@ -3280,7 +3537,7 @@ function Dashboard({
   }, dateRangeLabel(filters.period)), rangeOpen ? /*#__PURE__*/React.createElement("div", {
     className: "period-popover",
     role: "dialog",
-    "aria-label": "Pilih rentang periode"
+    "aria-label": t('Pilih rentang periode')
   }, /*#__PURE__*/React.createElement("div", {
     className: "period-summary"
   }, dateRangeLabel(rangeDraft)), /*#__PURE__*/React.createElement("div", {
@@ -3305,7 +3562,7 @@ function Dashboard({
     }
   }, label))), /*#__PURE__*/React.createElement("div", {
     className: "period-fields"
-  }, /*#__PURE__*/React.createElement("label", null, "Mulai", /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("label", null, t('Mulai'), /*#__PURE__*/React.createElement("input", {
     type: "date",
     max: todayLocalISO(),
     value: rangeDraft?.start || '',
@@ -3313,7 +3570,7 @@ function Dashboard({
       ...r,
       start: e.target.value
     }))
-  })), /*#__PURE__*/React.createElement("label", null, "Akhir", /*#__PURE__*/React.createElement("input", {
+  })), /*#__PURE__*/React.createElement("label", null, t('Akhir'), /*#__PURE__*/React.createElement("input", {
     type: "date",
     max: todayLocalISO(),
     value: rangeDraft?.end || '',
@@ -3327,7 +3584,7 @@ function Dashboard({
     type: "button",
     className: "btn btn-outline",
     onClick: () => setRangeOpen(false)
-  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+  }, t('Batal')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-primary",
     disabled: !rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end),
@@ -3356,7 +3613,7 @@ function Dashboard({
     role: "alert"
   }, loadError) : null, /*#__PURE__*/React.createElement("section", {
     className: "kpi-grid",
-    "aria-label": "Ringkasan KPI"
+    "aria-label": t('Ringkasan KPI')
   }, /*#__PURE__*/React.createElement(KpiCard, {
     accent: "#2563eb",
     soft: "#eff6ff",
@@ -3414,14 +3671,14 @@ function Dashboard({
     sub: `${kpi.run} running · ${kpi.pm} PM · ${kpi.breakdown} BD`
   })), /*#__PURE__*/React.createElement("section", {
     className: "chart-panel panel",
-    "aria-label": "Grafik analisis"
+    "aria-label": t('Grafik analisis')
   }, /*#__PURE__*/React.createElement("div", {
     className: "chart-nav"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "eyebrow"
-  }, "Analisis performa"), /*#__PURE__*/React.createElement("h2", {
+  }, t('Analisis performa')), /*#__PURE__*/React.createElement("h2", {
     className: "card-title"
-  }, "Grafik aktif")), /*#__PURE__*/React.createElement("div", {
+  }, t('Grafik aktif'))), /*#__PURE__*/React.createElement("div", {
     className: "chart-tabs",
     role: "tablist"
   }, [['trend', 'Tren'], ['area', 'Area'], ['top', 'Mesin'], ['cause', 'Penyebab']].map(([id, label]) => /*#__PURE__*/React.createElement("button", {
@@ -3454,16 +3711,16 @@ function Dashboard({
     })
   }))))) : null, view === 'dashboard' || view === 'logs' ? /*#__PURE__*/React.createElement("section", {
     className: "panel",
-    "aria-label": "Tabel data"
+    "aria-label": t('Tabel data')
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-tools"
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-title-wrap"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "table-title"
-  }, view === 'logs' ? 'Breakdown Logs' : 'Master mesin'), /*#__PURE__*/React.createElement("p", {
+  }, view === 'logs' ? t('Breakdown Logs') : t('Master mesin')), /*#__PURE__*/React.createElement("p", {
     className: "card-sub"
-  }, view === 'logs' ? 'Riwayat breakdown dan tindakan perbaikan' : 'Daftar aset engineering dan ringkasan KPI per mesin')), /*#__PURE__*/React.createElement("div", {
+  }, view === 'logs' ? t('Riwayat breakdown dan tindakan perbaikan') : t('Daftar aset engineering dan ringkasan KPI per mesin'))), /*#__PURE__*/React.createElement("div", {
     className: "search-box"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "search",
@@ -3473,8 +3730,8 @@ function Dashboard({
     type: "search",
     value: search,
     onChange: e => setSearch(e.target.value),
-    placeholder: tab === 'machines' ? 'Cari kode, nama mesin, area…' : 'Cari ID, mesin, masalah, teknisi…',
-    "aria-label": "Cari data"
+    placeholder: tab === 'machines' ? t('Cari kode, nama mesin, area…') : t('Cari ID, mesin, masalah, teknisi…'),
+    "aria-label": t('Cari data')
   })), /*#__PURE__*/React.createElement("select", {
     className: "select",
     style: {
@@ -3482,18 +3739,11 @@ function Dashboard({
     },
     value: statusFilter,
     onChange: e => setStatusFilter(e.target.value),
-    "aria-label": "Filter status"
+    "aria-label": t('Filter status')
   }, statusOptions.map(([value, label]) => /*#__PURE__*/React.createElement("option", {
     key: value,
     value: value
-  }, label))), isAdmin ? /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-primary btn-sm",
-    onClick: () => openForm(null)
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "plusCircle",
-    size: 14
-  }), " Tambah histori") : null, /*#__PURE__*/React.createElement("div", {
+  }, label))), /*#__PURE__*/React.createElement("div", {
     className: "tools-spacer"
   }), isAdmin && view === 'dashboard' ? /*#__PURE__*/React.createElement("button", {
     className: "btn btn-green btn-sm",
@@ -3501,7 +3751,7 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plusCircle",
     size: 14
-  }), " Tambah mesin") : null, view === 'logs' ? /*#__PURE__*/React.createElement(React.Fragment, null, isAdmin ? /*#__PURE__*/React.createElement("button", {
+  }), " ", t('Tambah mesin')) : null, view === 'logs' ? /*#__PURE__*/React.createElement(React.Fragment, null, isAdmin ? /*#__PURE__*/React.createElement("button", {
     className: "btn btn-danger-soft btn-sm",
     onClick: () => setModal({
       type: 'delete',
@@ -3509,8 +3759,8 @@ function Dashboard({
       items: logRows.filter(log => selectedLogIds.has(log.id))
     }),
     disabled: selectedLogIds.size === 0,
-    title: "Delete selected logs",
-    "aria-label": "Delete selected logs"
+    title: t('Delete selected logs'),
+    "aria-label": t('Delete selected logs')
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "trash",
     size: 14
@@ -3522,7 +3772,7 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "download",
     size: 14
-  }), " Export"), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }), " ", t('Export')), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-outline btn-sm",
     onClick: () => setModal({
       type: 'import'
@@ -3530,18 +3780,18 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "upload",
     size: 14
-  }), " Import"), /*#__PURE__*/React.createElement("button", {
+  }), " ", t('Import')), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-primary btn-sm",
     onClick: () => openLog(null)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plusCircle",
     size: 14
-  }), " Input log")) : null) : null), tab === 'machines' ? /*#__PURE__*/React.createElement("div", {
+  }), " ", t('Input log'))) : null) : null), tab === 'machines' ? /*#__PURE__*/React.createElement("div", {
     className: "machine-mobile-list",
     "aria-label": "Daftar mesin mobile"
   }, pageRows.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada mesin yang cocok"), "Ubah kata kunci atau filter status.") : pageRows.map(m => /*#__PURE__*/React.createElement("article", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Tidak ada mesin yang cocok')), t('Ubah kata kunci atau filter status.')) : pageRows.map(m => /*#__PURE__*/React.createElement("article", {
     className: "machine-mobile-card",
     key: m.code
   }, /*#__PURE__*/React.createElement("div", {
@@ -3589,23 +3839,23 @@ function Dashboard({
     className: `table-wrap ${tab === 'machines' ? 'machine-desktop-table' : ''}`
   }, tab === 'machines' ? /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "#"), /*#__PURE__*/React.createElement("th", null, "Kode"), /*#__PURE__*/React.createElement("th", null, "Nama mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Area"), /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "#"), /*#__PURE__*/React.createElement("th", null, t('Kode mesin')), /*#__PURE__*/React.createElement("th", null, t('Nama mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Area')), /*#__PURE__*/React.createElement("th", {
     className: "center"
-  }, "Unit"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", {
+  }, t('Unit')), /*#__PURE__*/React.createElement("th", null, t('Status')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Frekuensi"), /*#__PURE__*/React.createElement("th", {
+  }, t('Frekuensi')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Downtime"), /*#__PURE__*/React.createElement("th", {
+  }, t('Downtime')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "MTTR"), /*#__PURE__*/React.createElement("th", {
+  }, t('MTTR')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Availability"), /*#__PURE__*/React.createElement("th", {
+  }, t('Availability')), /*#__PURE__*/React.createElement("th", {
     className: "center"
-  }, "Aksi"))), /*#__PURE__*/React.createElement("tbody", null, pageRows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }, t('Aksi')))), /*#__PURE__*/React.createElement("tbody", null, pageRows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "12"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada mesin yang cocok"), "Ubah kata kunci atau filter status."))) : pageRows.map((m, idx) => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Tidak ada mesin yang cocok')), t('Ubah kata kunci atau filter status.')))) : pageRows.map((m, idx) => /*#__PURE__*/React.createElement("tr", {
     key: m.code
   }, /*#__PURE__*/React.createElement("td", {
     className: "num muted tiny"
@@ -3684,16 +3934,16 @@ function Dashboard({
     type: "checkbox",
     checked: allVisibleLogsSelected,
     onChange: toggleVisibleLogs,
-    "aria-label": "Pilih semua log yang ditampilkan"
-  })), /*#__PURE__*/React.createElement("th", null, "ID"), /*#__PURE__*/React.createElement("th", null, "Tanggal"), /*#__PURE__*/React.createElement("th", null, "Mesin"), /*#__PURE__*/React.createElement("th", null, "Kategori"), /*#__PURE__*/React.createElement("th", null, "Masalah & tindakan"), /*#__PURE__*/React.createElement("th", {
+    "aria-label": t('Pilih semua log yang ditampilkan')
+  })), /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Tanggal')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Masalah & tindakan')), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Downtime"), /*#__PURE__*/React.createElement("th", null, "Teknisi"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", {
+  }, t('Downtime')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status')), /*#__PURE__*/React.createElement("th", {
     className: "center"
-  }, "Aksi"))), /*#__PURE__*/React.createElement("tbody", null, pageRows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }, t('Aksi')))), /*#__PURE__*/React.createElement("tbody", null, pageRows.length === 0 ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9"
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty"
-  }, /*#__PURE__*/React.createElement("strong", null, "Tidak ada log yang cocok"), "Ubah kata kunci atau filter status."))) : pageRows.map(l => /*#__PURE__*/React.createElement("tr", {
+  }, /*#__PURE__*/React.createElement("strong", null, t('Tidak ada log yang cocok')), t('Ubah kata kunci atau filter status.')))) : pageRows.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id
   }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -3716,7 +3966,7 @@ function Dashboard({
     className: "issue-title"
   }, l.issue), /*#__PURE__*/React.createElement("div", {
     className: "issue-action"
-  }, "Tindakan: ", l.action)), /*#__PURE__*/React.createElement("td", {
+  }, t('Tindakan:'), " ", l.action)), /*#__PURE__*/React.createElement("td", {
     className: "num strong",
     title: `${fmt(l.downtime, 2)} jam`,
     style: {
@@ -3755,26 +4005,30 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement("span", null, rows.length === 0 ? `Tidak ada data ditampilkan dari ${tab === 'machines' ? filteredMachines.length : filteredLogs.length} ${tab === 'machines' ? 'entri mesin' : 'log breakdown'}` : `Menampilkan ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, rows.length)} dari ${rows.length} ${tab === 'machines' ? 'entri mesin' : 'log breakdown'}${rows.length !== (tab === 'machines' ? filteredMachines.length : filteredLogs.length) ? ` (difilter dari ${tab === 'machines' ? filteredMachines.length : filteredLogs.length})` : ''}`), /*#__PURE__*/React.createElement(Pager, {
     page: page,
     totalPages: totalPages,
-    onChange: setPage
+    onChange: setPage,
+    language: language
   }))) : null)), modal?.type === 'machine' ? /*#__PURE__*/React.createElement(MachineModal, {
     machine: modal.machine,
     machines: machines,
     onClose: closeModal,
     onSaved: saved,
-    toast: toast
+    toast: toast,
+    language: language
   }) : null, modal?.type === 'log' ? /*#__PURE__*/React.createElement(LogModal, {
     log: modal.log,
     machines: machines,
     logs: logs,
     onClose: closeModal,
     onSaved: saved,
-    toast: toast
+    toast: toast,
+    language: language
   }) : null, modal?.type === 'import' ? /*#__PURE__*/React.createElement(ImportModal, {
     onClose: closeModal,
     onSaved: () => load(),
-    toast: toast
+    toast: toast,
+    language: language
   }) : null, modal?.type === 'export' ? /*#__PURE__*/React.createElement(Modal, {
-    title: "Export breakdown logs",
+    title: t('Export breakdown logs'),
     onClose: closeModal,
     size: "sm"
   }, /*#__PURE__*/React.createElement("div", {
@@ -3789,7 +4043,7 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "download",
     size: 14
-  }), " Export CSV"), /*#__PURE__*/React.createElement("button", {
+  }), " ", t('Export'), " CSV"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-outline",
     onClick: () => {
@@ -3799,7 +4053,7 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "download",
     size: 14
-  }), " Export Excel (.xlsx)"))) : null, modal?.type === 'delete' ? /*#__PURE__*/React.createElement(ConfirmModal, {
+  }), " ", t('Export'), " Excel (.xlsx)"))) : null, modal?.type === 'delete' ? /*#__PURE__*/React.createElement(ConfirmModal, {
     title: modal.kind === 'machine' ? `Hapus mesin ${modal.item.code}?` : modal.kind === 'logs' ? `Hapus ${modal.items.length} log terpilih?` : `Hapus log ${modal.item.id}?`,
     message: modal.kind === 'machine' ? `Mesin ${modal.item.code} (${modal.item.name}) akan dihapus dari master aset, beserta seluruh riwayat breakdown terkait. KPI akan dihitung ulang. Tindakan ini tidak dapat dibatalkan.` : modal.kind === 'logs' ? `${modal.items.length} log breakdown akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.` : `Log ${modal.item.id} untuk mesin ${modal.item.machine_code} (${fmt(modal.item.downtime, 1)} jam) akan dihapus dan KPI dihitung ulang. Tindakan ini tidak dapat dibatalkan.`,
     onClose: closeModal,
@@ -3859,7 +4113,11 @@ function App() {
       setBooting(false);
       return;
     }
-    api('/user').then(u => setUser(u.data || u)).catch(() => clearToken()).finally(() => setBooting(false));
+    api('/user').then(u => {
+      const authenticatedUser = u.data || u;
+      localStorage.setItem(LANGUAGE_KEY, validLanguage(authenticatedUser.locale));
+      setUser(authenticatedUser);
+    }).catch(() => clearToken()).finally(() => setBooting(false));
   }, []);
 
   // Sesi disinkronkan antar tab: logout atau login di tab lain memuat ulang
@@ -3875,7 +4133,7 @@ function App() {
     className: "loading-screen"
   }, /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }), /*#__PURE__*/React.createElement("span", null, "Memeriksa sesi\u2026"));
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Memeriksa sesi…', validLanguage(localStorage.getItem(LANGUAGE_KEY)))));
   if (!user) return /*#__PURE__*/React.createElement(LoginPage, {
     onLogin: setUser
   });

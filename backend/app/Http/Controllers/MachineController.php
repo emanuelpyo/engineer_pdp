@@ -51,6 +51,6 @@ class MachineController extends Controller
     {
         $this->authorize('delete', $machine);
         $this->service->delete($machine);
-        return response()->json(['message' => 'Machine deleted']);
+        return response()->json(['message' => __('messages.machine_deleted')]);
     }
 }
