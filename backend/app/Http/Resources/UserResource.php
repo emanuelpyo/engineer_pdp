@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'roles' => $this->roles->pluck('name'),
             'is_active' => $this->is_active,
+            'locale' => in_array($this->locale, ['id', 'en'], true) ? $this->locale : 'id',
         ];
     }
 }

@@ -11,11 +11,12 @@ use App\Http\Controllers\ResetController;
 use App\Http\Controllers\ImportLogController;
 use App\Http\Controllers\MaintenanceController;
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/login', [AuthController::class, 'login'])->middleware(['locale', 'throttle:login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware(['auth:sanctum', 'ensure-active']);
 
-Route::middleware(['auth:sanctum', 'ensure-active', 'throttle:api'])->group(function () {
+Route::middleware(['locale', 'auth:sanctum', 'ensure-active', 'throttle:api'])->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
+    Route::patch('/user/locale', [AuthController::class, 'updateLocale']);
 
     // Import harus didaftarkan sebelum apiResource('logs') agar tidak tertangkap
     // oleh route /logs/{log}.

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'ensure-active' => \App\Http\Middleware\EnsureUserActive::class,
+            'locale' => \App\Http\Middleware\SetLocale::class,
         ]);
         $middleware->append(\App\Http\Middleware\ForceHttpsInProduction::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);

@@ -89,11 +89,11 @@ class UserController extends Controller
         $this->authorize('delete', $target);
 
         if ($target->id === $admin->id) {
-            return response()->json(['message' => 'Akun sendiri tidak dapat dihapus.'], 422);
+            return response()->json(['message' => __('messages.cannot_delete_self')], 422);
         }
 
         if ($this->wouldLeaveNoActiveAdmin($target)) {
-            return response()->json(['message' => 'Tidak dapat menghapus akun Admin terakhir.'], 422);
+            return response()->json(['message' => __('messages.cannot_delete_last_admin')], 422);
         }
 
         DB::transaction(function () use ($target) {
@@ -102,7 +102,7 @@ class UserController extends Controller
             $target->delete();
         });
 
-        return response()->json(['message' => 'Akun dihapus']);
+        return response()->json(['message' => __('messages.account_deleted')]);
     }
 
     private function wouldLeaveNoActiveAdmin(User $target): bool

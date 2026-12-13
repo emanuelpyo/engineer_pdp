@@ -7,14 +7,16 @@ const { useState, useEffect, useMemo, useRef, useCallback } = React;
 const TOKEN_KEY = 'pdp_eng_token';
 const LANGUAGE_KEY = 'app-language';
 const languageText = (text, language) => translateText(text, language);
-const UI_TRANSLATIONS = { id: {}, en: {
+const validLanguage = (value) => ['id', 'en'].includes(value) ? value : 'id';
+const UI_TRANSLATIONS = { id: { 'Logout': 'Keluar' }, en: {
   'Dashboard': 'Dashboard', 'Breakdown Logs': 'Breakdown Logs', 'Histori Maintenance': 'Maintenance History', 'Manajemen Akun': 'Account Management',
-  'Pengelolaan': 'Management', 'Logout': 'Log out', 'Navigation': 'Navigation', 'Tambah histori': 'Add history', 'Hapus histori terpilih': 'Delete selected history',
+  'Pengelolaan': 'Management', 'Logout': 'Log out', 'Dashboard gagal ditampilkan': 'Dashboard failed to load', 'Memeriksa sesi…': 'Checking session…', 'Navigation': 'Navigation', 'Tambah histori': 'Add history', 'Hapus histori terpilih': 'Delete selected history',
   'Histori Maintenance': 'Maintenance History', 'Catatan pekerjaan engineering per mesin': 'Engineering work records by machine', 'Akun': 'Accounts', 'Aktif': 'Active', 'Nonaktif': 'Inactive',
   'Tutup': 'Close', 'Edit': 'Edit', 'Filter': 'Filter', 'Reset': 'Reset', 'Terapkan filter': 'Apply filter', 'Pilih semua': 'Select all', 'Hapus': 'Delete',
-  'Memuat histori…': 'Loading history…', 'Belum ada histori': 'No history yet', 'Semua status': 'All statuses', 'Semua mesin': 'All machines', 'Semua teknisi': 'All technicians', 'Username': 'Username', 'Password': 'Password', 'Login': 'Log in', 'Memeriksa…': 'Checking…', 'Filter dashboard': 'Dashboard filters', 'Semua area': 'All areas', 'Semua kategori': 'All categories', 'Analisis performa': 'Performance analysis', 'Grafik aktif': 'Active chart', 'Tren downtime & availability': 'Downtime & availability trend', 'Downtime per area': 'Downtime by area', 'Top 8 mesin · downtime tertinggi': 'Top 8 machines · highest downtime', 'Akar masalah': 'Root causes', 'Asset availability': 'Asset availability', 'Asset readiness': 'Asset readiness', 'Total downtime': 'Total downtime', 'Waktu operasi': 'Operating time', 'insiden breakdown': 'breakdown incidents', 'Perlu evaluasi': 'Needs review', 'Respon cepat': 'Fast response', 'On target': 'On target', 'No data': 'No data', 'Tidak ada data': 'No data', 'Halaman sebelumnya': 'Previous page', 'Halaman berikutnya': 'Next page', 'Tambah akun baru': 'Add new account', 'Simpan perubahan': 'Save changes', 'Buat akun': 'Create account', 'Konfirmasi': 'Confirm', 'Batal': 'Cancel', 'Hapus akun': 'Delete account', 'Akun dibuat': 'Account created', 'Akun diperbarui': 'Account updated', 'Akun dihapus': 'Account deleted', 'Akun dinonaktifkan': 'Account disabled', 'Akun diaktifkan kembali': 'Account reactivated', 'Histori dihapus': 'History deleted', 'Log breakdown dihapus': 'Breakdown log deleted', 'Tampilkan password': 'Show password', 'Sembunyikan password': 'Hide password'
+  'Memuat histori…': 'Loading history…', 'Belum ada histori': 'No history yet', 'Semua status': 'All statuses', 'Semua mesin': 'All machines', 'Semua teknisi': 'All technicians', 'Username': 'Username', 'Password': 'Password', 'Login': 'Log in', 'Memeriksa…': 'Checking…', 'Filter dashboard': 'Dashboard filters', 'Semua area': 'All areas', 'Semua kategori': 'All categories', 'Analisis performa': 'Performance analysis', 'Grafik aktif': 'Active chart', 'Tren downtime & availability': 'Downtime & availability trend', 'Downtime per area': 'Downtime by area', 'Top 8 mesin · downtime tertinggi': 'Top 8 machines · highest downtime', 'Akar masalah': 'Root causes', 'Asset availability': 'Asset availability', 'Asset readiness': 'Asset readiness', 'Total downtime': 'Total downtime', 'Waktu operasi': 'Operating time', 'insiden breakdown': 'breakdown incidents', 'Perlu evaluasi': 'Needs review', 'Respon cepat': 'Fast response', 'On target': 'On target', 'No data': 'No data', 'Tidak ada data': 'No data', 'Halaman sebelumnya': 'Previous page', 'Halaman berikutnya': 'Next page', 'Tambah akun baru': 'Add new account', 'Simpan perubahan': 'Save changes', 'Buat akun': 'Create account', 'Konfirmasi': 'Confirm', 'Batal': 'Cancel', 'Hapus akun': 'Delete account', 'Akun dibuat': 'Account created', 'Akun diperbarui': 'Account updated', 'Akun dihapus': 'Account deleted', 'Akun dinonaktifkan': 'Account disabled', 'Akun diaktifkan kembali': 'Account reactivated', 'Histori dihapus': 'History deleted', 'Log breakdown dihapus': 'Breakdown log deleted', 'Tampilkan password': 'Show password', 'Sembunyikan password': 'Hide password',
+  'Data mesin diperbarui': 'Machine data updated', 'Mesin baru ditambahkan': 'New machine added', 'Tambah master mesin': 'Add machine', 'Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.': 'Changes directly affect KPI and asset readiness.', 'Kode mesin': 'Machine code', 'Jumlah unit': 'Units', 'Nama mesin': 'Machine name', 'Area / user departemen': 'Area / department', 'Kategori': 'Category', 'Nama': 'Name', 'Aksi': 'Actions', 'ID dibuat': 'Created ID', 'Baris': 'Row', 'Tanggal': 'Date', 'Masalah': 'Problem', 'Masalah & tindakan': 'Problem & action', 'ID': 'ID', 'Area': 'Area', 'Unit': 'Units', 'Frekuensi': 'Frequency', 'Availability': 'Availability', 'Pilih semua log yang ditampilkan': 'Select all displayed logs', 'Pilih semua histori yang ditampilkan': 'Select all displayed history', 'Akses dibedakan': 'Access differs', 'dapat menambah dan mengubah data': 'can add and edit data', 'hanya dapat melihat dashboard dan mengunduh laporan': 'can only view the dashboard and download reports', 'Tidak ada baris valid': 'No valid rows', 'Perbaiki file lalu unggah ulang.': 'Fix the file and upload it again.', 'Waktu': 'Time', 'Aktivitas': 'Activity', 'Status kerja': 'Work status', 'Kondisi mesin': 'Machine condition', 'Pilih atau ketik kategori': 'Select or type category', 'Simpan mesin': 'Save machine', 'Log breakdown diperbarui': 'Breakdown log updated', 'Log breakdown ditambahkan': 'Breakdown log added', 'Input laporan breakdown': 'Add breakdown report', 'Setiap log langsung memperbarui availability, MTBF, dan MTTR.': 'Each log updates availability, MTBF, and MTTR.', 'Tanggal kejadian': 'Incident date', 'Kategori kerusakan': 'Failure category', 'Masalah / gejala': 'Problem / symptom', 'Tindakan perbaikan': 'Corrective action', 'Nama teknisi': 'Technician name', 'Status pengerjaan': 'Work status', 'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.', 'Akun dibuat': 'Account created', 'Akun diperbarui': 'Account updated', 'Akun dihapus': 'Account deleted', 'Bahasa aplikasi': 'Application language', 'Tambah akun': 'Add account', 'Manajemen akun': 'Account management', 'Memuat daftar akun…': 'Loading accounts…', 'Filter histori': 'History filter', 'Semua ID atau mesin': 'All IDs or machines', 'Cari ID atau mesin': 'Search ID or machine', 'Status pengerjaan': 'Work status', 'Dari tanggal': 'From date', 'Sampai tanggal': 'To date', 'Terapkan': 'Apply', 'Tabel histori maintenance': 'Maintenance history table', 'Detail histori': 'History details', 'Waktu maintenance': 'Maintenance time', 'Teknisi / engineering': 'Technician / engineering', 'Jenis aktivitas': 'Activity type', 'Kondisi mesin': 'Machine condition', 'Deskripsi pekerjaan': 'Work description', 'Hasil pekerjaan / temuan': 'Work result / findings', 'Dicatat oleh': 'Recorded by', 'Dibuat': 'Created', 'Diperbarui': 'Updated', 'Tambah histori maintenance': 'Add maintenance history', 'Tanggal & waktu': 'Date & time', 'Catatan': 'Notes', 'Mesin': 'Machine', 'mesin': 'machine', 'Input laporan breakdown': 'Add breakdown report', 'Setiap log langsung memperbarui availability, MTBF, dan MTTR.': 'Each log updates availability, MTBF, and MTTR.', 'Tambah master mesin': 'Add machine', 'Admin': 'Admin', 'User · read only': 'User · read only', 'Manajemen akun': 'Account management', 'Tambah akun': 'Add account', 'Memuat daftar akun…': 'Loading accounts…', 'Aktif': 'Active', 'Nonaktif': 'Inactive', 'Role': 'Role', 'Nama': 'Name', 'Aksi': 'Actions', 'Email': 'Email', 'Nama lengkap': 'Full name', 'Password awal': 'Initial password', 'Edit akun': 'Edit account', 'Kode mesin': 'Machine code', 'Jumlah unit': 'Units', 'Nama mesin': 'Machine name', 'Area / user departemen': 'Area / department', 'Kategori kerusakan': 'Failure category', 'Tanggal kejadian': 'Incident date', 'Downtime': 'Downtime', 'Masalah / gejala': 'Problem / symptom', 'Tindakan perbaikan': 'Corrective action', 'Teknisi': 'Technician', 'Status': 'Status', 'Tambah akun baru': 'Add new account', 'Password baru (kosongkan jika tidak diubah)': 'New password (leave blank to keep)', 'Nonaktifkan': 'Deactivate', 'Aktifkan kembali': 'Reactivate', 'Import selesai': 'Import completed', 'Export CSV selesai': 'CSV export completed', 'Export Excel selesai': 'Excel export completed', 'Export gagal': 'Export failed', 'Histori ditambahkan': 'History added', 'Histori diperbarui': 'History updated', 'Mesin dihapus': 'Machine deleted', 'KPI dihitung ulang.': 'KPI recalculated.', 'Log breakdown dihapus': 'Breakdown log deleted', 'Pilih rentang periode': 'Choose date range', 'Periode': 'Period', 'Mulai': 'Start', 'Akhir': 'End', 'Semua periode': 'All time', '7 hari terakhir': 'Last 7 days', '30 hari terakhir': 'Last 30 days', 'Bulan ini': 'This month', 'Tahun ini': 'This year', 'Master mesin': 'Machine master', 'Tidak ada mesin yang cocok': 'No matching machines', 'Tidak ada log yang cocok': 'No matching logs', 'Ubah filter atau tambahkan catatan maintenance.': 'Change filter or add a maintenance record.', 'Ubah kata kunci atau filter status.': 'Change search term or status filter.', 'Ubah kata kunci atau filter status.': 'Change search term or status filter.' , 'Identitas pencatat diambil otomatis dari akun yang login.': 'Recorder identity is taken from the signed-in account.', 'Pilih mesin…': 'Select machine…', 'Status sebelum': 'Status before', 'Status setelah': 'Status after', 'Hasil pekerjaan / temuan': 'Work result / findings', 'Export breakdown logs': 'Export breakdown logs', 'Cari data': 'Search data', 'Master mesin': 'Machine master', 'Riwayat breakdown dan tindakan perbaikan': 'Breakdown history and corrective actions', 'Daftar aset engineering dan ringkasan KPI per mesin': 'Engineering assets and KPI summary per machine', 'Tindakan:': 'Action:', 'Contoh: E17 / CH 15': 'Example: E17 / CH 15', 'Contoh: Mesin Ekstruder BNL 50 Auto Cut': 'Example: BNL 50 Auto Cut Extruder', 'STRAW / CCM / UTILITY': 'STRAW / CCM / UTILITY', 'Pilih atau ketik kategori': 'Select or type category', 'Contoh: 13': 'Example: 13', 'Contoh: 1.5': 'Example: 1.5', 'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.', 'Contoh: Motor utama trip overload, heater zone 2 mati…': 'Example: Main motor overload trip, heater zone 2 off…', 'Contoh: Penggantian kontaktor & reset thermal overload relay…': 'Example: Replace contactor and reset thermal overload relay…', 'Nama teknisi': 'Technician name', 'contoh: b.adi': 'example: b.adi', 'Admin — penuh, termasuk manajemen akun': 'Admin — full access, including account management', 'Nama yang ditampilkan di header': 'Name displayed in header', 'Masukkan password baru': 'Enter new password', 'Masukkan password': 'Enter password', 'Pilih mesin…': 'Select machine…', 'Delete selected logs': 'Delete selected logs', 'Filter status': 'Status filter', 'Export breakdown logs': 'Export breakdown logs', 'Dashboard gagal ditampilkan': 'Dashboard failed to load', 'Muat ulang': 'Reload', 'Terjadi kesalahan di antarmuka. Muat ulang halaman; kalau berulang, laporkan ke admin beserta waktu kejadiannya.': 'Interface error. Reload page; if it repeats, report it to admin with time.', 'MH-0001, kode atau nama mesin…': 'MH-0001, machine code or name…', 'Tidak ada catatan ditampilkan': 'No records displayed', 'catatan': 'records', 'Cari kode, nama mesin, area…': 'Search code, machine name, area…', 'Cari ID, mesin, masalah, teknisi…': 'Search ID, machine, issue, technician…', 'Tambah mesin': 'Add machine', 'Input log': 'Add log', 'Daftar mesin mobile': 'Mobile machine list', 'Tindakan:': 'Action:', 'Export CSV': 'Export CSV', 'Export Excel (.xlsx)': 'Export Excel (.xlsx)', 'Terjadi kesalahan pada server.': 'Server error.', 'Satuan downtime': 'Downtime unit', 'Menit': 'Minutes', 'Jam': 'Hours', 'Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.': 'Stored in hours. Example: 13 minutes = 0.2167 hours.', 'Simpan perubahan': 'Save changes', 'Simpan mesin': 'Save machine', 'Simpan log': 'Save log', 'Mesin sedang dalam jadwal preventive maintenance (PM)': 'Machine is scheduled for preventive maintenance (PM)', 'Contoh: E17 / CH 15': 'Example: E17 / CH 15', 'Contoh: Mesin Ekstruder BNL 50 Auto Cut': 'Example: BNL 50 Auto Cut Extruder', 'STRAW / CCM / UTILITY': 'STRAW / CCM / UTILITY', 'Pilih atau ketik kategori': 'Select or type category', 'Contoh: 13': 'Example: 13', 'Contoh: 1.5': 'Example: 1.5', 'Contoh: Motor utama trip overload, heater zone 2 mati…': 'Example: Main motor overload trip, heater zone 2 off…', 'Contoh: Penggantian kontaktor & reset thermal overload relay…': 'Example: Replace contactor and reset thermal overload relay…', 'Nama teknisi': 'Technician name', 'Masukkan password baru': 'Enter new password', 'Masukkan password': 'Enter password', 'Data sudah tersimpan; KPI dihitung ulang.': 'Data saved; KPI recalculated.', 'log berhasil diimport.': 'log imported successfully.', 'Belum punya format? Unduh template:': 'Need a format? Download template:', 'baris valid': 'valid rows', 'baris ditolak': 'rejected rows', 'ID log akan dibuat saat konfirmasi.': 'Log IDs will be created on confirmation.', 'Perbaiki baris berikut sebelum import:': 'Fix these rows before importing:', 'Konfirmasi import': 'Confirm import', 'Navigasi utama': 'Main navigation', 'Navigasi mobile': 'Mobile navigation', 'Perluas sidebar': 'Expand sidebar', 'Ciutkan sidebar': 'Collapse sidebar', 'Team workspace': 'Team workspace', 'Akun': 'Accounts', 'Filter histori maintenance': 'Maintenance history filter', 'aktif': 'active', 'Dari tanggal': 'From date', 'Sampai tanggal': 'To date', 'catatan': 'records', 'Tambah histori': 'Add history', 'Pilih semua': 'Select all', 'Tindakan ini tidak dapat dibatalkan.': 'This action cannot be undone.', 'Pilih mesin…': 'Select machine…', 'Filter data': 'Data filter', 'Kategori mesin': 'Machine category', 'Tren': 'Trend', 'Penyebab': 'Causes', 'Tambah mesin': 'Add machine', 'Delete selected logs': 'Delete selected logs', 'Filter status': 'Status filter', 'Import': 'Import', 'Export': 'Export', 'Closed': 'Closed', 'Monitoring': 'Monitoring', 'In Progress': 'In Progress'
 } };
-function translateText(text, language) { if (language === 'en') return UI_TRANSLATIONS.en[text] || text; const reverse = Object.entries(UI_TRANSLATIONS.en).find(([, value]) => value === text); return reverse ? reverse[0] : text; }
+function translateText(text, language) { if (language === 'en') return UI_TRANSLATIONS.en[text] || text; return UI_TRANSLATIONS.id[text] || text; }
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const LOG_CATEGORIES = ['Elektrikal', 'Mekanikal', 'Utility/Cooling', 'Sensor/Control', 'Pneumatik/Hidrolik', 'Mold/Tooling'];
@@ -34,8 +36,9 @@ const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 function api(path, options = {}) {
-  const { method = 'GET', body } = options;
-  const headers = { Accept: 'application/json' };
+  const { method = 'GET', body, locale } = options;
+  const activeLocale = validLanguage(locale || localStorage.getItem(LANGUAGE_KEY));
+  const headers = { Accept: 'application/json', 'X-Locale': activeLocale };
   const token = getToken();
   if (token) headers.Authorization = 'Bearer ' + token;
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
@@ -314,6 +317,7 @@ function ChartCanvas({ build, signature }) {
 
 /* ------------------------------------------------------------------ modal */
 function Modal({ title, subtitle, size, onClose, children }) {
+  const language = validLanguage(localStorage.getItem(LANGUAGE_KEY));
   const boxRef = useRef(null);
 
   useEffect(() => {
@@ -355,7 +359,7 @@ function Modal({ title, subtitle, size, onClose, children }) {
             <h2 className="modal-title">{title}</h2>
             {subtitle ? <p className="modal-sub">{subtitle}</p> : null}
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="modal-close" onClick={onClose} aria-label={languageText('Tutup', language)}>
             <Icon name="x" size={15} />
           </button>
         </div>
@@ -392,9 +396,14 @@ function useToast() {
 
 /* ------------------------------------------------------------------ login */
 function LoginPage({ onLogin }) {
-  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const [language, setLanguage] = useState(() => validLanguage(localStorage.getItem(LANGUAGE_KEY)));
   const t = (text) => languageText(text, language);
-  const changeLanguage = (next) => { setLanguage(next); localStorage.setItem(LANGUAGE_KEY, next); document.documentElement.lang = next; };
+  const changeLanguage = (next) => {
+    const locale = validLanguage(next);
+    setLanguage(locale);
+    localStorage.setItem(LANGUAGE_KEY, locale);
+    document.documentElement.lang = locale;
+  };
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -408,6 +417,8 @@ function LoginPage({ onLogin }) {
     try {
       const res = await api('/login', { method: 'POST', body: { username, password } });
       setToken(res.token);
+      const userLocale = validLanguage(res.user?.locale);
+      localStorage.setItem(LANGUAGE_KEY, userLocale);
       onLogin(res.user);
     } catch (err) {
       setError(err.status === 401 ? 'Username atau password salah.' : err.message);
@@ -455,8 +466,8 @@ function LoginPage({ onLogin }) {
           </form>
 
           <p className="login-note">
-            Akses dibedakan: <strong>Admin</strong> dapat menambah dan mengubah data,
-            <strong> User</strong> hanya dapat melihat dashboard dan mengunduh laporan.
+            {t('Akses dibedakan')}: <strong>{t('Admin')}</strong> {t('dapat menambah dan mengubah data')},
+            <strong> {t('User')}</strong> {t('hanya dapat melihat dashboard dan mengunduh laporan')}.
           </p>
         </div>
       </main>
@@ -465,7 +476,8 @@ function LoginPage({ onLogin }) {
 }
 
 /* --------------------------------------------------------- machine modal */
-function MachineModal({ machine, machines, onClose, onSaved, toast }) {
+function MachineModal({ machine, machines, onClose, onSaved, toast, language }) {
+  const t = (text) => languageText(text, language);
   const [form, setForm] = useState({
     code: machine?.code || '',
     name: machine?.name || '',
@@ -495,7 +507,7 @@ function MachineModal({ machine, machines, onClose, onSaved, toast }) {
     try {
       if (machine) await api(`/machines/${machine.id}`, { method: 'PUT', body: payload });
       else await api('/machines', { method: 'POST', body: payload });
-      toast.show(machine ? 'Data mesin diperbarui' : 'Mesin baru ditambahkan', `[${payload.code}] ${payload.name}`);
+      toast.show(machine ? t('Data mesin diperbarui') : t('Mesin baru ditambahkan'), `[${payload.code}] ${payload.name}`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -505,50 +517,50 @@ function MachineModal({ machine, machines, onClose, onSaved, toast }) {
   };
 
   return (
-    <Modal title={machine ? `Edit mesin ${machine.code}` : 'Tambah master mesin'}
-      subtitle="Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset."
+    <Modal title={machine ? `${t('Edit')} ${t('mesin')} ${machine.code}` : t('Tambah master mesin')}
+      subtitle={t('Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.')}
       onClose={onClose}>
       <form onSubmit={submit}>
         <div className="modal-body">
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           <div className="form-row">
             <div className="field">
-              <label htmlFor="m-code">Kode mesin</label>
+              <label htmlFor="m-code">{t('Kode mesin')}</label>
               <input id="m-code" className="input" value={form.code} onChange={change('code')}
-                placeholder="Contoh: E17 / CH 15" required maxLength={50} />
+                placeholder={t('Contoh: E17 / CH 15')} required maxLength={50} />
             </div>
             <div className="field">
-              <label htmlFor="m-units">Jumlah unit</label>
+              <label htmlFor="m-units">{t('Jumlah unit')}</label>
               <input id="m-units" className="input" type="number" min="1" max="50" value={form.units}
                 onChange={change('units')} required />
             </div>
           </div>
           <div className="field">
-            <label htmlFor="m-name">Nama mesin</label>
+            <label htmlFor="m-name">{t('Nama mesin')}</label>
             <input id="m-name" className="input" value={form.name} onChange={change('name')}
-              placeholder="Contoh: Mesin Ekstruder BNL 50 Auto Cut" required maxLength={255} />
+              placeholder={t('Contoh: Mesin Ekstruder BNL 50 Auto Cut')} required maxLength={255} />
           </div>
           <div className="form-row">
             <div className="field">
-              <label htmlFor="m-area">Area / user departemen</label>
+              <label htmlFor="m-area">{t('Area / user departemen')}</label>
               <input id="m-area" className="input" list="area-options" value={form.user_area}
-                onChange={change('user_area')} placeholder="STRAW / CCM / UTILITY" required maxLength={100} />
+                onChange={change('user_area')} placeholder={t('STRAW / CCM / UTILITY')} required maxLength={100} />
               <datalist id="area-options">{areas.map((a) => <option key={a} value={a} />)}</datalist>
             </div>
             <div className="field">
-              <label htmlFor="m-category">Kategori</label>
+              <label htmlFor="m-category">{t('Kategori')}</label>
               <input id="m-category" className="input" list="category-options" value={form.category}
-                onChange={change('category')} placeholder="Pilih atau ketik kategori" required maxLength={100} />
+                onChange={change('category')} placeholder={t('Pilih atau ketik kategori')} required maxLength={100} />
               <datalist id="category-options">{categories.map((c) => <option key={c} value={c} />)}</datalist>
             </div>
           </div>
           <label className="check-row">
             <input type="checkbox" checked={form.is_pm} onChange={change('is_pm')} />
-            Mesin sedang dalam jadwal preventive maintenance (PM)
+            {t('Mesin sedang dalam jadwal preventive maintenance (PM)')}
           </label>
         </div>
         <div className="form-actions">
-          <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+          <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
             {machine ? 'Simpan perubahan' : 'Simpan mesin'}
@@ -560,7 +572,8 @@ function MachineModal({ machine, machines, onClose, onSaved, toast }) {
 }
 
 /* ------------------------------------------------------------- log modal */
-function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
+function LogModal({ log, machines, logs, onClose, onSaved, toast, language }) {
+  const t = (text) => languageText(text, language);
   const [form, setForm] = useState({
     machine_code: log?.machine_code || machines[0]?.code || '',
     date: log?.date || todayLocalISO(),
@@ -598,7 +611,7 @@ function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
     try {
       if (log) await api(`/logs/${encodeURIComponent(log.id)}`, { method: 'PUT', body: payload });
       else await api('/logs', { method: 'POST', body: payload });
-      toast.show(log ? 'Log breakdown diperbarui' : 'Log breakdown ditambahkan',
+      toast.show(log ? t('Log breakdown diperbarui') : t('Log breakdown ditambahkan'),
         `${payload.machine_code} · ${formatDuration(payload.downtime)} · KPI dihitung ulang.`);
       onSaved();
     } catch (err) {
@@ -609,15 +622,15 @@ function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
   };
 
   return (
-    <Modal title={log ? `Edit log ${log.id}` : 'Input laporan breakdown'}
-      subtitle="Setiap log langsung memperbarui availability, MTBF, dan MTTR."
+    <Modal title={log ? `${t('Edit')} log ${log.id}` : t('Input laporan breakdown')}
+      subtitle={t('Setiap log langsung memperbarui availability, MTBF, dan MTTR.')}
       onClose={onClose}>
       <form onSubmit={submit}>
         <div className="modal-body">
           {error ? <div className="form-error" role="alert">{error}</div> : null}
           <div className="form-row">
             <div className="field">
-              <label htmlFor="l-machine">Mesin</label>
+              <label htmlFor="l-machine">{t('Mesin')}</label>
               <select id="l-machine" className="select" value={form.machine_code} onChange={change('machine_code')} required>
                 {machines.map((m) => (
                   <option key={m.code} value={m.code}>[{m.code}] {m.name}</option>
@@ -625,58 +638,58 @@ function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
               </select>
             </div>
             <div className="field">
-              <label htmlFor="l-date">Tanggal kejadian</label>
+              <label htmlFor="l-date">{t('Tanggal kejadian')}</label>
               <input id="l-date" className="input" type="date" value={form.date} onChange={change('date')} required />
             </div>
           </div>
           <div className="form-row">
             <div className="field">
-              <label htmlFor="l-category">Kategori kerusakan</label>
+              <label htmlFor="l-category">{t('Kategori kerusakan')}</label>
               <select id="l-category" className="select" value={form.category} onChange={change('category')} required>
                 {categories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div className="field">
-              <label htmlFor="l-downtime">Downtime</label>
+              <label htmlFor="l-downtime">{t('Downtime')}</label>
               <div className="form-row">
                 <input id="l-downtime" className="input" type="number" step={form.downtime_unit === 'minutes' ? '1' : '0.1'} min={form.downtime_unit === 'minutes' ? '6' : '0.1'} max={form.downtime_unit === 'minutes' ? '30000' : '500'}
                   value={form.downtime} onChange={change('downtime')} placeholder={form.downtime_unit === 'minutes' ? 'Contoh: 13' : 'Contoh: 1.5'} required />
                 <select className="select" aria-label="Satuan downtime" value={form.downtime_unit} onChange={change('downtime_unit')}>
-                  <option value="minutes">Menit</option>
-                  <option value="hours">Jam</option>
+                  <option value="minutes">{t('Menit')}</option>
+                  <option value="hours">{t('Jam')}</option>
                 </select>
               </div>
               <small className="field-hint">Disimpan dalam jam. Contoh: 13 menit = 0,2167 jam.</small>
             </div>
           </div>
           <div className="field">
-            <label htmlFor="l-issue">Masalah / gejala</label>
+            <label htmlFor="l-issue">{t('Masalah / gejala')}</label>
             <textarea id="l-issue" className="textarea" value={form.issue} onChange={change('issue')}
-              placeholder="Contoh: Motor utama trip overload, heater zone 2 mati…" required />
+              placeholder={t('Contoh: Motor utama trip overload, heater zone 2 mati…')} required />
           </div>
           <div className="field">
-            <label htmlFor="l-action">Tindakan perbaikan</label>
+            <label htmlFor="l-action">{t('Tindakan perbaikan')}</label>
             <textarea id="l-action" className="textarea" value={form.action} onChange={change('action')}
-              placeholder="Contoh: Penggantian kontaktor & reset thermal overload relay…" required />
+              placeholder={t('Contoh: Penggantian kontaktor & reset thermal overload relay…')} required />
           </div>
           <div className="form-row">
             <div className="field">
-              <label htmlFor="l-tech">Teknisi</label>
+              <label htmlFor="l-tech">{t('Teknisi')}</label>
               <input id="l-tech" className="input" value={form.technician} onChange={change('technician')}
-                placeholder="Nama teknisi" required maxLength={100} />
+                placeholder={t('Nama teknisi')} required maxLength={100} />
             </div>
             <div className="field">
-              <label htmlFor="l-status">Status</label>
+              <label htmlFor="l-status">{t('Status')}</label>
               <select id="l-status" className="select" value={form.status} onChange={change('status')} required>
-                <option value="Closed">Closed</option>
-                <option value="Monitoring">Monitoring</option>
-                <option value="In Progress">In Progress</option>
+                <option value="Closed">{t('Closed')}</option>
+                <option value="Monitoring">{t('Monitoring')}</option>
+                <option value="In Progress">{t('In Progress')}</option>
               </select>
             </div>
           </div>
         </div>
         <div className="form-actions">
-          <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+          <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
             {log ? 'Simpan perubahan' : 'Simpan log'}
@@ -688,7 +701,8 @@ function LogModal({ log, machines, logs, onClose, onSaved, toast }) {
 }
 
 /* -------------------------------------------------------- user management */
-function UserForm({ me, user, onClose, onSaved, toast }) {
+function UserForm({ me, user, onClose, onSaved, toast, language }) {
+  const t = (text) => languageText(text, language);
   const isEdit = !!user;
   const [form, setForm] = useState({
     username: user?.username || '',
@@ -710,7 +724,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
       if (!isEdit || form.password) body.password = form.password;
       if (isEdit) await api(`/users/${user.id}`, { method: 'PUT', body });
       else await api('/users', { method: 'POST', body });
-      toast.show(isEdit ? 'Akun diperbarui' : 'Akun dibuat', `@${form.username} · ${form.role}`);
+      toast.show(isEdit ? t('Akun diperbarui') : t('Akun dibuat'), `@${form.username} · ${form.role}`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -723,19 +737,19 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
     <section className="panel account-form-section" aria-label={isEdit ? `Edit akun ${user.username}` : 'Tambah akun'}>
       <div className="section-head">
         <div>
-          <h2>{isEdit ? `Edit akun ${user.username}` : 'Tambah akun baru'}</h2>
+          <h2>{isEdit ? `${t('Edit akun')} ${user.username}` : t('Tambah akun baru')}</h2>
         </div>
       </div>
         <form onSubmit={submit}>
           {error ? <div className="login-error" role="alert">{error}</div> : null}
           <div className="form-row">
             <div className="field">
-              <label htmlFor="u-username">Username</label>
+              <label htmlFor="u-username">{t('Username')}</label>
               <input id="u-username" className="input" value={form.username} onChange={change('username')}
-                placeholder="contoh: b.adi" maxLength={50} required />
+                placeholder={t('contoh: b.adi')} maxLength={50} required />
             </div>
             <div className="field">
-              <label htmlFor="u-role">Role</label>
+              <label htmlFor="u-role">{t('Role')}</label>
               <select id="u-role" className="select" value={form.role} onChange={change('role')}>
                 <option value="User">User</option>
                 <option value="Admin">Admin — penuh, termasuk manajemen akun</option>
@@ -743,17 +757,17 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
             </div>
           </div>
           <div className="field">
-            <label htmlFor="u-name">Nama lengkap</label>
+            <label htmlFor="u-name">{t('Nama lengkap')}</label>
             <input id="u-name" className="input" value={form.name} onChange={change('name')}
-              placeholder="Nama yang ditampilkan di header" maxLength={100} required />
+              placeholder={t('Nama yang ditampilkan di header')} maxLength={100} required />
           </div>
           <div className="field">
-            <label htmlFor="u-email">Email</label>
+            <label htmlFor="u-email">{t('Email')}</label>
             <input id="u-email" className="input" type="email" value={form.email} onChange={change('email')}
               placeholder="nama@perusahaan.com" maxLength={190} required />
           </div>
           <div className="field">
-            <label htmlFor="u-password">{isEdit ? 'Password baru (kosongkan jika tidak diubah)' : 'Password awal'}</label>
+            <label htmlFor="u-password">{isEdit ? t('Password baru (kosongkan jika tidak diubah)') : t('Password awal')}</label>
             <div className="password-wrap">
               <input id="u-password" className="input" type={showPass ? 'text' : 'password'} autoComplete="new-password" value={form.password}
                 onChange={change('password')} placeholder={isEdit ? 'Masukkan password baru' : 'Masukkan password'}
@@ -767,10 +781,10 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
             </div>
           </div>
           <div className="form-actions">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+            <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>
               {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
-              {isEdit ? 'Simpan perubahan' : 'Buat akun'}
+              {isEdit ? t('Simpan perubahan') : t('Buat akun')}
             </button>
           </div>
         </form>
@@ -779,6 +793,7 @@ function UserForm({ me, user, onClose, onSaved, toast }) {
 }
 
 function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, onLogout }) {
+  const t = (text) => languageText(text, language);
   const [users, setUsers] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState(null);
@@ -804,7 +819,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
       danger: u.is_active,
       run: async () => {
         await api(`/users/${u.id}`, { method: 'PUT', body: { is_active: !u.is_active } });
-        toast.show(u.is_active ? 'Akun dinonaktifkan' : 'Akun diaktifkan kembali', `@${u.username}`);
+        toast.show(u.is_active ? t('Akun dinonaktifkan') : t('Akun diaktifkan kembali'), `@${u.username}`);
         setConfirm(null);
         loadUsers();
       },
@@ -821,7 +836,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
       danger: true,
       run: async () => {
         await api(`/users/${u.id}`, { method: 'DELETE' });
-        toast.show('Akun dihapus', `@${u.username}`);
+        toast.show(t('Akun dihapus'), `@${u.username}`);
         setConfirm(null);
         loadUsers();
       },
@@ -832,18 +847,18 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
     return <UserForm me={me} user={form.user}
       onClose={() => setForm(null)}
       onSaved={() => { setForm(null); onSaved && onSaved(); loadUsers(); }}
-      toast={toast} />;
+      toast={toast} language={language} />;
   }
 
   return (
   <>
   <section className="account-page">
     <div className="page-heading">
-      <div className="account-mobile-actions"><div className="language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><button type="button" className="btn btn-outline btn-sm" onClick={onLogout}><Icon name="logout" size={14} /> Logout</button></div>
-       <div className="account-title"><div className="account-mobile-language language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><h1>Manajemen akun</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title="Tambah akun" aria-label="Tambah akun">+</button></div>
+      <div className="account-mobile-actions"><div className="language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><button type="button" className="btn btn-outline btn-sm" onClick={onLogout}><Icon name="logout" size={14} /> {t('Logout')}</button></div>
+       <div className="account-title"><div className="account-mobile-language language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><h1>{t('Manajemen akun')}</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title={t('Tambah akun')} aria-label={t('Tambah akun')}>+</button></div>
     </div>
     {error ? <div className="login-error" role="alert">{error}</div> : null}
-    {!users ? <div className="empty-state">Memuat daftar akun…</div> : (
+    {!users ? <div className="empty-state">{t('Memuat daftar akun…')}</div> : (
       <>
 
           <div className="account-mobile-list">
@@ -853,7 +868,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
             <table className="data">
               <thead>
                 <tr>
-                  <th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th>
+                  <th>{t('Username')}</th><th>{t('Nama')}</th><th>{t('Role')}</th><th>{t('Status')}</th><th>{t('Aksi')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -887,7 +902,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
     </section>
 
     {confirm ? (
-      <ConfirmModal title={confirm.title} message={confirm.message} confirmLabel={confirm.actionLabel} danger={confirm.danger}
+      <ConfirmModal title={confirm.title} message={confirm.message} confirmLabel={confirm.actionLabel} danger={confirm.danger} language={language}
         onClose={() => setConfirm(null)}
         onConfirm={async () => { setBusy(true); try { await confirm.run(); } catch (err) { setConfirmError(err.message); setConfirm(null); } finally { setBusy(false); } }}
         busy={busy} error={confirmError}
@@ -898,7 +913,8 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
 }
 
 /* ------------------------------------------------------------- import log */
-function ImportModal({ onClose, onSaved, toast }) {
+function ImportModal({ onClose, onSaved, toast, language }) {
+  const t = (text) => languageText(text, language);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -934,7 +950,7 @@ function ImportModal({ onClose, onSaved, toast }) {
     try {
       const res = await api('/logs/import', { method: 'POST', body: { rows: preview.data } });
       setResult(res.data);
-      toast.show('Import selesai', `${res.data.counts.created} log breakdown ditambahkan.`);
+      toast.show(t('Import selesai'), `${res.data.counts.created} log breakdown ditambahkan.`);
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -965,14 +981,14 @@ function ImportModal({ onClose, onSaved, toast }) {
 
   if (result) {
     return (
-      <Modal title="Import selesai" subtitle="Data sudah tersimpan; KPI dihitung ulang." onClose={onClose} size="sm">
+      <Modal title={t('Import selesai')} subtitle={t('Data sudah tersimpan; KPI dihitung ulang.')} onClose={onClose} size="sm">
         <div className="modal-body">
           <p style={{ margin: 0 }}>
             <strong>{result.counts.created}</strong> log berhasil diimport.
           </p>
           <div className="table-wrap import-preview">
             <table className="data">
-              <thead><tr><th>ID dibuat</th><th>Baris</th><th>Mesin</th><th>Tanggal</th></tr></thead>
+              <thead><tr><th>{t('ID dibuat')}</th><th>{t('Baris')}</th><th>{t('Mesin')}</th><th>{t('Tanggal')}</th></tr></thead>
               <tbody>
                 {result.created.map((row) => (
                   <tr key={row.id}>
@@ -987,15 +1003,15 @@ function ImportModal({ onClose, onSaved, toast }) {
           </div>
         </div>
         <div className="form-actions">
-          <button type="button" className="btn btn-primary" onClick={onClose}>Tutup</button>
+          <button type="button" className="btn btn-primary" onClick={onClose}>{t('Tutup')}</button>
         </div>
       </Modal>
     );
   }
 
   return (
-    <Modal title="Import log breakdown"
-      subtitle="Preview dulu; data baru disimpan setelah dikonfirmasi. ID log dibuat otomatis."
+    <Modal title={t('Import log breakdown')}
+      subtitle={t('Preview dulu; data baru disimpan setelah dikonfirmasi. ID log dibuat otomatis.')}
       onClose={onClose} size="lg">
       <div className="modal-body">
         {error ? <div className="form-error" role="alert">{error}</div> : null}
@@ -1003,10 +1019,10 @@ function ImportModal({ onClose, onSaved, toast }) {
         <div className="import-drop">
           <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
             {busy ? <span className="spin" /> : <Icon name="upload" size={15} />}
-            {busy ? 'Membaca file…' : 'Pilih file .xlsx / .xls / .csv'}
+            {busy ? t('Membaca file…') : t('Pilih file .xlsx / .xls / .csv')}
             <input type="file" accept=".xlsx,.xls,.csv" onChange={pickFile} disabled={busy} hidden />
           </label>
-          <span className="tiny muted">{fileName || 'Maksimal 5 MB dan 2.000 baris valid per file.'}</span>
+          <span className="tiny muted">{fileName || t('Maksimal 5 MB dan 2.000 baris valid per file.')}</span>
         </div>
 
         <div className="import-template">
@@ -1041,13 +1057,13 @@ function ImportModal({ onClose, onSaved, toast }) {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>Baris</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th>
-                    <th>Masalah</th><th className="num">Downtime</th><th>Teknisi</th><th>Status</th>
+                    <th>{t('Baris')}</th><th>{t('Tanggal')}</th><th>{t('Mesin')}</th><th>{t('Kategori')}</th>
+                    <th>{t('Masalah')}</th><th className="num">{t('Downtime')}</th><th>{t('Teknisi')}</th><th>{t('Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {preview.data.length === 0 ? (
-                    <tr><td colSpan="9"><div className="empty"><strong>Tidak ada baris valid</strong>Perbaiki file lalu unggah ulang.</div></td></tr>
+                    <tr><td colSpan="9"><div className="empty"><strong>{t('Tidak ada baris valid')}</strong>{t('Perbaiki file lalu unggah ulang.')}</div></td></tr>
                   ) : preview.data.map((row, i) => (
                     <tr key={i}>
                       <td className="tiny mono">{row.excel_row}</td>
@@ -1067,7 +1083,7 @@ function ImportModal({ onClose, onSaved, toast }) {
         ) : null}
       </div>
       <div className="form-actions">
-        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+        <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
         <button type="button" className="btn btn-primary" onClick={commit}
           disabled={!preview || !preview.meta.valid || committing}>
           {committing ? <span className="spin" /> : <Icon name="check" size={15} />}
@@ -1079,7 +1095,8 @@ function ImportModal({ onClose, onSaved, toast }) {
 }
 
 /* ------------------------------------------------------------- confirm */
-function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true }) {
+function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true, language = 'id' }) {
+  const t = (text) => languageText(text, language);
   return (
     <Modal title={title} onClose={onClose} size="sm">
       <div className="modal-body">
@@ -1087,7 +1104,7 @@ function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfi
         <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 13 }}>{message}</p>
       </div>
       <div className="form-actions">
-        <button type="button" className="btn btn-outline" onClick={onClose}>Batal</button>
+        <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
         <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy}>
           {busy ? <span className="spin" /> : <Icon name={danger ? 'trash' : 'eye'} size={15} />}
           {confirmLabel}
@@ -1098,15 +1115,15 @@ function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfi
 }
 
 /* --------------------------------------------------------------- pager */
-function Pager({ page, totalPages, onChange }) {
+function Pager({ page, totalPages, onChange, language = 'id' }) {
   if (totalPages <= 1) return null;
   return (
     <div className="pager">
-      <button type="button" onClick={() => onChange(page - 1)} disabled={page <= 1} aria-label="Halaman sebelumnya">
+      <button type="button" onClick={() => onChange(page - 1)} disabled={page <= 1} aria-label={languageText('Halaman sebelumnya', language)}>
         <Icon name="left" size={14} />
       </button>
       <span className="page-now">{page} / {totalPages}</span>
-      <button type="button" onClick={() => onChange(page + 1)} disabled={page >= totalPages} aria-label="Halaman berikutnya">
+      <button type="button" onClick={() => onChange(page + 1)} disabled={page >= totalPages} aria-label={languageText('Halaman berikutnya', language)}>
         <Icon name="right" size={14} />
       </button>
     </div>
@@ -1139,54 +1156,54 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
         <nav className="sidebar-nav">
           <div className="sidebar-workspace">
             <img src="/app/logo-primadaya.png" alt="Logo PT. Primadaya Plastisindo Tbk" className="workspace-logo" />
-            <span className="workspace-copy"><span className="workspace-kicker">Team workspace</span><strong>Engineering</strong></span>
+            <span className="workspace-copy"><span className="workspace-kicker">{languageText('Team workspace', language)}</span><strong>Engineering</strong></span>
             <Icon name="chevronsRight" size={15} />
           </div>
-          <p className="sidebar-label">Navigation</p>
+          <p className="sidebar-label">{languageText('Navigation', language)}</p>
           {items.map((item) => (
             <button key={item.id} type="button"
               className={`sidebar-item ${page === item.id ? 'active' : ''}`}
               aria-current={page === item.id ? 'page' : undefined}
-              title={item.label}
+              title={languageText(item.label, language)}
               onClick={() => nav(item.id)}>
               <Icon name={item.icon} size={17} />
-              <span>{item.label}</span>
+              <span>{languageText(item.label, language)}</span>
             </button>
           ))}
 
           {isAdmin ? (
             <>
-              <p className="sidebar-label">Pengelolaan</p>
-              <button type="button" className="sidebar-item" title="Manajemen Akun" onClick={onOpenUsers}>
+              <p className="sidebar-label">{languageText('Pengelolaan', language)}</p>
+              <button type="button" className="sidebar-item" title={languageText('Manajemen Akun', language)} onClick={onOpenUsers}>
                 <Icon name="user" size={17} />
-                <span>Manajemen Akun</span>
+                <span>{languageText('Manajemen Akun', language)}</span>
               </button>
             </>
           ) : null}
         </nav>
 
         <div className="sidebar-foot">
-          <div className="language-switch" role="group" aria-label="Bahasa aplikasi"><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div>
+          <div className="language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div>
          <div className="sidebar-user">
             <span className="user-avatar">{initials(user.name)}</span>
             <span className="sidebar-user-meta">
               <span className="user-name">{user.name}</span>
-              <span className="user-role">{isAdmin ? 'Admin' : 'User · read only'}</span>
+              <span className="user-role">{isAdmin ? languageText('Admin', language) : languageText('User · read only', language)}</span>
             </span>
           </div>
           <button type="button" className="sidebar-logout" onClick={onLogout}>
             <Icon name="logout" size={16} />
-            <span>Logout</span>
+            <span>{languageText('Logout', language)}</span>
           </button>
         </div>
       </aside>
       <nav className="bottom-nav" aria-label="Navigasi mobile">
         {items.map((item) => (
           <button key={item.id} type="button" className={`bottom-nav-item ${page === item.id ? 'active' : ''}`} aria-current={page === item.id ? 'page' : undefined} onClick={() => nav(item.id)}>
-            <Icon name={item.icon} size={18} /><span>{item.label}</span>
+            <Icon name={item.icon} size={18} /><span>{languageText(item.label, language)}</span>
           </button>
         ))}
-        {isAdmin ? <button type="button" className={`bottom-nav-item ${page === 'users' ? 'active' : ''}`} aria-current={page === 'users' ? 'page' : undefined} onClick={() => { onOpenUsers(); onClose(); }}><Icon name="user" size={18} /><span>Akun</span></button> : null}
+        {isAdmin ? <button type="button" className={`bottom-nav-item ${page === 'users' ? 'active' : ''}`} aria-current={page === 'users' ? 'page' : undefined} onClick={() => { onOpenUsers(); onClose(); }}><Icon name="user" size={18} /><span>{languageText('Akun', language)}</span></button> : null}
       </nav>
     </>
   );
@@ -1216,8 +1233,7 @@ function emptyMaintenanceForm() {
   };
 }
 
-function MaintenancePage({ user, machines, toast }) {
-  const language = ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id';
+function MaintenancePage({ user, machines, toast, language }) {
   const t = (text) => languageText(text, language);
   const isAdmin = (user.roles || []).includes('Admin');
 
@@ -1281,7 +1297,7 @@ function MaintenancePage({ user, machines, toast }) {
     setDeleteBusy(true); setDeleteError('');
     try {
       await api('/maintenance', { method: 'DELETE', body: { ids: [...selectedIds] } });
-      toast.show('Histori dihapus', `${selectedIds.size} catatan dihapus.`);
+      toast.show(t('Histori dihapus'), `${selectedIds.size} catatan dihapus.`);
       setSelectedIds(new Set()); await load();
       return true;
     } catch (err) {
@@ -1319,7 +1335,7 @@ function MaintenancePage({ user, machines, toast }) {
       const editing = form.id;
       if (editing) await api(`/maintenance/${editing}`, { method: 'PUT', body: form });
       else await api('/maintenance', { method: 'POST', body: form });
-      toast.show(editing ? 'Histori diperbarui' : 'Histori ditambahkan', `${form.machine_code} · ${form.activity_type}`);
+      toast.show(editing ? t('Histori diperbarui') : t('Histori ditambahkan'), `${form.machine_code} · ${form.activity_type}`);
       setForm(null);
       load();
     } catch (err) {
@@ -1336,42 +1352,42 @@ function MaintenancePage({ user, machines, toast }) {
 
   return (
     <>
-      <section className="panel compact-filter mh-filter" aria-label="Filter histori maintenance">
-        <div className="compact-filter-copy"><span className="eyebrow">Filter histori</span><strong>{filters.search || 'Semua ID atau mesin'} · {filters.machine_code || 'Semua mesin'} · {filters.work_status || 'Semua status'}</strong></div>
-        <button type="button" className={`btn ${Object.values(filters).some(Boolean) ? 'btn-primary' : 'btn-outline'}`} onClick={() => setFilterOpen((v) => !v)}><Icon name="filter" size={14} /> Filter{Object.values(filters).some(Boolean) ? ' aktif' : ''}</button>
-        {filterOpen ? <div className="filter-popover mh-filter-popover" role="dialog" aria-label="Filter histori maintenance">
+      <section className="panel compact-filter mh-filter" aria-label={t('Filter histori maintenance')}>
+        <div className="compact-filter-copy"><span className="eyebrow">{t('Filter histori')}</span><strong>{filters.search || t('Semua ID atau mesin')} · {filters.machine_code || t('Semua mesin')} · {filters.work_status || t('Semua status')}</strong></div>
+        <button type="button" className={`btn ${Object.values(filters).some(Boolean) ? 'btn-primary' : 'btn-outline'}`} onClick={() => setFilterOpen((v) => !v)}><Icon name="filter" size={14} /> {t('Filter')}{Object.values(filters).some(Boolean) ? ` ${t('aktif')}` : ''}</button>
+        {filterOpen ? <div className="filter-popover mh-filter-popover" role="dialog" aria-label={t('Filter histori maintenance')}>
         <div className="field">
-          <label htmlFor="mh-search">Cari ID atau mesin</label>
+          <label htmlFor="mh-search">{t('Cari ID atau mesin')}</label>
           <input id="mh-search" className="input" type="search" value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)} placeholder="MH-0001, kode atau nama mesin…" />
+            onChange={(e) => setSearchInput(e.target.value)} placeholder={t('MH-0001, kode atau nama mesin…')} />
         </div>
         <div className="field">
-          <label htmlFor="mh-machine">Mesin</label>
+          <label htmlFor="mh-machine">{t('Mesin')}</label>
           <select id="mh-machine" className="select" value={filters.machine_code} onChange={setFilter('machine_code')}>
-            <option value="">Semua mesin</option>
+            <option value="">{t('Semua mesin')}</option>
             {machines.map((m) => <option key={m.code} value={m.code}>{m.code} · {m.name}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="mh-tech">Teknisi</label>
+          <label htmlFor="mh-tech">{t('Teknisi')}</label>
           <select id="mh-tech" className="select" value={filters.technician} onChange={setFilter('technician')}>
-            <option value="">Semua teknisi</option>
+            <option value="">{t('Semua teknisi')}</option>
             {technicians.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="mh-status">Status pengerjaan</label>
+          <label htmlFor="mh-status">{t('Status pengerjaan')}</label>
           <select id="mh-status" className="select" value={filters.work_status} onChange={setFilter('work_status')}>
-            <option value="">Semua status</option>
+            <option value="">{t('Semua status')}</option>
             {MH_WORK.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="mh-from">Dari tanggal</label>
+          <label htmlFor="mh-from">{t('Dari tanggal')}</label>
           <input id="mh-from" className="input" type="date" value={filters.date_from} onChange={setFilter('date_from')} />
         </div>
         <div className="field">
-          <label htmlFor="mh-to">Sampai tanggal</label>
+          <label htmlFor="mh-to">{t('Sampai tanggal')}</label>
           <input id="mh-to" className="input" type="date" value={filters.date_to} onChange={setFilter('date_to')} />
         </div>
         <div className="filter-actions"><button type="button" className="btn btn-outline" onClick={resetFilters}>Reset</button><button type="button" className="btn btn-primary" onClick={() => setFilterOpen(false)}>Terapkan filter</button></div>
@@ -1380,35 +1396,35 @@ function MaintenancePage({ user, machines, toast }) {
 
       {error ? <div className="form-error" role="alert">{error}</div> : null}
 
-      <section className="panel" aria-label="Tabel histori maintenance">
+      <section className="panel" aria-label={t('Tabel histori maintenance')}>
         <div className="table-tools">
           <div className="table-title-wrap">
             <h2 className="table-title">{t('Histori Maintenance')}</h2>
             <p className="card-sub">{t('Catatan pekerjaan engineering per mesin')}</p>
           </div>
-          {isAdmin ? <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}><Icon name="plusCircle" size={14} /> Tambah histori</button> : null}
+          {isAdmin ? <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}><Icon name="plusCircle" size={14} /> {t('Tambah histori')}</button> : null}
           <div className="tools-spacer" />
-          <Badge tone="slate">{meta.total} catatan</Badge>
-          {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} title="Hapus histori terpilih" aria-label="Hapus histori terpilih" onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
+          <Badge tone="slate">{meta.total} {t('catatan')}</Badge>
+          {isAdmin ? <button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} title={t('Hapus histori terpilih')} aria-label={t('Hapus histori terpilih')} onClick={() => setDetail({ deleteSelected: true })}><Icon name="trash" size={14} />{selectedIds.size > 1 ? selectedIds.size : null}</button> : null}
         </div>
 
         <div className="maintenance-mobile-list">
-          {isAdmin && rows.length > 0 ? <div className="maintenance-mobile-select"><label><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /> Pilih semua</label><button type="button" className="btn btn-danger-soft btn-sm" disabled={!selectedIds.size || deleteBusy} onClick={() => { setDeleteError(''); setDetail({ deleteSelected: true }); }}><Icon name="trash" size={14} /> Hapus</button></div> : null}
+          {isAdmin && rows.length > 0 ? <div className="maintenance-mobile-select"><label><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /> Pilih semua</label></div> : null}
           {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head"><label className="maintenance-mobile-check"><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /><strong>{r.code}</strong></label><div><span>{r.performed_at}</span><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
         </div>
         <div className="table-wrap maintenance-desktop-table">
           <table className="data">
             <thead>
               <tr>
-                <th><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /></th><th>ID</th><th>Waktu</th><th>Mesin</th><th>Aktivitas</th><th>Teknisi</th>
-                <th>Status kerja</th><th>Kondisi mesin</th><th className="center">Aksi</th>
+                <th><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label={t('Pilih semua histori yang ditampilkan')} /></th><th>{t('ID')}</th><th>{t('Waktu')}</th><th>{t('Mesin')}</th><th>{t('Aktivitas')}</th><th>{t('Teknisi')}</th>
+                <th>{t('Status kerja')}</th><th>{t('Kondisi mesin')}</th><th className="center">{t('Aksi')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="9"><div className="empty"><span className="spin" /><span>Memuat histori…</span></div></td></tr>
+                <tr><td colSpan="9"><div className="empty"><span className="spin" /><span>{t('Memuat histori…')}</span></div></td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan="9"><div className="empty"><strong>Belum ada histori</strong>Ubah filter atau tambahkan catatan maintenance.</div></td></tr>
+                <tr><td colSpan="9"><div className="empty"><strong>{t('Belum ada histori')}</strong>{t('Ubah filter atau tambahkan catatan maintenance.')}</div></td></tr>
               ) : rows.map((r) => (
                 <tr key={r.id}>
                   <td><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /></td>
@@ -1444,34 +1460,34 @@ function MaintenancePage({ user, machines, toast }) {
 
         <div className="table-footer">
           <span>
-            {meta.total === 0 ? 'Tidak ada catatan ditampilkan'
+            {meta.total === 0 ? t('Tidak ada catatan ditampilkan')
               : `Menampilkan ${(meta.current_page - 1) * 10 + 1}–${Math.min(meta.current_page * 10, meta.total)} dari ${meta.total} catatan`}
           </span>
-          <Pager page={meta.current_page} totalPages={meta.last_page} onChange={setPage} />
+          <Pager page={meta.current_page} totalPages={meta.last_page} onChange={setPage} language={language} />
         </div>
       </section>
 
       {detail?.deleteSelected ? (
-        <ConfirmModal title={`Hapus ${selectedIds.size} histori?`} message={`${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`} confirmLabel="Delete" onClose={() => { setDetail(null); setDeleteError(''); }} onConfirm={async () => { if (await confirmDelete()) setDetail(null); }} busy={deleteBusy} error={deleteError} />
+        <ConfirmModal title={`Hapus ${selectedIds.size} histori?`} message={`${selectedIds.size} catatan maintenance terpilih akan dihapus. Tindakan ini tidak dapat dibatalkan.`} confirmLabel={t('Hapus')} onClose={() => { setDetail(null); setDeleteError(''); }} onConfirm={async () => { if (await confirmDelete()) setDetail(null); }} busy={deleteBusy} error={deleteError} />
       ) : detail ? (
-        <Modal title={`Detail histori ${detail.code}`} subtitle={`${detail.machine_code} · ${detail.machine_name}`} onClose={() => setDetail(null)}>
+        <Modal title={`${t('Detail histori')} ${detail.code}`} subtitle={`${detail.machine_code} · ${detail.machine_name}`} onClose={() => setDetail(null)}>
           <div className="modal-body">
             <dl className="detail-list">
-              <dt>Waktu maintenance</dt><dd>{detail.performed_at}</dd>
-              <dt>Teknisi / engineering</dt><dd>{detail.technician}</dd>
-              <dt>Jenis aktivitas</dt><dd>{detail.activity_type}</dd>
-              <dt>Status pengerjaan</dt><dd>{detail.work_status}</dd>
-              <dt>Kondisi mesin</dt><dd>{detail.status_before} → {detail.status_after}</dd>
-              <dt>Deskripsi pekerjaan</dt><dd>{detail.description}</dd>
-              <dt>Hasil pekerjaan / temuan</dt><dd>{detail.result || '—'}</dd>
-              <dt>Catatan</dt><dd>{detail.notes || '—'}</dd>
-              <dt>Dicatat oleh</dt><dd>{detail.created_by_name || '—'}</dd>
-              <dt>Dibuat</dt><dd>{detail.created_at ? new Date(detail.created_at).toLocaleString('id-ID') : '—'}</dd>
-              <dt>Diperbarui</dt><dd>{detail.updated_at ? `${new Date(detail.updated_at).toLocaleString('id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'}</dd>
+              <dt>{t('Waktu maintenance')}</dt><dd>{detail.performed_at}</dd>
+              <dt>{t('Teknisi / engineering')}</dt><dd>{detail.technician}</dd>
+              <dt>{t('Jenis aktivitas')}</dt><dd>{detail.activity_type}</dd>
+              <dt>{t('Status pengerjaan')}</dt><dd>{detail.work_status}</dd>
+              <dt>{t('Kondisi mesin')}</dt><dd>{detail.status_before} → {detail.status_after}</dd>
+              <dt>{t('Deskripsi pekerjaan')}</dt><dd>{detail.description}</dd>
+              <dt>{t('Hasil pekerjaan / temuan')}</dt><dd>{detail.result || '—'}</dd>
+              <dt>{t('Catatan')}</dt><dd>{detail.notes || '—'}</dd>
+              <dt>{t('Dicatat oleh')}</dt><dd>{detail.created_by_name || '—'}</dd>
+              <dt>{t('Dibuat')}</dt><dd>{detail.created_at ? new Date(detail.created_at).toLocaleString(language === 'en' ? 'en-US' : 'id-ID') : '—'}</dd>
+              <dt>{t('Diperbarui')}</dt><dd>{detail.updated_at ? `${new Date(detail.updated_at).toLocaleString(language === 'en' ? 'en-US' : 'id-ID')}${detail.updated_by_name ? ` · ${detail.updated_by_name}` : ''}` : '—'}</dd>
             </dl>
           </div>
           <div className="form-actions">
-            <button type="button" className="btn btn-outline" onClick={() => setDetail(null)}>Tutup</button>
+            <button type="button" className="btn btn-outline" onClick={() => setDetail(null)}>{t('Tutup')}</button>
             {isAdmin ? (
               <button type="button" className="btn btn-primary" onClick={() => { const item = detail; setDetail(null); openForm(item); }}>
                 <Icon name="pencil" size={14} /> Edit
@@ -1482,15 +1498,15 @@ function MaintenancePage({ user, machines, toast }) {
       ) : null}
 
       {form ? (
-        <Modal title={form.id ? `Edit histori ${form.id}` : 'Tambah histori maintenance'}
-          subtitle="Identitas pencatat diambil otomatis dari akun yang login."
+        <Modal title={form.id ? `${t('Edit histori')} ${form.id}` : t('Tambah histori maintenance')}
+          subtitle={t('Identitas pencatat diambil otomatis dari akun yang login.')}
           onClose={closeForm} size="lg">
           <form onSubmit={submit}>
             <div className="modal-body">
               {formError ? <div className="form-error" role="alert">{formError}</div> : null}
               <div className="form-row">
                 <div className="field">
-                  <label htmlFor="mh-f-machine">Mesin</label>
+                  <label htmlFor="mh-f-machine">{t('Mesin')}</label>
                   <select id="mh-f-machine" className="select" value={form.machine_code}
                     onChange={(e) => setForm((f) => ({ ...f, machine_code: e.target.value }))} required>
                     <option value="">Pilih mesin…</option>
@@ -1498,19 +1514,19 @@ function MaintenancePage({ user, machines, toast }) {
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="mh-f-tech">Teknisi / engineering</label>
+                  <label htmlFor="mh-f-tech">{t('Teknisi / engineering')}</label>
                   <input id="mh-f-tech" className="input" value={form.technician} required maxLength={100}
                     onChange={(e) => setForm((f) => ({ ...f, technician: e.target.value }))} />
                 </div>
               </div>
               <div className="form-row">
                 <div className="field">
-                  <label htmlFor="mh-f-time">Tanggal &amp; waktu</label>
+                  <label htmlFor="mh-f-time">{t('Tanggal & waktu')}</label>
                   <input id="mh-f-time" className="input" type="datetime-local" value={form.performed_at} required
                     onChange={(e) => setForm((f) => ({ ...f, performed_at: e.target.value }))} />
                 </div>
                 <div className="field">
-                  <label htmlFor="mh-f-activity">Jenis aktivitas</label>
+                  <label htmlFor="mh-f-activity">{t('Jenis aktivitas')}</label>
                   <select id="mh-f-activity" className="select" value={form.activity_type}
                     onChange={(e) => setForm((f) => ({ ...f, activity_type: e.target.value }))}>
                     {MH_ACTIVITY.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -1518,20 +1534,20 @@ function MaintenancePage({ user, machines, toast }) {
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="mh-f-desc">Deskripsi pekerjaan</label>
+                <label htmlFor="mh-f-desc">{t('Deskripsi pekerjaan')}</label>
                 <textarea id="mh-f-desc" className="textarea" value={form.description} required maxLength={5000}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
               </div>
               <div className="form-row">
                 <div className="field">
-                  <label htmlFor="mh-f-before">Status sebelum</label>
+                  <label htmlFor="mh-f-before">{t('Status sebelum')}</label>
                   <select id="mh-f-before" className="select" value={form.status_before}
                     onChange={(e) => setForm((f) => ({ ...f, status_before: e.target.value }))}>
                     {MH_MACHINE.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="mh-f-after">Status setelah</label>
+                  <label htmlFor="mh-f-after">{t('Status setelah')}</label>
                   <select id="mh-f-after" className="select" value={form.status_after}
                     onChange={(e) => setForm((f) => ({ ...f, status_after: e.target.value }))}>
                     {MH_MACHINE.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -1539,28 +1555,28 @@ function MaintenancePage({ user, machines, toast }) {
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="mh-f-work">Status pengerjaan</label>
+                <label htmlFor="mh-f-work">{t('Status pengerjaan')}</label>
                 <select id="mh-f-work" className="select" value={form.work_status}
                   onChange={(e) => setForm((f) => ({ ...f, work_status: e.target.value }))}>
                   {MH_WORK.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="mh-f-result">Hasil pekerjaan / temuan</label>
+                <label htmlFor="mh-f-result">{t('Hasil pekerjaan / temuan')}</label>
                 <textarea id="mh-f-result" className="textarea" value={form.result} maxLength={5000}
                   onChange={(e) => setForm((f) => ({ ...f, result: e.target.value }))} />
               </div>
               <div className="field">
-                <label htmlFor="mh-f-notes">Catatan</label>
+                <label htmlFor="mh-f-notes">{t('Catatan')}</label>
                 <textarea id="mh-f-notes" className="textarea" value={form.notes} maxLength={2000}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
               </div>
             </div>
             <div className="form-actions">
-              <button type="button" className="btn btn-outline" onClick={closeForm}>Batal</button>
+              <button type="button" className="btn btn-outline" onClick={closeForm}>{t('Batal')}</button>
               <button type="submit" className="btn btn-primary" disabled={busy}>
                 {busy ? <span className="spin" /> : <Icon name="check" size={15} />}
-                {form.id ? 'Simpan perubahan' : 'Tambah histori'}
+                {form.id ? t('Simpan perubahan') : t('Tambah histori')}
               </button>
             </div>
           </form>
@@ -1588,9 +1604,19 @@ function Dashboard({ user, onLogout }) {
   const [view, setView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [language, setLanguage] = useState(() => ['id', 'en'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'id');
+  const [language, setLanguage] = useState(() => validLanguage(localStorage.getItem(LANGUAGE_KEY)));
   const t = (text) => languageText(text, language);
-  const changeLanguage = (next) => { setLanguage(next); localStorage.setItem(LANGUAGE_KEY, next); document.documentElement.lang = next; };
+  const changeLanguage = async (next) => {
+    const locale = validLanguage(next);
+    setLanguage(locale);
+    localStorage.setItem(LANGUAGE_KEY, locale);
+    document.documentElement.lang = locale;
+    try {
+      await api('/user/locale', { method: 'PATCH', body: { locale }, locale });
+    } catch (error) {
+      // UI tetap mengikuti pilihan terbaru walau sinkronisasi server gagal.
+    }
+  };
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -1762,14 +1788,14 @@ function Dashboard({ user, onLogout }) {
     try {
       if (modal.kind === 'machine') {
         await api(`/machines/${modal.item.id}`, { method: 'DELETE' });
-        toast.show('Mesin dihapus', `[${modal.item.code}] beserta riwayat log terkait.`);
+        toast.show(t('Mesin dihapus'), `[${modal.item.code}] beserta riwayat log terkait.`);
       } else if (modal.kind === 'logs') {
         await api('/logs', { method: 'DELETE', body: { ids: modal.items.map((item) => item.id) } });
         setSelectedLogIds(new Set());
-        toast.show('Log breakdown dihapus', `${modal.items.length} log · KPI dihitung ulang.`);
+        toast.show(t('Log breakdown dihapus'), `${modal.items.length} log · KPI dihitung ulang.`);
       } else {
         await api(`/logs/${encodeURIComponent(modal.item.id)}`, { method: 'DELETE' });
-        toast.show('Log breakdown dihapus', `${modal.item.id} · KPI dihitung ulang.`);
+        toast.show(t('Log breakdown dihapus'), `${modal.item.id} · KPI dihitung ulang.`);
       }
       setModal(null);
       load();
@@ -1803,7 +1829,7 @@ function Dashboard({ user, onLogout }) {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.show('Export CSV selesai', `${logRows.length} baris laporan diunduh.`);
+    toast.show(t('Export CSV selesai'), `${logRows.length} baris laporan diunduh.`);
   };
 
   const exportXlsx = async () => {
@@ -1821,9 +1847,9 @@ function Dashboard({ user, onLogout }) {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      toast.show('Export Excel selesai', 'Laporan breakdown diunduh.');
+      toast.show(t('Export Excel selesai'), t('Laporan breakdown diunduh.'));
     } catch (err) {
-      toast.show('Export gagal', err.message, true);
+      toast.show(t('Export gagal'), err.message, true);
     }
   };
 
@@ -1984,7 +2010,7 @@ function Dashboard({ user, onLogout }) {
 
   /* --- render -------------------------------------------------------- */
   if (loading && !machines.length) {
-    return <div className="loading-screen"><span className="spin" /><span>Memuat data plant…</span></div>;
+    return <div className="loading-screen"><span className="spin" /><span>{t('Memuat data plant…')}</span></div>;
   }
 
   const availabilityTone = kpi.availability >= 97.5 ? 'green' : 'rose';
@@ -2014,30 +2040,30 @@ function Dashboard({ user, onLogout }) {
       <div className="shell-main">
         <main className="page">
         {view === 'users' ? (
-          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} />
+          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} onLogout={onLogout} />
         ) : null}
 
         {view === 'maintenance' ? (
-          <MaintenancePage user={user} machines={machines} toast={toast} />
+          <MaintenancePage user={user} machines={machines} toast={toast} language={language} />
         ) : null}
 
         {(!modal || modal.type !== 'users') && view === 'dashboard' ? (
           <>
-        <section className="panel compact-filter" aria-label="Filter data">
-          <div className="compact-filter-copy"><span className="eyebrow">Filter dashboard</span><strong>{filters.area === 'ALL' ? 'Semua area' : filters.area} · {filters.category === 'ALL' ? 'Semua kategori' : filters.category} · {dateRangeLabel(filters.period)}</strong></div>
-          <button type="button" className={`btn ${filters.area !== 'ALL' || filters.category !== 'ALL' ? 'btn-primary' : 'btn-outline'}`} onClick={() => { if (filterOpen) { setFilterOpen(false); setRangeOpen(false); } else { openFilters(); } }}><Icon name="filter" size={14} /> Filter{filters.area !== 'ALL' || filters.category !== 'ALL' ? ' aktif' : ''}</button>
+        <section className="panel compact-filter" aria-label={t('Filter data')}>
+          <div className="compact-filter-copy"><span className="eyebrow">{t('Filter dashboard')}</span><strong>{filters.area === 'ALL' ? 'Semua area' : filters.area} · {filters.category === 'ALL' ? 'Semua kategori' : filters.category} · {dateRangeLabel(filters.period)}</strong></div>
+          <button type="button" className={`btn ${filters.area !== 'ALL' || filters.category !== 'ALL' ? 'btn-primary' : 'btn-outline'}`} onClick={() => { if (filterOpen) { setFilterOpen(false); setRangeOpen(false); } else { openFilters(); } }}><Icon name="filter" size={14} /> {t('Filter')}{filters.area !== 'ALL' || filters.category !== 'ALL' ? ` ${t('aktif')}` : ''}</button>
           {filterOpen ? <div className="filter-popover" role="dialog" aria-label="Filter dashboard">
-            <div className="filter-popover-head"><strong>Filter dashboard</strong></div>
-            <div className="field"><label htmlFor="f-area">Area / user departemen</label><select id="f-area" className="select" value={filterDraft.area} onChange={(e) => setFilterDraft((f) => ({ ...f, area: e.target.value }))}><option value="ALL">Semua area ({machines.length} entri / {sum(machines, (m) => m.units || 1)} unit)</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
-            <div className="field"><label htmlFor="f-category">Kategori mesin</label><select id="f-category" className="select" value={filterDraft.category} onChange={(e) => setFilterDraft((f) => ({ ...f, category: e.target.value }))}><option value="ALL">Semua kategori</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
-            <div className="field period-picker-field"><label htmlFor="f-period">Periode</label><button type="button" id="f-period" className="select period-trigger" onClick={() => { setRangeDraft(activeRange || currentWeekRange()); setRangeOpen(true); }}>{dateRangeLabel(filters.period)}</button>{rangeOpen ? <div className="period-popover" role="dialog" aria-label="Pilih rentang periode"><div className="period-summary">{dateRangeLabel(rangeDraft)}</div><div className="period-presets">{[['all', 'Semua periode'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['month', 'Bulan ini'], ['year', 'Tahun ini']].map(([key, label]) => <button type="button" className="btn btn-outline btn-sm" key={key} onClick={() => { const end = todayLocalISO(); if (key === 'all') { setRangeDraft({ all: true }); return; } const start = key === '7d' ? addDays(end, -6) : key === '30d' ? addDays(end, -29) : key === 'month' ? `${end.slice(0, 7)}-01` : `${end.slice(0, 4)}-01-01`; setRangeDraft({ start, end }); }}>{label}</button>)}</div><div className="period-fields"><label>Mulai<input type="date" max={todayLocalISO()} value={rangeDraft?.start || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, start: e.target.value }))} /></label><label>Akhir<input type="date" max={todayLocalISO()} value={rangeDraft?.end || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, end: e.target.value }))} /></label></div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setRangeOpen(false)}>Batal</button><button type="button" className="btn btn-primary" disabled={!rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end)} onClick={() => { setFilters((f) => ({ ...f, period: { ...rangeDraft } })); setRangeOpen(false); setFilterOpen(false); }}>Terapkan</button></div></div> : null}</div>
+            <div className="filter-popover-head"><strong>{t('Filter dashboard')}</strong></div>
+            <div className="field"><label htmlFor="f-area">{t('Area / user departemen')}</label><select id="f-area" className="select" value={filterDraft.area} onChange={(e) => setFilterDraft((f) => ({ ...f, area: e.target.value }))}><option value="ALL">{t('Semua area')} ({machines.length} entri / {sum(machines, (m) => m.units || 1)} unit)</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
+            <div className="field"><label htmlFor="f-category">{t('Kategori mesin')}</label><select id="f-category" className="select" value={filterDraft.category} onChange={(e) => setFilterDraft((f) => ({ ...f, category: e.target.value }))}><option value="ALL">{t('Semua kategori')}</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div className="field period-picker-field"><label htmlFor="f-period">{t('Periode')}</label><button type="button" id="f-period" className="select period-trigger" onClick={() => { setRangeDraft(activeRange || currentWeekRange()); setRangeOpen(true); }}>{dateRangeLabel(filters.period)}</button>{rangeOpen ? <div className="period-popover" role="dialog" aria-label={t('Pilih rentang periode')}><div className="period-summary">{dateRangeLabel(rangeDraft)}</div><div className="period-presets">{[['all', 'Semua periode'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['month', 'Bulan ini'], ['year', 'Tahun ini']].map(([key, label]) => <button type="button" className="btn btn-outline btn-sm" key={key} onClick={() => { const end = todayLocalISO(); if (key === 'all') { setRangeDraft({ all: true }); return; } const start = key === '7d' ? addDays(end, -6) : key === '30d' ? addDays(end, -29) : key === 'month' ? `${end.slice(0, 7)}-01` : `${end.slice(0, 4)}-01-01`; setRangeDraft({ start, end }); }}>{label}</button>)}</div><div className="period-fields"><label>{t('Mulai')}<input type="date" max={todayLocalISO()} value={rangeDraft?.start || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, start: e.target.value }))} /></label><label>{t('Akhir')}<input type="date" max={todayLocalISO()} value={rangeDraft?.end || ''} onChange={(e) => setRangeDraft((r) => ({ ...r, end: e.target.value }))} /></label></div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setRangeOpen(false)}>{t('Batal')}</button><button type="button" className="btn btn-primary" disabled={!rangeDraft?.all && (!rangeDraft?.start || !rangeDraft?.end || rangeDraft.start > rangeDraft.end)} onClick={() => { setFilters((f) => ({ ...f, period: { ...rangeDraft } })); setRangeOpen(false); setFilterOpen(false); }}>Terapkan</button></div></div> : null}</div>
             <div className="filter-actions"><button type="button" className="btn btn-outline" onClick={resetDashboardFilters}>Reset</button><button type="button" className="btn btn-primary" onClick={applyFilters}>Terapkan filter</button></div>
           </div> : null}
         </section>
 
         {loadError ? <div className="form-error" role="alert">{loadError}</div> : null}
 
-        <section className="kpi-grid" aria-label="Ringkasan KPI">
+        <section className="kpi-grid" aria-label={t('Ringkasan KPI')}>
           <KpiCard accent="#2563eb" soft="#eff6ff" icon="gauge"
             label="Asset availability" hint="Availability = (jam terjadwal − downtime) ÷ jam terjadwal. Jam terjadwal = 480 jam per unit per bulan." value={`${fmt(kpi.availability, 2)}%`}
             badge={kpi.availability >= 97.5 ? 'On target' : 'Below target'}
@@ -2061,8 +2087,8 @@ function Dashboard({ user, onLogout }) {
             sub={`${kpi.run} running · ${kpi.pm} PM · ${kpi.breakdown} BD`} />
         </section>
 
-        <section className="chart-panel panel" aria-label="Grafik analisis">
-          <div className="chart-nav"><div><span className="eyebrow">Analisis performa</span><h2 className="card-title">Grafik aktif</h2></div><div className="chart-tabs" role="tablist">{[['trend','Tren'],['area','Area'],['top','Mesin'],['cause','Penyebab']].map(([id,label]) => <button type="button" key={id} role="tab" aria-selected={activeChart === id} className="chart-tab" onClick={() => setActiveChart(id)}>{label}</button>)}</div></div>
+        <section className="chart-panel panel" aria-label={t('Grafik analisis')}>
+          <div className="chart-nav"><div><span className="eyebrow">{t('Analisis performa')}</span><h2 className="card-title">{t('Grafik aktif')}</h2></div><div className="chart-tabs" role="tablist">{[['trend','Tren'],['area','Area'],['top','Mesin'],['cause','Penyebab']].map(([id,label]) => <button type="button" key={id} role="tab" aria-selected={activeChart === id} className="chart-tab" onClick={() => setActiveChart(id)}>{label}</button>)}</div></div>
           <div className="card-head chart-active-head"><div><h3 className="card-title">{activeChart === 'trend' ? 'Tren downtime & availability' : activeChart === 'area' ? 'Downtime per area' : activeChart === 'top' ? 'Top 8 mesin · downtime tertinggi' : 'Akar masalah'}</h3><p className="card-sub">{activeChart === 'trend' ? `Agregasi adaptif · ${dateRangeLabel(filters.period)}` : activeChart === 'area' ? 'Distribusi jam breakdown berdasarkan area' : activeChart === 'top' ? 'Kandidat prioritas perbaikan preventif' : 'Kontribusi downtime per kategori kerusakan'}</p></div>{activeChart === 'trend' ? <Badge tone="slate">{fmt(trend.downtime.reduce((a, b) => a + b, 0), 1)} jam total</Badge> : null}</div>
           <div className="card-body"><div className={`chart-body ${activeChart === 'trend' || activeChart === 'area' ? 'tall' : ''}`}><ChartCanvas build={activeChart === 'trend' ? trendChart : activeChart === 'area' ? areaChart : activeChart === 'top' ? topChart : causeChart} signature={JSON.stringify({ activeChart, trend, byArea, topMachines, byCause })} /></div></div>
         </section>
@@ -2071,54 +2097,53 @@ function Dashboard({ user, onLogout }) {
         ) : null}
 
         {view === 'dashboard' || view === 'logs' ? (
-        <section className="panel" aria-label="Tabel data">
+        <section className="panel" aria-label={t('Tabel data')}>
           <div className="table-tools">
             <div className="table-title-wrap">
-              <h2 className="table-title">{view === 'logs' ? 'Breakdown Logs' : 'Master mesin'}</h2>
+              <h2 className="table-title">{view === 'logs' ? t('Breakdown Logs') : t('Master mesin')}</h2>
               <p className="card-sub">{view === 'logs'
-                ? 'Riwayat breakdown dan tindakan perbaikan'
-                : 'Daftar aset engineering dan ringkasan KPI per mesin'}</p>
+                ? t('Riwayat breakdown dan tindakan perbaikan')
+                : t('Daftar aset engineering dan ringkasan KPI per mesin')}</p>
             </div>
 
             <div className="search-box">
               <Icon name="search" size={15} />
               <input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-                placeholder={tab === 'machines' ? 'Cari kode, nama mesin, area…' : 'Cari ID, mesin, masalah, teknisi…'}
-                aria-label="Cari data" />
+                placeholder={tab === 'machines' ? t('Cari kode, nama mesin, area…') : t('Cari ID, mesin, masalah, teknisi…')}
+                aria-label={t('Cari data')} />
             </div>
 
             <select className="select" style={{ width: 170 }} value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter status">
+              onChange={(e) => setStatusFilter(e.target.value)} aria-label={t('Filter status')}>
               {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
 
-            {isAdmin ? <button type="button" className="btn btn-primary btn-sm" onClick={() => openForm(null)}><Icon name="plusCircle" size={14} /> Tambah histori</button> : null}
                       <div className="tools-spacer" />
 
             {isAdmin && view === 'dashboard' ? (
               <button className="btn btn-green btn-sm" onClick={() => openMachine(null)}>
-                <Icon name="plusCircle" size={14} /> Tambah mesin
+                <Icon name="plusCircle" size={14} /> {t('Tambah mesin')}
               </button>
             ) : null}
             {view === 'logs' ? (
               <>
                 {isAdmin ? (
                   <button className="btn btn-danger-soft btn-sm" onClick={() => setModal({ type: 'delete', kind: 'logs', items: logRows.filter((log) => selectedLogIds.has(log.id)) })}
-                    disabled={selectedLogIds.size === 0} title="Delete selected logs" aria-label="Delete selected logs">
+                    disabled={selectedLogIds.size === 0} title={t('Delete selected logs')} aria-label={t('Delete selected logs')}>
                     <Icon name="trash" size={14} />
                     {selectedLogIds.size > 1 ? selectedLogIds.size : null}
                   </button>
                 ) : null}
                 <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'export' })}>
-                  <Icon name="download" size={14} /> Export
+                  <Icon name="download" size={14} /> {t('Export')}
                 </button>
                 {isAdmin ? (
                   <>
                     <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'import' })}>
-                      <Icon name="upload" size={14} /> Import
+                      <Icon name="upload" size={14} /> {t('Import')}
                     </button>
                     <button className="btn btn-primary btn-sm" onClick={() => openLog(null)}>
-                      <Icon name="plusCircle" size={14} /> Input log
+                      <Icon name="plusCircle" size={14} /> {t('Input log')}
                     </button>
                   </>
                 ) : null}
@@ -2127,7 +2152,7 @@ function Dashboard({ user, onLogout }) {
           </div>
 
           {tab === 'machines' ? <div className="machine-mobile-list" aria-label="Daftar mesin mobile">
-            {pageRows.length === 0 ? <div className="empty"><strong>Tidak ada mesin yang cocok</strong>Ubah kata kunci atau filter status.</div> : pageRows.map((m) => <article className="machine-mobile-card" key={m.code}><div className="machine-mobile-head"><div><div className="code-cell">{m.code}</div><strong>{m.name}</strong></div><StatusPill status={m.status} /></div><div className="machine-mobile-meta"><span>{m.category}</span><span>{m.user_area}</span><span>{m.units} unit</span></div><div className="machine-mobile-stats"><span><small>Frekuensi</small>{m.stats.freq}x</span><span><small>Downtime</small>{fmt(m.stats.downtime, 1)} jam</span><span><small>MTTR</small>{m.mttr > 0 ? fmt(m.mttr, 2) : '-'} jam</span><span><small>Availability</small>{fmt(m.availability, 2)}%</span></div><div className="row-actions"><button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`} onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}><Icon name="history" size={13} /></button>{isAdmin ? <><button className="btn btn-sm btn-outline" title={`Edit ${m.code}`} aria-label={`Edit ${m.code}`} onClick={() => openMachine(m)}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-danger-soft" title={`Hapus ${m.code}`} aria-label={`Hapus ${m.code}`} onClick={() => askDelete('machine', m)}><Icon name="trash" size={13} /></button></> : null}</div></article>)}
+            {pageRows.length === 0 ? <div className="empty"><strong>{t('Tidak ada mesin yang cocok')}</strong>{t('Ubah kata kunci atau filter status.')}</div> : pageRows.map((m) => <article className="machine-mobile-card" key={m.code}><div className="machine-mobile-head"><div><div className="code-cell">{m.code}</div><strong>{m.name}</strong></div><StatusPill status={m.status} /></div><div className="machine-mobile-meta"><span>{m.category}</span><span>{m.user_area}</span><span>{m.units} unit</span></div><div className="machine-mobile-stats"><span><small>Frekuensi</small>{m.stats.freq}x</span><span><small>Downtime</small>{fmt(m.stats.downtime, 1)} jam</span><span><small>MTTR</small>{m.mttr > 0 ? fmt(m.mttr, 2) : '-'} jam</span><span><small>Availability</small>{fmt(m.availability, 2)}%</span></div><div className="row-actions"><button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`} onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}><Icon name="history" size={13} /></button>{isAdmin ? <><button className="btn btn-sm btn-outline" title={`Edit ${m.code}`} aria-label={`Edit ${m.code}`} onClick={() => openMachine(m)}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-danger-soft" title={`Hapus ${m.code}`} aria-label={`Hapus ${m.code}`} onClick={() => askDelete('machine', m)}><Icon name="trash" size={13} /></button></> : null}</div></article>)}
           </div> : null}
 
           <div className={`table-wrap ${tab === 'machines' ? 'machine-desktop-table' : ''}`}>
@@ -2135,16 +2160,16 @@ function Dashboard({ user, onLogout }) {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>#</th><th>Kode</th><th>Nama mesin</th><th>Kategori</th><th>Area</th>
-                    <th className="center">Unit</th><th>Status</th>
-                    <th className="num">Frekuensi</th><th className="num">Downtime</th>
-                    <th className="num">MTTR</th><th className="num">Availability</th>
-                    <th className="center">Aksi</th>
+                    <th>#</th><th>{t('Kode mesin')}</th><th>{t('Nama mesin')}</th><th>{t('Kategori')}</th><th>{t('Area')}</th>
+                    <th className="center">{t('Unit')}</th><th>{t('Status')}</th>
+                    <th className="num">{t('Frekuensi')}</th><th className="num">{t('Downtime')}</th>
+                    <th className="num">{t('MTTR')}</th><th className="num">{t('Availability')}</th>
+                    <th className="center">{t('Aksi')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pageRows.length === 0 ? (
-                    <tr><td colSpan="12"><div className="empty"><strong>Tidak ada mesin yang cocok</strong>Ubah kata kunci atau filter status.</div></td></tr>
+                    <tr><td colSpan="12"><div className="empty"><strong>{t('Tidak ada mesin yang cocok')}</strong>{t('Ubah kata kunci atau filter status.')}</div></td></tr>
                   ) : pageRows.map((m, idx) => (
                     <tr key={m.code}>
                       <td className="num muted tiny">{(page - 1) * PAGE_SIZE + idx + 1}</td>
@@ -2188,14 +2213,14 @@ function Dashboard({ user, onLogout }) {
               <table className="data">
                 <thead>
                   <tr>
-                    <th><input type="checkbox" checked={allVisibleLogsSelected} onChange={toggleVisibleLogs} aria-label="Pilih semua log yang ditampilkan" /></th>
-                     <th>ID</th><th>Tanggal</th><th>Mesin</th><th>Kategori</th><th>Masalah &amp; tindakan</th>
-                    <th className="num">Downtime</th><th>Teknisi</th><th>Status</th><th className="center">Aksi</th>
+                    <th><input type="checkbox" checked={allVisibleLogsSelected} onChange={toggleVisibleLogs} aria-label={t('Pilih semua log yang ditampilkan')} /></th>
+                     <th>{t('ID')}</th><th>{t('Tanggal')}</th><th>{t('Mesin')}</th><th>{t('Kategori')}</th><th>{t('Masalah & tindakan')}</th>
+                    <th className="num">{t('Downtime')}</th><th>{t('Teknisi')}</th><th>{t('Status')}</th><th className="center">{t('Aksi')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pageRows.length === 0 ? (
-                    <tr><td colSpan="9"><div className="empty"><strong>Tidak ada log yang cocok</strong>Ubah kata kunci atau filter status.</div></td></tr>
+                    <tr><td colSpan="9"><div className="empty"><strong>{t('Tidak ada log yang cocok')}</strong>{t('Ubah kata kunci atau filter status.')}</div></td></tr>
                   ) : pageRows.map((l) => (
                     <tr key={l.id}>
                       <td><input type="checkbox" checked={selectedLogIds.has(l.id)} onChange={() => toggleLog(l.id)} aria-label={`Pilih log ${l.id}`} /></td>
@@ -2208,7 +2233,7 @@ function Dashboard({ user, onLogout }) {
                       <td><span className="cat-pill">{l.category}</span></td>
                       <td className="issue-cell">
                         <div className="issue-title">{l.issue}</div>
-                        <div className="issue-action">Tindakan: {l.action}</div>
+                        <div className="issue-action">{t('Tindakan:')} {l.action}</div>
                       </td>
                       <td className="num strong" title={`${fmt(l.downtime, 2)} jam`} style={{ color: 'var(--rose)' }}>{formatDuration(l.downtime)}</td>
                       <td className="tiny nowrap">{l.technician}</td>
@@ -2245,7 +2270,7 @@ function Dashboard({ user, onLogout }) {
                       ? ` (difilter dari ${tab === 'machines' ? filteredMachines.length : filteredLogs.length})` : ''
                   }`}
             </span>
-            <Pager page={page} totalPages={totalPages} onChange={setPage} />
+            <Pager page={page} totalPages={totalPages} onChange={setPage} language={language} />
           </div>
         </section>
         ) : null}
@@ -2253,19 +2278,19 @@ function Dashboard({ user, onLogout }) {
       </div>
 
       {modal?.type === 'machine' ? (
-        <MachineModal machine={modal.machine} machines={machines} onClose={closeModal} onSaved={saved} toast={toast} />
+        <MachineModal machine={modal.machine} machines={machines} onClose={closeModal} onSaved={saved} toast={toast} language={language} />
       ) : null}
       {modal?.type === 'log' ? (
-        <LogModal log={modal.log} machines={machines} logs={logs} onClose={closeModal} onSaved={saved} toast={toast} />
+        <LogModal log={modal.log} machines={machines} logs={logs} onClose={closeModal} onSaved={saved} toast={toast} language={language} />
       ) : null}
       {modal?.type === 'import' ? (
-        <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} />
+        <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} language={language} />
       ) : null}
       {modal?.type === 'export' ? (
-        <Modal title="Export breakdown logs" onClose={closeModal} size="sm">
+        <Modal title={t('Export breakdown logs')} onClose={closeModal} size="sm">
           <div className="modal-body export-options">
-            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportCsv(); }}><Icon name="download" size={14} /> Export CSV</button>
-            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportXlsx(); }}><Icon name="download" size={14} /> Export Excel (.xlsx)</button>
+            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportCsv(); }}><Icon name="download" size={14} /> {t('Export')} CSV</button>
+            <button type="button" className="btn btn-outline" onClick={() => { closeModal(); exportXlsx(); }}><Icon name="download" size={14} /> {t('Export')} Excel (.xlsx)</button>
           </div>
         </Modal>
       ) : null}
@@ -2328,7 +2353,11 @@ function App() {
   useEffect(() => {
     if (!getToken()) { setBooting(false); return; }
     api('/user')
-      .then((u) => setUser(u.data || u))
+      .then((u) => {
+        const authenticatedUser = u.data || u;
+        localStorage.setItem(LANGUAGE_KEY, validLanguage(authenticatedUser.locale));
+        setUser(authenticatedUser);
+      })
       .catch(() => clearToken())
       .finally(() => setBooting(false));
   }, []);
@@ -2343,7 +2372,7 @@ function App() {
     return () => window.removeEventListener('storage', syncSession);
   }, []);
 
-  if (booting) return <div className="loading-screen"><span className="spin" /><span>Memeriksa sesi…</span></div>;
+  if (booting) return <div className="loading-screen"><span className="spin" /><span>{languageText('Memeriksa sesi…', validLanguage(localStorage.getItem(LANGUAGE_KEY)))}</span></div>;
   if (!user) return <LoginPage onLogin={setUser} />;
   return <Dashboard user={user} onLogout={() => setUser(null)} />;
 }

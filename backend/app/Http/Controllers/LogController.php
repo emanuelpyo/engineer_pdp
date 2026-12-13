@@ -58,7 +58,7 @@ class LogController extends Controller
     {
         $this->authorize('delete', $log);
         $this->service->delete($log);
-        return response()->json(['message' => 'Log deleted']);
+        return response()->json(['message' => __('messages.log_deleted')]);
     }
 
     public function bulkDelete(Request $request)

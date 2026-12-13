@@ -38,7 +38,7 @@ class ImportLogController extends Controller
 
         if ($result['counts']['created'] === 0) {
             return response()->json([
-                'message' => 'Tidak ada data baru yang disimpan. Semua baris duplikat atau tidak valid.',
+                'message' => __('messages.nothing_imported'),
                 'data' => $result,
             ], 422);
         }

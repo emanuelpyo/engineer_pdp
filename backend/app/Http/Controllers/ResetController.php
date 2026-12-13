@@ -16,6 +16,6 @@ class ResetController extends Controller
             Artisan::call('db:seed', ['--class' => 'DefaultDataSeeder']);
         });
 
-        return response()->json(['message' => 'Data reset to defaults']);
+        return response()->json(['message' => __('messages.reset_complete')]);
     }
 }

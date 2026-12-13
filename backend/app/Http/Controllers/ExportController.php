@@ -11,9 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
 {
-    public function __construct(private MachineService $machineService, private LogService $logService)
-    {
-    }
+    public function __construct(private MachineService $machineService, private LogService $logService) {}
 
     public function csv(Request $request): StreamedResponse
     {
