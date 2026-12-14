@@ -16,7 +16,10 @@ const languageText = (text, language) => translateText(text, language);
 const validLanguage = value => ['id', 'en'].includes(value) ? value : 'id';
 const UI_TRANSLATIONS = {
   id: {
-    'Logout': 'Keluar'
+    'Logout': 'Keluar',
+    'Konfirmasi logout': 'Konfirmasi keluar',
+    'Yakin ingin keluar?': 'Yakin ingin keluar dari aplikasi?',
+    'Keluar aplikasi': 'Keluar aplikasi'
   },
   en: {
     'Dashboard': 'Dashboard',
@@ -25,6 +28,9 @@ const UI_TRANSLATIONS = {
     'Manajemen Akun': 'Account Management',
     'Pengelolaan': 'Management',
     'Logout': 'Log out',
+    'Konfirmasi logout': 'Confirm log out',
+    'Yakin ingin keluar?': 'Are you sure you want to log out?',
+    'Keluar aplikasi': 'Log out',
     'Dashboard gagal ditampilkan': 'Dashboard failed to load',
     'Memeriksa sesi…': 'Checking session…',
     'Navigation': 'Navigation',
@@ -1507,7 +1513,7 @@ function UsersPage({
     });
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
-    className: "account-page"
+    className: "account-page account-page-shell"
   }, /*#__PURE__*/React.createElement("div", {
     className: "page-heading"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1905,7 +1911,8 @@ function ConfirmModal({
   busy,
   error,
   danger = true,
-  language = 'id'
+  language = 'id',
+  hideConfirmIcon = false
 }) {
   const t = text => languageText(text, language);
   return /*#__PURE__*/React.createElement(Modal, {
@@ -1936,10 +1943,10 @@ function ConfirmModal({
     disabled: busy
   }, busy ? /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }) : /*#__PURE__*/React.createElement(Icon, {
+  }) : !hideConfirmIcon ? /*#__PURE__*/React.createElement(Icon, {
     name: danger ? 'trash' : 'eye',
     size: 15
-  }), confirmLabel)));
+  }) : null, confirmLabel)));
 }
 
 /* --------------------------------------------------------------- pager */
@@ -1986,7 +1993,8 @@ function Sidebar({
   onLogout,
   onOpenUsers,
   language,
-  onLanguageChange
+  onLanguageChange,
+  onRequestLogout
 }) {
   const items = [{
     id: 'dashboard',
@@ -2087,7 +2095,7 @@ function Sidebar({
   }, isAdmin ? languageText('Admin', language) : languageText('User · read only', language)))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "sidebar-logout",
-    onClick: onLogout
+    onClick: onRequestLogout
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "logout",
     size: 16
@@ -2114,7 +2122,14 @@ function Sidebar({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "user",
     size: 18
-  }), /*#__PURE__*/React.createElement("span", null, languageText('Akun', language))) : null));
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Akun', language))) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "bottom-nav-item",
+    onClick: onRequestLogout
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "logout",
+    size: 18
+  }), /*#__PURE__*/React.createElement("span", null, languageText('Logout', language)))));
 }
 
 /* ---------------------------------------------------- maintenance history */
@@ -2427,7 +2442,7 @@ function MaintenancePage({
     className: "panel",
     "aria-label": t('Tabel histori maintenance')
   }, /*#__PURE__*/React.createElement("div", {
-    className: "table-tools"
+    className: "table-tools maintenance-tools"
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-title-wrap"
   }, /*#__PURE__*/React.createElement("h2", {
@@ -2471,14 +2486,14 @@ function MaintenancePage({
     key: r.id
   }, /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-head"
-  }, /*#__PURE__*/React.createElement("label", {
+  }, isAdmin ? /*#__PURE__*/React.createElement("label", {
     className: "maintenance-mobile-check"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: selectedIds.has(r.id),
     onChange: () => toggleSelected(r.id),
     "aria-label": `Pilih histori ${r.code}`
-  }), /*#__PURE__*/React.createElement("strong", null, r.code)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, r.performed_at), /*#__PURE__*/React.createElement(Badge, {
+  }), /*#__PURE__*/React.createElement("strong", null, r.code)) : /*#__PURE__*/React.createElement("strong", null, r.code), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, r.performed_at), /*#__PURE__*/React.createElement(Badge, {
     tone: MH_WORK_TONE[r.work_status] || 'slate'
   }, r.work_status))), /*#__PURE__*/React.createElement("div", {
     className: "maintenance-mobile-machine"
@@ -2508,12 +2523,12 @@ function MaintenancePage({
     className: "table-wrap maintenance-desktop-table"
   }, /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, isAdmin ? /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: allSelected,
     onChange: toggleAll,
     "aria-label": t('Pilih semua histori yang ditampilkan')
-  })), /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Waktu')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Aktivitas')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status kerja')), /*#__PURE__*/React.createElement("th", null, t('Kondisi mesin')), /*#__PURE__*/React.createElement("th", {
+  })) : null, /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Waktu')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Aktivitas')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status kerja')), /*#__PURE__*/React.createElement("th", null, t('Kondisi mesin')), /*#__PURE__*/React.createElement("th", {
     className: "center"
   }, t('Aksi')))), /*#__PURE__*/React.createElement("tbody", null, loading ? /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9"
@@ -3138,6 +3153,9 @@ function Dashboard({
     clearToken();
     onLogout();
   };
+  const requestLogout = () => setModal({
+    type: 'logout'
+  });
 
   /* --- chart builders ------------------------------------------------ */
   const gradientFor = (ctx, from, to) => {
@@ -3149,6 +3167,7 @@ function Dashboard({
   const trendChart = ctx => {
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
+    const mobile = window.innerWidth <= 620;
     return new Chart(ctx, {
       type: 'bar',
       data: {
@@ -3186,13 +3205,16 @@ function Dashboard({
         },
         plugins: {
           legend: {
-            position: 'top',
-            align: 'end',
+            position: mobile ? 'bottom' : 'top',
+            align: mobile ? 'start' : 'end',
             labels: {
               usePointStyle: true,
-              boxWidth: 7,
-              boxHeight: 7,
-              padding: 14
+              boxWidth: mobile ? 8 : 7,
+              boxHeight: mobile ? 8 : 7,
+              padding: mobile ? 10 : 14,
+              font: {
+                size: mobile ? 11 : 12
+              }
             }
           },
           tooltip: {
@@ -3209,8 +3231,13 @@ function Dashboard({
               display: false
             },
             ticks: {
+              autoSkip: true,
+              maxTicksLimit: mobile ? 4 : 8,
+              maxRotation: mobile ? 0 : 35,
+              minRotation: mobile ? 0 : 35,
+              padding: mobile ? 6 : 0,
               font: {
-                size: 11
+                size: mobile ? 9 : 11
               }
             }
           },
@@ -3435,6 +3462,7 @@ function Dashboard({
     open: sidebarOpen,
     onClose: () => setSidebarOpen(false),
     onLogout: logout,
+    onRequestLogout: requestLogout,
     onOpenUsers: () => {
       setModal(null);
       setView('users');
@@ -3455,7 +3483,7 @@ function Dashboard({
     toast: toast,
     language: language,
     onLanguageChange: changeLanguage,
-    onLogout: onLogout
+    onLogout: requestLogout
   }) : null, view === 'maintenance' ? /*#__PURE__*/React.createElement(MaintenancePage, {
     user: user,
     machines: machines,
@@ -3713,7 +3741,7 @@ function Dashboard({
     className: "panel",
     "aria-label": t('Tabel data')
   }, /*#__PURE__*/React.createElement("div", {
-    className: "table-tools"
+    className: `table-tools ${view === 'logs' ? 'logs-tools' : ''}`
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-title-wrap"
   }, /*#__PURE__*/React.createElement("h2", {
@@ -3752,7 +3780,7 @@ function Dashboard({
     name: "plusCircle",
     size: 14
   }), " ", t('Tambah mesin')) : null, view === 'logs' ? /*#__PURE__*/React.createElement(React.Fragment, null, isAdmin ? /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-danger-soft btn-sm",
+    className: "btn btn-danger-soft btn-sm logs-delete",
     onClick: () => setModal({
       type: 'delete',
       kind: 'logs',
@@ -3765,7 +3793,7 @@ function Dashboard({
     name: "trash",
     size: 14
   }), selectedLogIds.size > 1 ? selectedLogIds.size : null) : null, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-outline btn-sm",
+    className: "btn btn-outline btn-sm logs-export",
     onClick: () => setModal({
       type: 'export'
     })
@@ -3773,7 +3801,7 @@ function Dashboard({
     name: "download",
     size: 14
   }), " ", t('Export')), isAdmin ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-outline btn-sm",
+    className: "btn btn-outline btn-sm logs-import",
     onClick: () => setModal({
       type: 'import'
     })
@@ -3781,7 +3809,7 @@ function Dashboard({
     name: "upload",
     size: 14
   }), " ", t('Import')), /*#__PURE__*/React.createElement("button", {
-    className: "btn btn-primary btn-sm",
+    className: "btn btn-primary btn-sm logs-input",
     onClick: () => openLog(null)
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plusCircle",
@@ -3835,8 +3863,39 @@ function Dashboard({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "trash",
     size: 13
-  }))) : null)))) : null, /*#__PURE__*/React.createElement("div", {
-    className: `table-wrap ${tab === 'machines' ? 'machine-desktop-table' : ''}`
+  }))) : null)))) : null, tab === 'logs' ? /*#__PURE__*/React.createElement("div", {
+    className: "breakdown-mobile-list",
+    "aria-label": t('Daftar breakdown mobile')
+  }, pageRows.map(l => /*#__PURE__*/React.createElement("article", {
+    className: "breakdown-mobile-item",
+    key: l.id
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "breakdown-mobile-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "breakdown-mobile-id"
+  }, l.id), /*#__PURE__*/React.createElement("strong", null, l.machine_code)), /*#__PURE__*/React.createElement("span", {
+    className: `status-pill ${l.status === 'In Progress' ? 'status-open' : l.status === 'Monitoring' ? 'status-monitor' : 'status-closed'}`
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dot"
+  }), " ", l.status)), /*#__PURE__*/React.createElement("div", {
+    className: "breakdown-mobile-issue"
+  }, /*#__PURE__*/React.createElement("strong", null, l.issue), /*#__PURE__*/React.createElement("span", null, t('Tindakan:'), " ", l.action)), /*#__PURE__*/React.createElement("div", {
+    className: "breakdown-mobile-meta"
+  }, /*#__PURE__*/React.createElement("span", null, fmtDate(l.date)), /*#__PURE__*/React.createElement("span", null, l.category), /*#__PURE__*/React.createElement("span", null, l.technician), /*#__PURE__*/React.createElement("b", null, formatDuration(l.downtime))), /*#__PURE__*/React.createElement("div", {
+    className: "row-actions"
+  }, isAdmin ? /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: selectedLogIds.has(l.id),
+    onChange: () => toggleLog(l.id),
+    "aria-label": `Pilih log ${l.id}`
+  }) : null, isAdmin ? /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-sm btn-outline",
+    onClick: () => openLog(l)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "pencil",
+    size: 13
+  })) : null)))) : null, /*#__PURE__*/React.createElement("div", {
+    className: `table-wrap ${tab === 'machines' ? 'machine-desktop-table' : tab === 'logs' ? 'breakdown-desktop-table' : ''}`
   }, tab === 'machines' ? /*#__PURE__*/React.createElement("table", {
     className: "data"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "#"), /*#__PURE__*/React.createElement("th", null, t('Kode mesin')), /*#__PURE__*/React.createElement("th", null, t('Nama mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Area')), /*#__PURE__*/React.createElement("th", {
@@ -3930,12 +3989,12 @@ function Dashboard({
     size: 13
   }))))))) : /*#__PURE__*/React.createElement("table", {
     className: "data"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, isAdmin ? /*#__PURE__*/React.createElement("th", null, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: allVisibleLogsSelected,
     onChange: toggleVisibleLogs,
     "aria-label": t('Pilih semua log yang ditampilkan')
-  })), /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Tanggal')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Masalah & tindakan')), /*#__PURE__*/React.createElement("th", {
+  })) : null, /*#__PURE__*/React.createElement("th", null, t('ID')), /*#__PURE__*/React.createElement("th", null, t('Tanggal')), /*#__PURE__*/React.createElement("th", null, t('Mesin')), /*#__PURE__*/React.createElement("th", null, t('Kategori')), /*#__PURE__*/React.createElement("th", null, t('Masalah & tindakan')), /*#__PURE__*/React.createElement("th", {
     className: "num"
   }, t('Downtime')), /*#__PURE__*/React.createElement("th", null, t('Teknisi')), /*#__PURE__*/React.createElement("th", null, t('Status')), /*#__PURE__*/React.createElement("th", {
     className: "center"
@@ -3945,12 +4004,12 @@ function Dashboard({
     className: "empty"
   }, /*#__PURE__*/React.createElement("strong", null, t('Tidak ada log yang cocok')), t('Ubah kata kunci atau filter status.')))) : pageRows.map(l => /*#__PURE__*/React.createElement("tr", {
     key: l.id
-  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+  }, isAdmin ? /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: selectedLogIds.has(l.id),
     onChange: () => toggleLog(l.id),
     "aria-label": `Pilih log ${l.id}`
-  })), /*#__PURE__*/React.createElement("td", {
+  })) : null, /*#__PURE__*/React.createElement("td", {
     className: "mono tiny nowrap"
   }, l.id), /*#__PURE__*/React.createElement("td", {
     className: "tiny nowrap"
@@ -4022,6 +4081,18 @@ function Dashboard({
     onSaved: saved,
     toast: toast,
     language: language
+  }) : null, modal?.type === 'logout' ? /*#__PURE__*/React.createElement(ConfirmModal, {
+    title: t('Konfirmasi logout'),
+    message: t('Yakin ingin keluar?'),
+    confirmLabel: t('Keluar aplikasi'),
+    danger: false,
+    hideConfirmIcon: true,
+    language: language,
+    onClose: closeModal,
+    onConfirm: async () => {
+      closeModal();
+      await logout();
+    }
   }) : null, modal?.type === 'import' ? /*#__PURE__*/React.createElement(ImportModal, {
     onClose: closeModal,
     onSaved: () => load(),

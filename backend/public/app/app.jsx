@@ -8,9 +8,9 @@ const TOKEN_KEY = 'pdp_eng_token';
 const LANGUAGE_KEY = 'app-language';
 const languageText = (text, language) => translateText(text, language);
 const validLanguage = (value) => ['id', 'en'].includes(value) ? value : 'id';
-const UI_TRANSLATIONS = { id: { 'Logout': 'Keluar' }, en: {
+const UI_TRANSLATIONS = { id: { 'Logout': 'Keluar', 'Konfirmasi logout': 'Konfirmasi keluar', 'Yakin ingin keluar?': 'Yakin ingin keluar dari aplikasi?', 'Keluar aplikasi': 'Keluar aplikasi' }, en: {
   'Dashboard': 'Dashboard', 'Breakdown Logs': 'Breakdown Logs', 'Histori Maintenance': 'Maintenance History', 'Manajemen Akun': 'Account Management',
-  'Pengelolaan': 'Management', 'Logout': 'Log out', 'Dashboard gagal ditampilkan': 'Dashboard failed to load', 'Memeriksa sesi…': 'Checking session…', 'Navigation': 'Navigation', 'Tambah histori': 'Add history', 'Hapus histori terpilih': 'Delete selected history',
+  'Pengelolaan': 'Management', 'Logout': 'Log out', 'Konfirmasi logout': 'Confirm log out', 'Yakin ingin keluar?': 'Are you sure you want to log out?', 'Keluar aplikasi': 'Log out', 'Dashboard gagal ditampilkan': 'Dashboard failed to load', 'Memeriksa sesi…': 'Checking session…', 'Navigation': 'Navigation', 'Tambah histori': 'Add history', 'Hapus histori terpilih': 'Delete selected history',
   'Histori Maintenance': 'Maintenance History', 'Catatan pekerjaan engineering per mesin': 'Engineering work records by machine', 'Akun': 'Accounts', 'Aktif': 'Active', 'Nonaktif': 'Inactive',
   'Tutup': 'Close', 'Edit': 'Edit', 'Filter': 'Filter', 'Reset': 'Reset', 'Terapkan filter': 'Apply filter', 'Pilih semua': 'Select all', 'Hapus': 'Delete',
   'Memuat histori…': 'Loading history…', 'Belum ada histori': 'No history yet', 'Semua status': 'All statuses', 'Semua mesin': 'All machines', 'Semua teknisi': 'All technicians', 'Username': 'Username', 'Password': 'Password', 'Login': 'Log in', 'Memeriksa…': 'Checking…', 'Filter dashboard': 'Dashboard filters', 'Semua area': 'All areas', 'Semua kategori': 'All categories', 'Analisis performa': 'Performance analysis', 'Grafik aktif': 'Active chart', 'Tren downtime & availability': 'Downtime & availability trend', 'Downtime per area': 'Downtime by area', 'Top 8 mesin · downtime tertinggi': 'Top 8 machines · highest downtime', 'Akar masalah': 'Root causes', 'Asset availability': 'Asset availability', 'Asset readiness': 'Asset readiness', 'Total downtime': 'Total downtime', 'Waktu operasi': 'Operating time', 'insiden breakdown': 'breakdown incidents', 'Perlu evaluasi': 'Needs review', 'Respon cepat': 'Fast response', 'On target': 'On target', 'No data': 'No data', 'Tidak ada data': 'No data', 'Halaman sebelumnya': 'Previous page', 'Halaman berikutnya': 'Next page', 'Tambah akun baru': 'Add new account', 'Simpan perubahan': 'Save changes', 'Buat akun': 'Create account', 'Konfirmasi': 'Confirm', 'Batal': 'Cancel', 'Hapus akun': 'Delete account', 'Akun dibuat': 'Account created', 'Akun diperbarui': 'Account updated', 'Akun dihapus': 'Account deleted', 'Akun dinonaktifkan': 'Account disabled', 'Akun diaktifkan kembali': 'Account reactivated', 'Histori dihapus': 'History deleted', 'Log breakdown dihapus': 'Breakdown log deleted', 'Tampilkan password': 'Show password', 'Sembunyikan password': 'Hide password',
@@ -852,7 +852,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
 
   return (
   <>
-  <section className="account-page">
+  <section className="account-page account-page-shell">
     <div className="page-heading">
       <div className="account-mobile-actions"><div className="language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><button type="button" className="btn btn-outline btn-sm" onClick={onLogout}><Icon name="logout" size={14} /> {t('Logout')}</button></div>
        <div className="account-title"><div className="account-mobile-language language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><h1>{t('Manajemen akun')}</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title={t('Tambah akun')} aria-label={t('Tambah akun')}>+</button></div>
@@ -1095,7 +1095,7 @@ function ImportModal({ onClose, onSaved, toast, language }) {
 }
 
 /* ------------------------------------------------------------- confirm */
-function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true, language = 'id' }) {
+function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true, language = 'id', hideConfirmIcon = false }) {
   const t = (text) => languageText(text, language);
   return (
     <Modal title={title} onClose={onClose} size="sm">
@@ -1106,7 +1106,7 @@ function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfi
       <div className="form-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
         <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy}>
-          {busy ? <span className="spin" /> : <Icon name={danger ? 'trash' : 'eye'} size={15} />}
+          {busy ? <span className="spin" /> : (!hideConfirmIcon ? <Icon name={danger ? 'trash' : 'eye'} size={15} /> : null)}
           {confirmLabel}
         </button>
       </div>
@@ -1131,7 +1131,7 @@ function Pager({ page, totalPages, onChange, language = 'id' }) {
 }
 
 /* --------------------------------------------------------------- sidebar */
-function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse, open, onClose, onLogout, onOpenUsers, language, onLanguageChange }) {
+function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse, open, onClose, onLogout, onOpenUsers, language, onLanguageChange, onRequestLogout }) {
   const items = [
     { id: 'dashboard', label: 'Dashboard', icon: 'gauge' },
     { id: 'logs', label: 'Breakdown Logs', icon: 'history' },
@@ -1191,7 +1191,7 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
               <span className="user-role">{isAdmin ? languageText('Admin', language) : languageText('User · read only', language)}</span>
             </span>
           </div>
-          <button type="button" className="sidebar-logout" onClick={onLogout}>
+          <button type="button" className="sidebar-logout" onClick={onRequestLogout}>
             <Icon name="logout" size={16} />
             <span>{languageText('Logout', language)}</span>
           </button>
@@ -1203,7 +1203,7 @@ function Sidebar({ page, onNavigate, user, isAdmin, collapsed, onToggleCollapse,
             <Icon name={item.icon} size={18} /><span>{languageText(item.label, language)}</span>
           </button>
         ))}
-        {isAdmin ? <button type="button" className={`bottom-nav-item ${page === 'users' ? 'active' : ''}`} aria-current={page === 'users' ? 'page' : undefined} onClick={() => { onOpenUsers(); onClose(); }}><Icon name="user" size={18} /><span>{languageText('Akun', language)}</span></button> : null}
+        {isAdmin ? <button type="button" className={`bottom-nav-item ${page === 'users' ? 'active' : ''}`} aria-current={page === 'users' ? 'page' : undefined} onClick={() => { onOpenUsers(); onClose(); }}><Icon name="user" size={18} /><span>{languageText('Akun', language)}</span></button> : <button type="button" className="bottom-nav-item" onClick={onRequestLogout}><Icon name="logout" size={18} /><span>{languageText('Logout', language)}</span></button>}
       </nav>
     </>
   );
@@ -1397,7 +1397,7 @@ function MaintenancePage({ user, machines, toast, language }) {
       {error ? <div className="form-error" role="alert">{error}</div> : null}
 
       <section className="panel" aria-label={t('Tabel histori maintenance')}>
-        <div className="table-tools">
+        <div className="table-tools maintenance-tools">
           <div className="table-title-wrap">
             <h2 className="table-title">{t('Histori Maintenance')}</h2>
             <p className="card-sub">{t('Catatan pekerjaan engineering per mesin')}</p>
@@ -1410,13 +1410,13 @@ function MaintenancePage({ user, machines, toast, language }) {
 
         <div className="maintenance-mobile-list">
           {isAdmin && rows.length > 0 ? <div className="maintenance-mobile-select"><label><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Pilih semua histori yang ditampilkan" /> Pilih semua</label></div> : null}
-          {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head"><label className="maintenance-mobile-check"><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /><strong>{r.code}</strong></label><div><span>{r.performed_at}</span><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
+          {rows.map((r) => <article className="maintenance-mobile-card" key={r.id}><div className="maintenance-mobile-head">{isAdmin ? <label className="maintenance-mobile-check"><input type="checkbox" checked={selectedIds.has(r.id)} onChange={() => toggleSelected(r.id)} aria-label={`Pilih histori ${r.code}`} /><strong>{r.code}</strong></label> : <strong>{r.code}</strong>}<div><span>{r.performed_at}</span><Badge tone={MH_WORK_TONE[r.work_status] || 'slate'}>{r.work_status}</Badge></div></div><div className="maintenance-mobile-machine"><strong>{r.machine_code}</strong> {r.machine_name}</div><div className="maintenance-mobile-meta"><span>{r.activity_type}</span><span>{r.technician}</span></div><div className="row-actions"><button type="button" className="btn btn-sm btn-outline" title={`Detail ${r.code}`} aria-label={`Detail ${r.code}`} onClick={() => setDetail(r)}><Icon name="search" size={13} /></button>{isAdmin ? <button type="button" className="btn btn-sm btn-outline" title={`Edit ${r.code}`} aria-label={`Edit ${r.code}`} onClick={() => openForm(r)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}
         </div>
         <div className="table-wrap maintenance-desktop-table">
           <table className="data">
             <thead>
               <tr>
-                <th><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label={t('Pilih semua histori yang ditampilkan')} /></th><th>{t('ID')}</th><th>{t('Waktu')}</th><th>{t('Mesin')}</th><th>{t('Aktivitas')}</th><th>{t('Teknisi')}</th>
+                {isAdmin ? <th><input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label={t('Pilih semua histori yang ditampilkan')} /></th> : null}<th>{t('ID')}</th><th>{t('Waktu')}</th><th>{t('Mesin')}</th><th>{t('Aktivitas')}</th><th>{t('Teknisi')}</th>
                 <th>{t('Status kerja')}</th><th>{t('Kondisi mesin')}</th><th className="center">{t('Aksi')}</th>
               </tr>
             </thead>
@@ -1858,6 +1858,7 @@ function Dashboard({ user, onLogout }) {
     clearToken();
     onLogout();
   };
+  const requestLogout = () => setModal({ type: 'logout' });
 
   /* --- chart builders ------------------------------------------------ */
   const gradientFor = (ctx, from, to) => {
@@ -1870,6 +1871,7 @@ function Dashboard({ user, onLogout }) {
   const trendChart = (ctx) => {
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
+    const mobile = window.innerWidth <= 620;
     return new Chart(ctx, {
       type: 'bar',
       data: {
@@ -1906,11 +1908,11 @@ function Dashboard({ user, onLogout }) {
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 7, boxHeight: 7, padding: 14 } },
+          legend: { position: mobile ? 'bottom' : 'top', align: mobile ? 'start' : 'end', labels: { usePointStyle: true, boxWidth: mobile ? 8 : 7, boxHeight: mobile ? 8 : 7, padding: mobile ? 10 : 14, font: { size: mobile ? 11 : 12 } } },
           tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y, c.datasetIndex === 0 ? 1 : 2)}${c.datasetIndex === 0 ? ' jam' : '%'}` } },
         },
         scales: {
-          x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: mobile ? 4 : 8, maxRotation: mobile ? 0 : 35, minRotation: mobile ? 0 : 35, padding: mobile ? 6 : 0, font: { size: mobile ? 9 : 11 } } },
           y: {
             beginAtZero: true,
             title: { display: true, text: 'Jam downtime', font: { size: 11, weight: '600' } },
@@ -2032,6 +2034,7 @@ function Dashboard({ user, onLogout }) {
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={logout}
+        onRequestLogout={requestLogout}
         onOpenUsers={() => { setModal(null); setView('users'); setSidebarOpen(false); }}
         language={language}
         onLanguageChange={changeLanguage}
@@ -2040,7 +2043,7 @@ function Dashboard({ user, onLogout }) {
       <div className="shell-main">
         <main className="page">
         {view === 'users' ? (
-          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} onLogout={onLogout} />
+          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} onLogout={requestLogout} />
         ) : null}
 
         {view === 'maintenance' ? (
@@ -2098,7 +2101,7 @@ function Dashboard({ user, onLogout }) {
 
         {view === 'dashboard' || view === 'logs' ? (
         <section className="panel" aria-label={t('Tabel data')}>
-          <div className="table-tools">
+          <div className={`table-tools ${view === 'logs' ? 'logs-tools' : ''}`}>
             <div className="table-title-wrap">
               <h2 className="table-title">{view === 'logs' ? t('Breakdown Logs') : t('Master mesin')}</h2>
               <p className="card-sub">{view === 'logs'
@@ -2128,21 +2131,21 @@ function Dashboard({ user, onLogout }) {
             {view === 'logs' ? (
               <>
                 {isAdmin ? (
-                  <button className="btn btn-danger-soft btn-sm" onClick={() => setModal({ type: 'delete', kind: 'logs', items: logRows.filter((log) => selectedLogIds.has(log.id)) })}
+                  <button className="btn btn-danger-soft btn-sm logs-delete" onClick={() => setModal({ type: 'delete', kind: 'logs', items: logRows.filter((log) => selectedLogIds.has(log.id)) })}
                     disabled={selectedLogIds.size === 0} title={t('Delete selected logs')} aria-label={t('Delete selected logs')}>
                     <Icon name="trash" size={14} />
                     {selectedLogIds.size > 1 ? selectedLogIds.size : null}
                   </button>
                 ) : null}
-                <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'export' })}>
+                <button className="btn btn-outline btn-sm logs-export" onClick={() => setModal({ type: 'export' })}>
                   <Icon name="download" size={14} /> {t('Export')}
                 </button>
                 {isAdmin ? (
                   <>
-                    <button className="btn btn-outline btn-sm" onClick={() => setModal({ type: 'import' })}>
+                    <button className="btn btn-outline btn-sm logs-import" onClick={() => setModal({ type: 'import' })}>
                       <Icon name="upload" size={14} /> {t('Import')}
                     </button>
-                    <button className="btn btn-primary btn-sm" onClick={() => openLog(null)}>
+                    <button className="btn btn-primary btn-sm logs-input" onClick={() => openLog(null)}>
                       <Icon name="plusCircle" size={14} /> {t('Input log')}
                     </button>
                   </>
@@ -2155,7 +2158,8 @@ function Dashboard({ user, onLogout }) {
             {pageRows.length === 0 ? <div className="empty"><strong>{t('Tidak ada mesin yang cocok')}</strong>{t('Ubah kata kunci atau filter status.')}</div> : pageRows.map((m) => <article className="machine-mobile-card" key={m.code}><div className="machine-mobile-head"><div><div className="code-cell">{m.code}</div><strong>{m.name}</strong></div><StatusPill status={m.status} /></div><div className="machine-mobile-meta"><span>{m.category}</span><span>{m.user_area}</span><span>{m.units} unit</span></div><div className="machine-mobile-stats"><span><small>Frekuensi</small>{m.stats.freq}x</span><span><small>Downtime</small>{fmt(m.stats.downtime, 1)} jam</span><span><small>MTTR</small>{m.mttr > 0 ? fmt(m.mttr, 2) : '-'} jam</span><span><small>Availability</small>{fmt(m.availability, 2)}%</span></div><div className="row-actions"><button className="btn btn-sm btn-outline" title={`Riwayat log ${m.code}`} aria-label={`Riwayat log ${m.code}`} onClick={() => { setView('logs'); setSearch(m.code); setStatusFilter('ALL'); setPage(1); }}><Icon name="history" size={13} /></button>{isAdmin ? <><button className="btn btn-sm btn-outline" title={`Edit ${m.code}`} aria-label={`Edit ${m.code}`} onClick={() => openMachine(m)}><Icon name="pencil" size={13} /></button><button className="btn btn-sm btn-danger-soft" title={`Hapus ${m.code}`} aria-label={`Hapus ${m.code}`} onClick={() => askDelete('machine', m)}><Icon name="trash" size={13} /></button></> : null}</div></article>)}
           </div> : null}
 
-          <div className={`table-wrap ${tab === 'machines' ? 'machine-desktop-table' : ''}`}>
+          {tab === 'logs' ? <div className="breakdown-mobile-list" aria-label={t('Daftar breakdown mobile')}>{pageRows.map((l) => <article className="breakdown-mobile-item" key={l.id}><div className="breakdown-mobile-head"><div><span className="breakdown-mobile-id">{l.id}</span><strong>{l.machine_code}</strong></div><span className={`status-pill ${l.status === 'In Progress' ? 'status-open' : l.status === 'Monitoring' ? 'status-monitor' : 'status-closed'}`}><span className="dot" /> {l.status}</span></div><div className="breakdown-mobile-issue"><strong>{l.issue}</strong><span>{t('Tindakan:')} {l.action}</span></div><div className="breakdown-mobile-meta"><span>{fmtDate(l.date)}</span><span>{l.category}</span><span>{l.technician}</span><b>{formatDuration(l.downtime)}</b></div><div className="row-actions">{isAdmin ? <input type="checkbox" checked={selectedLogIds.has(l.id)} onChange={() => toggleLog(l.id)} aria-label={`Pilih log ${l.id}`} /> : null}{isAdmin ? <button className="btn btn-sm btn-outline" onClick={() => openLog(l)}><Icon name="pencil" size={13} /></button> : null}</div></article>)}</div> : null}
+           <div className={`table-wrap ${tab === 'machines' ? 'machine-desktop-table' : tab === 'logs' ? 'breakdown-desktop-table' : ''}`}>
             {tab === 'machines' ? (
               <table className="data">
                 <thead>
@@ -2213,7 +2217,7 @@ function Dashboard({ user, onLogout }) {
               <table className="data">
                 <thead>
                   <tr>
-                    <th><input type="checkbox" checked={allVisibleLogsSelected} onChange={toggleVisibleLogs} aria-label={t('Pilih semua log yang ditampilkan')} /></th>
+                    {isAdmin ? <th><input type="checkbox" checked={allVisibleLogsSelected} onChange={toggleVisibleLogs} aria-label={t('Pilih semua log yang ditampilkan')} /></th> : null}
                      <th>{t('ID')}</th><th>{t('Tanggal')}</th><th>{t('Mesin')}</th><th>{t('Kategori')}</th><th>{t('Masalah & tindakan')}</th>
                     <th className="num">{t('Downtime')}</th><th>{t('Teknisi')}</th><th>{t('Status')}</th><th className="center">{t('Aksi')}</th>
                   </tr>
@@ -2223,7 +2227,7 @@ function Dashboard({ user, onLogout }) {
                     <tr><td colSpan="9"><div className="empty"><strong>{t('Tidak ada log yang cocok')}</strong>{t('Ubah kata kunci atau filter status.')}</div></td></tr>
                   ) : pageRows.map((l) => (
                     <tr key={l.id}>
-                      <td><input type="checkbox" checked={selectedLogIds.has(l.id)} onChange={() => toggleLog(l.id)} aria-label={`Pilih log ${l.id}`} /></td>
+                      {isAdmin ? <td><input type="checkbox" checked={selectedLogIds.has(l.id)} onChange={() => toggleLog(l.id)} aria-label={`Pilih log ${l.id}`} /></td> : null}
                        <td className="mono tiny nowrap">{l.id}</td>
                       <td className="tiny nowrap">{fmtDate(l.date)}</td>
                       <td>
@@ -2283,6 +2287,7 @@ function Dashboard({ user, onLogout }) {
       {modal?.type === 'log' ? (
         <LogModal log={modal.log} machines={machines} logs={logs} onClose={closeModal} onSaved={saved} toast={toast} language={language} />
       ) : null}
+      {modal?.type === 'logout' ? <ConfirmModal title={t('Konfirmasi logout')} message={t('Yakin ingin keluar?')} confirmLabel={t('Keluar aplikasi')} danger={false} hideConfirmIcon language={language} onClose={closeModal} onConfirm={async () => { closeModal(); await logout(); }} /> : null}
       {modal?.type === 'import' ? (
         <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} language={language} />
       ) : null}
