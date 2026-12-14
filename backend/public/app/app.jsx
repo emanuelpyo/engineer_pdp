@@ -852,7 +852,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
 
   return (
   <>
-  <section className="account-page">
+  <section className="account-page account-page-shell">
     <div className="page-heading">
       <div className="account-mobile-actions"><div className="language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><button type="button" className="btn btn-outline btn-sm" onClick={onLogout}><Icon name="logout" size={14} /> {t('Logout')}</button></div>
        <div className="account-title"><div className="account-mobile-language language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div><h1>{t('Manajemen akun')}</h1><button type="button" className="account-add-icon" onClick={() => setForm({ user: null })} title={t('Tambah akun')} aria-label={t('Tambah akun')}>+</button></div>
@@ -1095,7 +1095,7 @@ function ImportModal({ onClose, onSaved, toast, language }) {
 }
 
 /* ------------------------------------------------------------- confirm */
-function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true, language = 'id' }) {
+function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfirm, busy, error, danger = true, language = 'id', hideConfirmIcon = false }) {
   const t = (text) => languageText(text, language);
   return (
     <Modal title={title} onClose={onClose} size="sm">
@@ -1106,7 +1106,7 @@ function ConfirmModal({ title, message, confirmLabel = 'Hapus', onClose, onConfi
       <div className="form-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>{t('Batal')}</button>
         <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm} disabled={busy}>
-          {busy ? <span className="spin" /> : <Icon name={danger ? 'trash' : 'eye'} size={15} />}
+          {busy ? <span className="spin" /> : (!hideConfirmIcon ? <Icon name={danger ? 'trash' : 'eye'} size={15} /> : null)}
           {confirmLabel}
         </button>
       </div>
@@ -1397,7 +1397,7 @@ function MaintenancePage({ user, machines, toast, language }) {
       {error ? <div className="form-error" role="alert">{error}</div> : null}
 
       <section className="panel" aria-label={t('Tabel histori maintenance')}>
-        <div className="table-tools">
+        <div className="table-tools maintenance-tools">
           <div className="table-title-wrap">
             <h2 className="table-title">{t('Histori Maintenance')}</h2>
             <p className="card-sub">{t('Catatan pekerjaan engineering per mesin')}</p>
@@ -2043,7 +2043,7 @@ function Dashboard({ user, onLogout }) {
       <div className="shell-main">
         <main className="page">
         {view === 'users' ? (
-          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} onLogout={onLogout} />
+          <UsersPage me={user} onClose={() => { setModal(null); setView('dashboard'); }} toast={toast} language={language} onLanguageChange={changeLanguage} onLogout={requestLogout} />
         ) : null}
 
         {view === 'maintenance' ? (
@@ -2287,7 +2287,7 @@ function Dashboard({ user, onLogout }) {
       {modal?.type === 'log' ? (
         <LogModal log={modal.log} machines={machines} logs={logs} onClose={closeModal} onSaved={saved} toast={toast} language={language} />
       ) : null}
-      {modal?.type === 'logout' ? <ConfirmModal title={t('Konfirmasi logout')} message={t('Yakin ingin keluar?')} confirmLabel={t('Keluar aplikasi')} danger={false} language={language} onClose={closeModal} onConfirm={async () => { closeModal(); await logout(); }} /> : null}
+      {modal?.type === 'logout' ? <ConfirmModal title={t('Konfirmasi logout')} message={t('Yakin ingin keluar?')} confirmLabel={t('Keluar aplikasi')} danger={false} hideConfirmIcon language={language} onClose={closeModal} onConfirm={async () => { closeModal(); await logout(); }} /> : null}
       {modal?.type === 'import' ? (
         <ImportModal onClose={closeModal} onSaved={() => load()} toast={toast} language={language} />
       ) : null}

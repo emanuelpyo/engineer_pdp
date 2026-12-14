@@ -1513,7 +1513,7 @@ function UsersPage({
     });
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
-    className: "account-page"
+    className: "account-page account-page-shell"
   }, /*#__PURE__*/React.createElement("div", {
     className: "page-heading"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1911,7 +1911,8 @@ function ConfirmModal({
   busy,
   error,
   danger = true,
-  language = 'id'
+  language = 'id',
+  hideConfirmIcon = false
 }) {
   const t = text => languageText(text, language);
   return /*#__PURE__*/React.createElement(Modal, {
@@ -1942,10 +1943,10 @@ function ConfirmModal({
     disabled: busy
   }, busy ? /*#__PURE__*/React.createElement("span", {
     className: "spin"
-  }) : /*#__PURE__*/React.createElement(Icon, {
+  }) : !hideConfirmIcon ? /*#__PURE__*/React.createElement(Icon, {
     name: danger ? 'trash' : 'eye',
     size: 15
-  }), confirmLabel)));
+  }) : null, confirmLabel)));
 }
 
 /* --------------------------------------------------------------- pager */
@@ -2441,7 +2442,7 @@ function MaintenancePage({
     className: "panel",
     "aria-label": t('Tabel histori maintenance')
   }, /*#__PURE__*/React.createElement("div", {
-    className: "table-tools"
+    className: "table-tools maintenance-tools"
   }, /*#__PURE__*/React.createElement("div", {
     className: "table-title-wrap"
   }, /*#__PURE__*/React.createElement("h2", {
@@ -3482,7 +3483,7 @@ function Dashboard({
     toast: toast,
     language: language,
     onLanguageChange: changeLanguage,
-    onLogout: onLogout
+    onLogout: requestLogout
   }) : null, view === 'maintenance' ? /*#__PURE__*/React.createElement(MaintenancePage, {
     user: user,
     machines: machines,
@@ -4085,6 +4086,7 @@ function Dashboard({
     message: t('Yakin ingin keluar?'),
     confirmLabel: t('Keluar aplikasi'),
     danger: false,
+    hideConfirmIcon: true,
     language: language,
     onClose: closeModal,
     onConfirm: async () => {
