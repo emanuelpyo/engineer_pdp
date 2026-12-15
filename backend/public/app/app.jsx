@@ -517,7 +517,7 @@ function MachineModal({ machine, machines, onClose, onSaved, toast, language }) 
   };
 
   return (
-    <Modal title={machine ? `${t('Edit')} ${t('mesin')} ${machine.code}` : t('Tambah master mesin')}
+    <Modal title={machine ? `$ ${t('mesin')} ${machine.code}` : t('Tambah master mesin')}
       subtitle={t('Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.')}
       onClose={onClose}>
       <form onSubmit={submit}>
@@ -622,7 +622,7 @@ function LogModal({ log, machines, logs, onClose, onSaved, toast, language }) {
   };
 
   return (
-    <Modal title={log ? `${t('Edit')} log ${log.id}` : t('Input laporan breakdown')}
+    <Modal title={log ? `$ log ${log.id}` : t('Input laporan breakdown')}
       subtitle={t('Setiap log langsung memperbarui availability, MTBF, dan MTTR.')}
       onClose={onClose}>
       <form onSubmit={submit}>
@@ -855,7 +855,7 @@ function UsersPage({ me, onClose, onSaved, toast, language, onLanguageChange, on
   <section className="account-page account-page-shell">
     <div className="page-heading"><div className="account-title"><h1>{t('Manajemen akun')}</h1></div></div>
     {error ? <div className="login-error" role="alert">{error}</div> : null}
-    <section className="account-current-card" aria-labelledby="current-account-title"><div className="account-current-avatar"><Icon name="user" size={34} /></div><div className="account-current-copy"><h2 id="current-account-title">{me.name || me.username}</h2><p>@{me.username}</p><Badge tone="blue">{me.roles?.[0] || 'User'}</Badge><div className="account-current-language language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div></div><button type="button" className="btn btn-primary account-current-logout" onClick={onLogout}><Icon name="logout" size={16} /> {t('Logout')}</button></section>
+    <section className="account-current-card" aria-labelledby="current-account-title"><div className="account-current-avatar"><Icon name="user" size={34} /></div><div className="account-current-copy"><h2 id="current-account-title">{me.name || me.username}</h2><p>@{me.username}</p><Badge tone="blue">{me.roles?.[0] || 'User'}</Badge></div><div className="account-current-actions"><button type="button" className="btn btn-primary account-current-logout" onClick={onLogout}><Icon name="logout" size={16} /> {t('Logout')}</button><div className="account-current-language language-switch" role="group" aria-label={languageText('Bahasa aplikasi', language)}><button type="button" className={language === 'id' ? 'active' : ''} onClick={() => onLanguageChange('id')}>ID</button><button type="button" className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button></div></div></section>
     <div className="account-section-heading"><h2>{t('Daftar Akun')}</h2><button type="button" className="btn btn-outline account-list-add" onClick={() => setForm({ user: null })}><Icon name="plusCircle" size={16} /> {t('Tambah akun')}</button></div>
     {!users ? <div className="empty-state">{t('Memuat daftar akun…')}</div> : (
       <>
@@ -1471,7 +1471,6 @@ function MaintenancePage({ user, machines, toast, language }) {
                   onClick={() => setDetail(r)}
                 >
                   <Icon name="eye" size={14} />
-                  <span>Detail</span>
                 </button>
                 {isAdmin ? (
                   <button
@@ -1482,7 +1481,6 @@ function MaintenancePage({ user, machines, toast, language }) {
                     onClick={() => openForm(r)}
                   >
                     <Icon name="pencil" size={14} />
-                    <span>Edit</span>
                   </button>
                 ) : null}
               </div>

@@ -958,7 +958,7 @@ function MachineModal({
     }
   };
   return /*#__PURE__*/React.createElement(Modal, {
-    title: machine ? `${t('Edit')} ${t('mesin')} ${machine.code}` : t('Tambah master mesin'),
+    title: machine ? `$ ${t('mesin')} ${machine.code}` : t('Tambah master mesin'),
     subtitle: t('Perubahan langsung memengaruhi perhitungan KPI dan kesiapan aset.'),
     onClose: onClose
   }, /*#__PURE__*/React.createElement("form", {
@@ -1134,7 +1134,7 @@ function LogModal({
     }
   };
   return /*#__PURE__*/React.createElement(Modal, {
-    title: log ? `${t('Edit')} log ${log.id}` : t('Input laporan breakdown'),
+    title: log ? `$ log ${log.id}` : t('Input laporan breakdown'),
     subtitle: t('Setiap log langsung memperbarui availability, MTBF, dan MTTR.'),
     onClose: onClose
   }, /*#__PURE__*/React.createElement("form", {
@@ -1535,7 +1535,16 @@ function UsersPage({
     id: "current-account-title"
   }, me.name || me.username), /*#__PURE__*/React.createElement("p", null, "@", me.username), /*#__PURE__*/React.createElement(Badge, {
     tone: "blue"
-  }, me.roles?.[0] || 'User'), /*#__PURE__*/React.createElement("div", {
+  }, me.roles?.[0] || 'User')), /*#__PURE__*/React.createElement("div", {
+    className: "account-current-actions"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn btn-primary account-current-logout",
+    onClick: onLogout
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "logout",
+    size: 16
+  }), " ", t('Logout')), /*#__PURE__*/React.createElement("div", {
     className: "account-current-language language-switch",
     role: "group",
     "aria-label": languageText('Bahasa aplikasi', language)
@@ -1547,14 +1556,7 @@ function UsersPage({
     type: "button",
     className: language === 'en' ? 'active' : '',
     onClick: () => onLanguageChange('en')
-  }, "EN"))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "btn btn-primary account-current-logout",
-    onClick: onLogout
-  }, /*#__PURE__*/React.createElement(Icon, {
-    name: "logout",
-    size: 16
-  }), " ", t('Logout'))), /*#__PURE__*/React.createElement("div", {
+  }, "EN")))), /*#__PURE__*/React.createElement("div", {
     className: "account-section-heading"
   }, /*#__PURE__*/React.createElement("h2", null, t('Daftar Akun')), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2533,7 +2535,7 @@ function MaintenancePage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "eye",
     size: 14
-  }), /*#__PURE__*/React.createElement("span", null, "Detail")), isAdmin ? /*#__PURE__*/React.createElement("button", {
+  })), isAdmin ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "btn btn-sm btn-outline",
     title: `Edit ${r.code}`,
@@ -2542,7 +2544,7 @@ function MaintenancePage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "pencil",
     size: 14
-  }), /*#__PURE__*/React.createElement("span", null, "Edit")) : null)))), /*#__PURE__*/React.createElement("div", {
+  })) : null)))), /*#__PURE__*/React.createElement("div", {
     className: "table-wrap maintenance-desktop-table"
   }, /*#__PURE__*/React.createElement("table", {
     className: "data"
