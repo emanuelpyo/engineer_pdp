@@ -9,7 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('app/app.css') }}?v={{ filemtime(public_path('app/app.css')) }}">
+    @php($assetVersion = static fn (string $path): string => substr(hash_file('xxh128', public_path($path)), 0, 12))
+    <link rel="stylesheet" href="{{ asset('app/app.css') }}?v={{ $assetVersion('app/app.css') }}">
 </head>
 <body>
     <div id="root">
@@ -22,6 +23,6 @@
     <script src="{{ asset('vendor/react.production.min.js') }}"></script>
     <script src="{{ asset('vendor/react-dom.production.min.js') }}"></script>
     <script src="{{ asset('vendor/chart.umd.min.js') }}"></script>
-    <script src="{{ asset('app/app.js') }}?v={{ filemtime(public_path('app/app.js')) }}"></script>
+    <script src="{{ asset('app/app.js') }}?v={{ $assetVersion('app/app.js') }}"></script>
 </body>
 </html>

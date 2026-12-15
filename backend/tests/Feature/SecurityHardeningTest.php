@@ -6,6 +6,7 @@ use App\Http\Middleware\ForceHttpsInProduction;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -63,9 +64,31 @@ class SecurityHardeningTest extends TestCase
 
     public function test_forwarded_https_from_untrusted_client_does_not_make_request_secure(): void
     {
+        Request::setTrustedProxies([], 0);
         $request = Request::create('http://dashboard.example.com/up', 'GET', [], [], [], [
             'HTTP_X_FORWARDED_PROTO' => 'https',
         ]);
         $this->assertFalse($request->isSecure());
+    }
+
+    public function test_trusted_proxy_forwarded_https_generates_secure_asset_urls(): void
+    {
+        config(['app.trusted_proxies' => ['127.0.0.1']]);
+
+        $request = Request::create('http://dashboard.example.com/', 'GET', [], [], [], [
+            'REMOTE_ADDR' => '127.0.0.1',
+            'HTTP_X_FORWARDED_PROTO' => 'https',
+            'HTTP_X_FORWARDED_HOST' => 'dashboard.example.com',
+        ]);
+        $request->setTrustedProxies(['127.0.0.1'],
+            SymfonyRequest::HEADER_X_FORWARDED_FOR
+                | SymfonyRequest::HEADER_X_FORWARDED_HOST
+                | SymfonyRequest::HEADER_X_FORWARDED_PORT
+                | SymfonyRequest::HEADER_X_FORWARDED_PROTO
+                | SymfonyRequest::HEADER_X_FORWARDED_PREFIX
+        );
+
+        $this->assertTrue($request->isSecure());
+        $this->assertSame('https://dashboard.example.com/app/app.css', $request->getScheme().'://'.$request->getHttpHost().'/app/app.css');
     }
 }
