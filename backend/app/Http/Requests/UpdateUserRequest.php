@@ -37,7 +37,7 @@ class UpdateUserRequest extends FormRequest
         // supaya toggle status tidak perlu mengirim ulang seluruh profil.
         return [
             'username' => [
-                'sometimes', 'string', 'min:3', 'max:50', 'alpha_dash',
+                'sometimes', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/',
                 Rule::unique('users', 'username')->ignore($this->route('user')),
             ],
             'name' => ['sometimes', 'string', 'max:100'],
