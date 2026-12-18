@@ -55,6 +55,18 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Trusted reverse proxies
+    |
+    | Cloudflare Tunnel connects to this app through the local cloudflared
+    | process. Keep the default limited to loopback; production deployments
+    | with a separate proxy must set TRUSTED_PROXIES explicitly.
+    */
+    'trusted_proxies' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', env('TRUSTED_PROXIES', '127.0.0.1,::1'))
+    ))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

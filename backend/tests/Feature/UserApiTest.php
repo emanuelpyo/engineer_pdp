@@ -121,6 +121,20 @@ class UserApiTest extends TestCase
         $this->postJson('/api/login', ['username' => 'newname', 'password' => 'password'])->assertUnauthorized();
     }
 
+    public function test_admin_can_update_username_containing_dot(): void
+    {
+        $admin = $this->userWithRole('boss', 'Admin');
+        $target = $this->userWithRole('olduser', 'User', ['email' => 'dot@example.com']);
+
+        $this->putJson("/api/users/{$target->id}", [
+            'username' => 'dotted.user',
+            'name' => 'Dotted User',
+            'email' => 'dot@example.com',
+        ], $this->headersFor($admin))->assertOk();
+
+        $this->assertDatabaseHas('users', ['id' => $target->id, 'username' => 'dotted.user']);
+    }
+
     public function test_partial_update_keeps_other_fields(): void
     {
         $admin = $this->userWithRole('boss', 'Admin');
